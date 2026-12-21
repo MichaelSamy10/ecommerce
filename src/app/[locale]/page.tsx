@@ -90,11 +90,11 @@ export default async function HomePage() {
                 <li key={d.id}>
                   <Link
                     href={routes.department(d.slug)}
-                    className="flex flex-col gap-2 text-ink no-underline hover:text-accent"
+                    className="group flex flex-col gap-2 text-ink no-underline hover:text-accent"
                   >
                     <span className={`relative block aspect-[3/4] overflow-hidden rounded-[14px] lg:aspect-square lg:rounded-[20px] ${tileBg[i % 3]}`}>
                       {d.imageUrl && (
-                        <Photo src={d.imageUrl} alt="" fill sizes="(min-width: 1024px) 400px, 33vw" className="object-cover" />
+                        <Photo src={d.imageUrl} alt="" fill sizes="(min-width: 1024px) 400px, 33vw" className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]" />
                       )}
                     </span>
                     <span className="text-center text-[15px] font-semibold lg:text-start lg:font-heading lg:text-xl">

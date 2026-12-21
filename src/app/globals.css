@@ -58,6 +58,26 @@
   button {
     cursor: pointer;
   }
+  /* Hover and focus changes ease in instead of snapping. It lives in the base layer, so a
+     component's own transition-* utility (e.g. the photo zoom) still wins. */
+  a,
+  button,
+  summary {
+    transition-property: color, background-color, border-color, box-shadow, opacity;
+    transition-duration: 200ms;
+    transition-timing-function: ease-out;
+  }
+}
+
+/* People who ask their system for less motion get instant changes. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 @utility scrollbar-none {

@@ -35,7 +35,7 @@ export function ProductCard({ product, index = 0, sizes, priority = false }: Pro
             fill
             sizes={sizes}
             priority={priority}
-            className={`object-cover transition-transform duration-300 group-hover:scale-[1.02] ${product.soldOut ? "opacity-60" : ""}`}
+            className={`object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04] ${product.soldOut ? "opacity-60" : ""}`}
           />
         )}
         {product.soldOut ? (
