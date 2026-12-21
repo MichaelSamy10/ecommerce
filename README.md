@@ -1,0 +1,34 @@
+# Daily Wear
+
+Bilingual (English default, Arabic RTL) web store. The spec and design mockups (`handoff/`: `CLAUDE.md`, `docs/PRD.md`, `design/*.dc.html`) are a local reference only and are not in git; the site itself is the Next.js app in `src/`.
+
+Stack: Next.js 16 (App Router, Cache Components) · next-intl · Tailwind CSS v4 · PostgreSQL + Prisma 7 · Zod · Vitest · Playwright.
+
+## Run it locally
+
+```powershell
+npm run db:start     # start the local PostgreSQL cluster (first time per boot)
+npm run dev          # http://localhost:3000 → redirects to /en
+```
+
+First-time setup on a new machine: copy `.env.example` to `.env`, then `npm install`, `npm run db:migrate`, `npm run db:seed`.
+
+## Checks
+
+| Command | What it does |
+| --- | --- |
+| `npm run lint` | ESLint, plus `lint:rtl`, which rejects physical left/right styling (use `ms-`/`pe-`/`start-`/`text-start`) |
+| `npm run typecheck` | Route types plus `tsc` |
+| `npm test` | Unit tests (money formatting etc.) |
+| `npm run test:e2e` | Production build plus one Playwright smoke test per journey (`e2e/`) |
+
+## Where things live
+
+- `messages/ar.json`, `messages/en.json`: every UI string. "Daily Wear" is never translated.
+- `src/app/[locale]/`: pages. `/ar/...` and `/en/...`. Unknown paths go to the localized 404 page.
+- `src/components/ui`, `src/components/store`: shared and store components.
+- `src/server/`: database access (`catalog.ts`, `settings.ts`) with `use cache`.
+- `src/lib/`: money (piastres, Western digits), routes, SEO helpers.
+- `prisma/schema.prisma`, `prisma/seed.ts`: data model and sample data from the designs.
+
+Money is stored in piastres (1 EGP = 100). Prices always use Western digits: `1,250 EGP` / `1,250 ج.م`.

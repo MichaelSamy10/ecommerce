@@ -1,0 +1,95 @@
+{
+  "brand": "Daily Wear",
+  "meta": {
+    "homeTitle": "Daily Wear · ملابس لكل يوم بتوصيل لكل مصر",
+    "homeDescription": "تسوّق ملابس النساء والرجال والأطفال. اختار مقاسك، شوف السعر النهائي شامل التوصيل، وادفع عند الاستلام أو بالبطاقة في كل محافظات مصر.",
+    "titleTemplate": "%s · Daily Wear",
+    "notFoundTitle": "الصفحة غير موجودة"
+  },
+  "money": {
+    "amount": "{amount} ج.م"
+  },
+  "announcement": {
+    "short": "توصيل لكل محافظات مصر · الدفع عند الاستلام",
+    "long": "توصيل لكل محافظات مصر خلال 2–5 أيام عمل · الدفع عند الاستلام · إرجاع خلال 14 يوم"
+  },
+  "header": {
+    "skipToContent": "انتقل إلى المحتوى",
+    "home": "الصفحة الرئيسية لـ Daily Wear",
+    "menu": "القائمة",
+    "closeMenu": "إغلاق القائمة",
+    "search": "بحث",
+    "categories": "الأقسام",
+    "account": "حسابي",
+    "cart": "السلة",
+    "cartWithCount": "السلة، {count} منتج",
+    "switchLanguage": "English",
+    "switchLanguageShort": "EN",
+    "switchLanguageLabel": "Browse in English",
+    "newIn": "وصل حديثًا"
+  },
+  "menu": {
+    "shopAll": "كل منتجات قسم {department}",
+    "signIn": "تسجيل الدخول أو إنشاء حساب",
+    "trackOrder": "تتبع طلبك"
+  },
+  "search": {
+    "label": "ابحث في المتجر",
+    "placeholder": "ابحث عن فستان، قميص، بنطلون…",
+    "submit": "بحث",
+    "tooShort": "اكتب حرفين على الأقل"
+  },
+  "footer": {
+    "shop": "تسوّق",
+    "help": "المساعدة",
+    "trackOrder": "تتبع طلبك",
+    "returnsPolicy": "سياسة الإرجاع",
+    "privacyPolicy": "سياسة الخصوصية",
+    "contactUs": "تواصل معنا:",
+    "phonePlaceholder": "[رقم المتجر]",
+    "emailPlaceholder": "[البريد الإلكتروني]",
+    "followUs": "تابعنا",
+    "paymentMethods": "طرق الدفع",
+    "cashOnDelivery": "الدفع عند الاستلام",
+    "social": {
+      "instagram": "إنستجرام",
+      "facebook": "فيسبوك",
+      "tiktok": "تيك توك"
+    }
+  },
+  "home": {
+    "heroAlt": "ملابس على علّاقة",
+    "heroEyebrow": "وصل حديثًا",
+    "heroTitle": "إطلالات الشتاء وصلت",
+    "heroTextShort": "اختار مقاسك وادفع عند الاستلام، في كل محافظات مصر.",
+    "heroTextLong": "اختار مقاسك، شوف السعر النهائي شامل التوصيل، وادفع عند الاستلام أو بالبطاقة.",
+    "heroCta": "تسوّق الجديد",
+    "heroSecondaryCta": "الأكثر مبيعًا",
+    "departments": "تسوّق حسب القسم",
+    "newIn": "وصل حديثًا",
+    "bestSellers": "الأكثر مبيعًا",
+    "viewAll": "عرض الكل",
+    "previous": "السابق",
+    "next": "التالي",
+    "deliveryTitle": "توصيل خلال 2–5 أيام عمل",
+    "deliveryText": "الرسوم حسب المحافظة وتظهر قبل الدفع",
+    "paymentTitle": "الدفع عند الاستلام أو بالبطاقة",
+    "paymentText": "Visa · Mastercard · Meeza",
+    "returnsTitle": "إرجاع خلال 14 يوم",
+    "returnsText": "للقطع غير الملبوسة"
+  },
+  "product": {
+    "sale": "خصم",
+    "soldOut": "نفدت الكمية",
+    "was": "السعر قبل الخصم"
+  },
+  "errors": {
+    "notFoundTitle": "مش لاقيين الصفحة دي",
+    "notFoundText": "ممكن يكون الرابط قديم أو فيه خطأ. جرّب البحث، أو ابدأ من الصفحة الرئيسية.",
+    "serverTitle": "حصلت مشكلة عندنا",
+    "serverText": "حاول تاني. لو المشكلة اتكررت، تواصل معانا وهنساعدك.",
+    "retry": "حاول مرة تانية",
+    "goHome": "الذهاب للرئيسية",
+    "reference": "رقم المرجع: {digest}"
+  }
+}

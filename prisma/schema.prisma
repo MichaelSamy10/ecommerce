@@ -1,0 +1,204 @@
+// Daily Wear data model (PRD "Data model").
+// Shopper-facing text is stored twice (_ar / _en). Money is stored in piastres (1 EGP = 100).
+// Entities are added journey by journey; this is the J-01 set: catalog, shipping zones,
+// settings, and orders (needed for "Best sellers").
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Locale {
+  ar
+  en
+}
+
+enum ProductStatus {
+  draft
+  published
+}
+
+enum PaymentMethod {
+  cod
+  card
+}
+
+enum PaymentStatus {
+  pending
+  paid
+  refunded
+  partially_refunded
+  failed
+}
+
+enum OrderStatus {
+  payment_pending
+  placed
+  confirmed
+  shipped
+  delivered
+  cancelled
+}
+
+model Category {
+  id        Int        @id @default(autoincrement())
+  parentId  Int?       @map("parent_id")
+  parent    Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+  children  Category[] @relation("CategoryTree")
+  nameAr    String     @map("name_ar")
+  nameEn    String     @map("name_en")
+  slug      String
+  sortOrder Int        @default(0) @map("sort_order")
+  isActive  Boolean    @default(true) @map("is_active")
+  /// Tile photo on the home page (departments only)
+  imageUrl  String?    @map("image_url")
+  products  Product[]
+
+  @@unique([parentId, slug])
+  @@map("categories")
+}
+
+model Product {
+  id             Int            @id @default(autoincrement())
+  categoryId     Int            @map("category_id")
+  category       Category       @relation(fields: [categoryId], references: [id])
+  slug           String         @unique
+  nameAr         String         @map("name_ar")
+  nameEn         String         @map("name_en")
+  descriptionAr  String         @default("") @map("description_ar")
+  descriptionEn  String         @default("") @map("description_en")
+  materialCareAr String         @default("") @map("material_care_ar")
+  materialCareEn String         @default("") @map("material_care_en")
+  price          Int
+  compareAtPrice Int?           @map("compare_at_price")
+  productType    String?        @map("product_type")
+  isFinalSale    Boolean        @default(false) @map("is_final_sale")
+  status         ProductStatus  @default(draft)
+  createdAt      DateTime       @default(now()) @map("created_at")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+  variants       Variant[]
+  images         ProductImage[]
+
+  @@index([status, createdAt])
+  @@map("products")
+}
+
+model Variant {
+  id            Int     @id @default(autoincrement())
+  productId     Int     @map("product_id")
+  product       Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  colourAr      String  @map("colour_ar")
+  colourEn      String  @map("colour_en")
+  colourHex     String  @map("colour_hex")
+  colourOrder   Int     @default(0) @map("colour_order")
+  size          String
+  sizeOrder     Int     @default(0) @map("size_order")
+  sku           String  @unique
+  stockOnHand   Int     @default(0) @map("stock_on_hand")
+  stockReserved Int     @default(0) @map("stock_reserved")
+
+  orderItems OrderItem[]
+
+  @@unique([productId, colourEn, size])
+  @@map("variants")
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId Int     @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  altAr     String  @map("alt_ar")
+  altEn     String  @map("alt_en")
+  /// English colour name of the variant this photo shows, if any
+  colourEn  String? @map("colour_en")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  @@map("product_images")
+}
+
+model ShippingZone {
+  id            Int     @id @default(autoincrement())
+  code          String  @unique
+  governorateAr String  @map("governorate_ar")
+  governorateEn String  @map("governorate_en")
+  fee           Int
+  isActive      Boolean @default(true) @map("is_active")
+  sortOrder     Int     @default(0) @map("sort_order")
+  orders        Order[]
+
+  @@map("shipping_zones")
+}
+
+model StoreSettings {
+  id               Int     @id @default(1)
+  storeName        String  @default("Daily Wear") @map("store_name")
+  codEnabled       Boolean @default(true) @map("cod_enabled")
+  codLimit         Int     @default(1000000) @map("cod_limit")
+  cardEnabled      Boolean @default(true) @map("card_enabled")
+  returnWindowDays Int     @default(14) @map("return_window_days")
+  phone            String?
+  email            String?
+  addressAr        String? @map("address_ar")
+  addressEn        String? @map("address_en")
+  /// { instagram?: string, facebook?: string, tiktok?: string }
+  socialLinks      Json    @default("{}") @map("social_links")
+
+  @@map("store_settings")
+}
+
+model Order {
+  id                Int           @id @default(autoincrement())
+  number            Int           @unique
+  /// Linked to User once accounts exist (J-08)
+  userId            String?       @map("user_id")
+  contactName       String        @map("contact_name")
+  email             String
+  mobile            String
+  addressSnapshot   Json          @map("address_snapshot")
+  governorateId     Int           @map("governorate_id")
+  governorate       ShippingZone  @relation(fields: [governorateId], references: [id])
+  language          Locale
+  subtotal          Int
+  shippingFee       Int           @map("shipping_fee")
+  total             Int
+  paymentMethod     PaymentMethod @map("payment_method")
+  paymentStatus     PaymentStatus @default(pending) @map("payment_status")
+  status            OrderStatus
+  courierTrackingNo String?       @map("courier_tracking_no")
+  cancelReason      String?       @map("cancel_reason")
+  codCollected      Boolean       @default(false) @map("cod_collected")
+  placedAt          DateTime?     @map("placed_at")
+  deliveredAt       DateTime?     @map("delivered_at")
+  createdAt         DateTime      @default(now()) @map("created_at")
+  updatedAt         DateTime      @updatedAt @map("updated_at")
+  items             OrderItem[]
+
+  @@index([status, placedAt])
+  @@map("orders")
+}
+
+/// Product, colour, size and price are copied at order time so later edits never change past orders.
+model OrderItem {
+  id            Int      @id @default(autoincrement())
+  orderId       Int      @map("order_id")
+  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId     Int?     @map("variant_id")
+  variant       Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  productId     Int?     @map("product_id")
+  productNameAr String   @map("product_name_ar")
+  productNameEn String   @map("product_name_en")
+  colourAr      String   @map("colour_ar")
+  colourEn      String   @map("colour_en")
+  size          String
+  sku           String
+  unitPrice     Int      @map("unit_price")
+  quantity      Int
+
+  @@index([productId])
+  @@map("order_items")
+}
