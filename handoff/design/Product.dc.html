@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>صفحة المنتج</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0E5A52}a:hover{color:#0A443E}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 1460px; box-sizing: border-box; display: flex; flex-direction: column; background: #FFFFFF; color: #1C1B19; font-family: 'IBM Plex Sans Arabic', sans-serif; overflow: hidden">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 8px 8px; background: #FFFFFF; border-bottom: 1px solid #E4DDD3">
+<div style="display: flex; align-items: center">
+<a href="Category.dc.html" aria-label="رجوع" style="width: 44px; height: 44px; color: #1C1B19; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></a>
+<button aria-label="بحث" style="width: 44px; height: 44px; border: 0; background: none; color: #1C1B19; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+</div>
+<div style="font-family: 'Alexandria', sans-serif; font-weight: 700; font-size: 20px"><span dir="ltr">Daily Wear</span></div>
+<div style="display: flex; align-items: center">
+<button style="height: 44px; min-width: 44px; border: 0; background: none; color: #1C1B19; font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; font-size: 14px">EN</button>
+<a href="Cart.dc.html" aria-label="السلة" style="position: relative; width: 44px; height: 44px; color: #1C1B19; display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span style="position: absolute; top: 4px; left: 4px; min-width: 18px; height: 18px; padding: 0 4px; box-sizing: border-box; border-radius: 9px; background: #0E5A52; color: #FFFFFF; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center">{{cartCount}}</span></a>
+</div>
+</header>
+
+<div style="position: relative">
+<img src="{{photo}}" alt="فستان كتان بأكمام واسعة" style="width: 100%; aspect-ratio: 4 / 5; background: #E8DFD3; display: block; object-fit: cover">
+<span style="position: absolute; bottom: 14px; left: 14px; padding: 4px 10px; border-radius: 999px; background: #FFFFFF; font-size: 12px; font-weight: 600">1 / 4</span>
+</div>
+
+<div style="padding: 20px 20px 0; display: flex; flex-direction: column; gap: 10px">
+<h1 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 600; font-size: 22px; line-height: 1.45">فستان كتان بأكمام واسعة</h1>
+<div style="display: flex; align-items: baseline; gap: 10px">
+<span style="font-size: 22px; font-weight: 600; color: #B4442B">1,250 ج.م</span>
+<s style="font-size: 15px; color: #5A544C">1,500 ج.م</s>
+<span style="font-size: 13px; color: #5A544C">شامل الضريبة</span>
+</div>
+</div>
+
+<div style="height: 1px; background: #E4DDD3; margin: 18px 20px"></div>
+
+<div style="padding: 0 20px; display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 14px"><span style="color: #5A544C">اللون: </span><span style="font-weight: 600">{{colourName}}</span></div>
+<div style="display: flex; gap: 10px">
+<sc-for list="{{colours}}" as="c" hint-placeholder-count="3">
+<button aria-label="{{c.name}}" aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="width: 44px; height: 44px; border-radius: 50%; border: 2px solid {{c.ring}}; background: #FFFFFF; padding: 3px; box-sizing: border-box"><span style="display: block; width: 100%; height: 100%; border-radius: 50%; background: {{c.hex}}; border: 1px solid #00000022; box-sizing: border-box"></span></button>
+</sc-for>
+</div>
+</div>
+
+<div style="padding: 20px 20px 0; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; justify-content: space-between; align-items: baseline">
+<span style="font-size: 14px; color: #5A544C">المقاس</span>
+<a href="#" style="font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; min-height: 32px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>دليل المقاسات</a>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px">
+<sc-for list="{{sizes}}" as="s" hint-placeholder-count="5">
+<button disabled="{{s.disabled}}" aria-pressed="{{s.pressed}}" onClick="{{s.pick}}" style="height: 48px; border-radius: 12px; border: 1px solid {{s.border}}; background: {{s.bg}}; color: {{s.fg}}; text-decoration: {{s.deco}}; font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; font-size: 15px">{{s.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{error}}" hint-placeholder-val="{{ false }}">
+<span role="alert" style="font-size: 14px; font-weight: 600; color: #B4442B">اختر المقاس أولًا</span>
+</sc-if>
+<sc-if value="{{hasSize}}" hint-placeholder-val="{{ false }}">
+<span style="font-size: 14px; font-weight: 600; color: {{stockColor}}">{{stockText}}</span>
+</sc-if>
+</div>
+
+<div style="padding: 20px 20px 0; display: flex; gap: 10px; align-items: stretch">
+<div style="display: flex; align-items: center; border: 1px solid #D6CEC2; border-radius: 12px; height: 52px">
+<button aria-label="زيادة الكمية" onClick="{{inc}}" style="width: 44px; height: 50px; border: 0; background: none; color: #1C1B19; font-size: 20px">+</button>
+<span aria-live="polite" style="min-width: 24px; text-align: center; font-weight: 600; font-size: 16px">{{qty}}</span>
+<button aria-label="تقليل الكمية" onClick="{{dec}}" style="width: 44px; height: 50px; border: 0; background: none; color: #1C1B19; font-size: 20px">−</button>
+</div>
+<button onClick="{{add}}" style="flex: 1; height: 52px; border-radius: 12px; border: 0; background: #1C1B19; color: #FFFFFF; font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; font-size: 16px">أضف إلى السلة</button>
+</div>
+<sc-if value="{{capped}}" hint-placeholder-val="{{ false }}">
+<span style="padding: 8px 20px 0; font-size: 13px; color: #B4442B">متاح {{stock}} فقط من هذا المقاس</span>
+</sc-if>
+
+<sc-if value="{{added}}" hint-placeholder-val="{{ false }}">
+<div role="status" style="margin: 14px 20px 0; padding: 12px 14px; border-radius: 12px; background: #E3EEEC; color: #0E5A52; display: flex; align-items: center; justify-content: space-between; gap: 10px">
+<span style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7"/></svg>أُضيف إلى السلة</span>
+<a href="Cart.dc.html" style="font-weight: 600; font-size: 14px; min-height: 32px; display: inline-flex; align-items: center">عرض السلة</a>
+</div>
+</sc-if>
+
+<div style="flex-grow: 1; padding: 24px 20px 28px; display: flex; flex-direction: column">
+<div style="border-top: 1px solid #E4DDD3; padding: 16px 0; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">الوصف</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.8; color: #4A4640">فستان من الكتان الخفيف بقصة واسعة وأكمام واسعة، مناسب للخروج والعمل.</p>
+</div>
+<div style="border-top: 1px solid #E4DDD3; padding: 16px 0; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">الخامة والعناية</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.8; color: #4A4640">100% كتان · غسيل يدوي بماء بارد · كي على حرارة متوسطة</p>
+</div>
+<div style="border-top: 1px solid #E4DDD3; border-bottom: 1px solid #E4DDD3; padding: 16px 0; display: flex; flex-direction: column; gap: 6px">
+<h2 style="margin: 0; font-size: 15px; font-weight: 600">التوصيل والإرجاع</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.8; color: #4A4640">التوصيل خلال 2–5 أيام عمل، والرسوم حسب المحافظة. الإرجاع خلال 14 يوم من الاستلام للقطع غير الملبوسة.</p>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1460}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { colour: 0, size: null, qty: 1, error: false, added: false, capped: false, cart: 2 };
+}
+renderVals() {
+const st = this.state;
+const colours = [
+{ name: 'بيج', hex: '#D8C3A5' },
+{ name: 'زيتي', hex: '#5B6B4A' },
+{ name: 'أسود', hex: '#1C1B19' }
+];
+const stock = { XS: 0, S: 6, M: 12, L: 2, XL: 4 };
+const labels = ['XS', 'S', 'M', 'L', 'XL'];
+const cur = st.size ? stock[st.size] : 0;
+return {
+cartCount: st.cart,
+colourName: colours[st.colour].name,
+photo: ['images/linen-dress-beige.svg', 'images/linen-dress-olive.svg', 'images/linen-dress-black.svg'][st.colour],
+colours: colours.map((c, i) => ({
+...c,
+pressed: i === st.colour ? 'true' : 'false',
+ring: i === st.colour ? '#1C1B19' : 'transparent',
+pick: () => this.setState({ colour: i })
+})),
+sizes: labels.map((l) => {
+const out = stock[l] === 0, on = st.size === l;
+return {
+label: l,
+disabled: out,
+pressed: on ? 'true' : 'false',
+bg: on ? '#1C1B19' : (out ? '#F4F1EC' : '#FFFFFF'),
+fg: on ? '#FFFFFF' : (out ? '#8F887F' : '#1C1B19'),
+border: on ? '#1C1B19' : (out ? '#E4DDD3' : '#D6CEC2'),
+deco: out ? 'line-through' : 'none',
+pick: () => this.setState({ size: l, error: false, qty: Math.min(st.qty, stock[l]), capped: false })
+};
+}),
+error: st.error,
+hasSize: !!st.size,
+stockText: cur <= 5 ? 'باقي ' + cur + ' فقط' : 'متوفر',
+stockColor: cur <= 5 ? '#B4442B' : '#0E5A52',
+qty: st.qty,
+stock: cur,
+capped: st.capped,
+added: st.added,
+inc: () => {
+if (st.size && st.qty >= cur) { this.setState({ capped: true }); return; }
+this.setState({ qty: st.qty + 1, capped: false });
+},
+dec: () => this.setState({ qty: Math.max(1, st.qty - 1), capped: false }),
+add: () => {
+if (!st.size) { this.setState({ error: true, added: false }); return; }
+this.setState({ added: true, cart: st.cart + st.qty });
+}
+};
+}
+}
+</script>
+</body>
+</html>

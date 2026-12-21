@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>Admin dashboard</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#0E5A52}a:hover{color:#0A443E}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;font-size:14px}
+.t th,.t td{padding:14px 16px;border-bottom:1px solid #EEE8DF;text-align:left}
+.t thead th{font-size:12px;font-weight:600;color:#5A544C;background:#FBF9F6;text-transform:uppercase;letter-spacing:0.04em}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+</style>
+</helmet>
+<div dir="ltr" style="width: 100%; min-height: 980px; display: flex; flex-wrap: wrap; background: #F7F3EE; color: #1C1B19; font-family: 'IBM Plex Sans Arabic', sans-serif">
+
+<aside style="flex: 1 1 220px; max-width: 260px; background: #1C1B19; color: #F7F3EE; padding: 24px 14px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<div style="padding: 0 10px; display: flex; flex-direction: column; gap: 2px"><span style="font-family: 'Alexandria', sans-serif; font-weight: 700; font-size: 20px">Daily Wear</span><span style="font-size: 12px; color: #B8B0A5">Admin</span></div>
+<nav aria-label="Admin" style="display: flex; flex-direction: column; gap: 2px">
+<a href="#" aria-current="page" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; background: #33312D; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Dashboard</a>
+<a href="AdminOrder.dc.html" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #E4DDD3; text-decoration: none; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Orders<span style="margin-left: auto; min-width: 22px; height: 22px; border-radius: 11px; background: #0E5A52; color: #FFFFFF; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">3</span></a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #E4DDD3; text-decoration: none; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M8 3 4 6l2 4 2-1v12h8V9l2 1 2-4-4-3a4 4 0 0 1-8 0Z"/></svg>Products</a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #E4DDD3; text-decoration: none; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round" aria-hidden="true"><path d="M3 8 12 3l9 5v8l-9 5-9-5V8Z"/><path d="m3 8 9 5 9-5M12 13v8"/></svg>Inventory</a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #E4DDD3; text-decoration: none; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></svg>Returns</a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #E4DDD3; text-decoration: none; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Customers</a>
+<a href="#" style="display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 10px; color: #E4DDD3; text-decoration: none; font-size: 14px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Settings</a>
+</nav>
+</aside>
+
+<div style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column">
+<div style="height: 68px; padding: 0 32px; background: #FFFFFF; border-bottom: 1px solid #E4DDD3; display: flex; align-items: center; justify-content: space-between; gap: 16px">
+<span style="font-size: 14px; color: #5A544C">Thursday, 17 December 2026</span>
+<div style="display: flex; align-items: center; gap: 8px">
+<button lang="ar" style="height: 40px; padding: 0 12px; border: 1px solid #D6CEC2; border-radius: 10px; background: #FFFFFF; color: #1C1B19; font-family: 'IBM Plex Sans Arabic', sans-serif; font-weight: 600; font-size: 14px">عربي</button>
+<span style="width: 40px; height: 40px; border-radius: 50%; background: #E3EEEC; color: #0E5A52; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 14px">N</span>
+</div>
+</div>
+
+<main style="padding: 28px 32px 40px; display: flex; flex-direction: column; gap: 24px">
+<h1 style="margin: 0; font-family: 'Alexandria', sans-serif; font-weight: 600; font-size: 28px">Dashboard</h1>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px">
+<a href="AdminOrder.dc.html" style="padding: 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E4DDD3; text-decoration: none; color: #1C1B19; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5A544C">To confirm</span><span style="font-family: 'Alexandria', sans-serif; font-size: 36px; font-weight: 600">3</span><span style="font-size: 13px; font-weight: 600; color: #0E5A52">Call COD customers →</span></a>
+<a href="#" style="padding: 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E4DDD3; text-decoration: none; color: #1C1B19; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5A544C">To ship</span><span style="font-family: 'Alexandria', sans-serif; font-size: 36px; font-weight: 600">5</span><span style="font-size: 13px; font-weight: 600; color: #0E5A52">Hand to courier →</span></a>
+<a href="#" style="padding: 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E4DDD3; text-decoration: none; color: #1C1B19; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #5A544C">Returns to review</span><span style="font-family: 'Alexandria', sans-serif; font-size: 36px; font-weight: 600">1</span><span style="font-size: 13px; font-weight: 600; color: #0E5A52">Review →</span></a>
+<a href="#" style="padding: 20px; border-radius: 16px; background: #FBEDE4; border: 1px solid #F0D5C6; text-decoration: none; color: #1C1B19; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #8A3B2A">Low-stock variants</span><span style="font-family: 'Alexandria', sans-serif; font-size: 36px; font-weight: 600; color: #8A3B2A">4</span><span style="font-size: 13px; font-weight: 600; color: #8A3B2A">5 or fewer left →</span></a>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px">
+<div style="padding: 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E4DDD3; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; color: #5A544C">Sales today</span><span style="font-family: 'Alexandria', sans-serif; font-size: 28px; font-weight: 600">4,320 EGP</span><span style="font-size: 13px; color: #5A544C">6 orders</span></div>
+<div style="padding: 20px; border-radius: 16px; background: #FFFFFF; border: 1px solid #E4DDD3; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; color: #5A544C">Sales this month</span><span style="font-family: 'Alexandria', sans-serif; font-size: 28px; font-weight: 600">86,450 EGP</span><span style="font-size: 13px; color: #5A544C">112 orders</span></div>
+</div>
+
+<section style="border-radius: 16px; background: #FFFFFF; border: 1px solid #E4DDD3; overflow: hidden">
+<div style="padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #EEE8DF"><h2 style="margin: 0; font-size: 17px; font-weight: 600">Latest orders</h2><a href="#" style="font-size: 14px; font-weight: 600">View all orders</a></div>
+<div style="overflow-x: auto">
+<table class="t" style="min-width: 760px">
+<thead><tr>
+<th scope="col" style="width: 12%">Order</th>
+<th scope="col" style="width: 14%">Placed</th>
+<th scope="col" style="width: 20%">Customer</th>
+<th scope="col" style="width: 15%">Governorate</th>
+<th scope="col" style="width: 12%">Payment</th>
+<th scope="col" style="width: 12%; text-align: right">Total</th>
+<th scope="col" style="width: 15%">Status</th>
+</tr></thead>
+<tbody>
+<tr><th scope="row" style="font-weight: 600"><a href="AdminOrder.dc.html">#100245</a></th><td>Today, 14:52</td><td>Mariam Ahmed</td><td>Giza</td><td>COD</td><td style="text-align: right; font-weight: 600">2,160 EGP</td><td><span style="padding: 4px 10px; border-radius: 999px; background: #FBEDE4; color: #8A3B2A; font-size: 12px; font-weight: 600">Placed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600"><a href="#">#100244</a></th><td>Today, 13:10</td><td>Omar Hassan</td><td>Alexandria</td><td>Card</td><td style="text-align: right; font-weight: 600">1,520 EGP</td><td><span style="padding: 4px 10px; border-radius: 999px; background: #E5E9F6; color: #2E3D7A; font-size: 12px; font-weight: 600">Confirmed</span></td></tr>
+<tr><th scope="row" style="font-weight: 600"><a href="#">#100243</a></th><td>Today, 11:41</td><td>Salma Fathy</td><td>Cairo</td><td>Card</td><td style="text-align: right; font-weight: 600">990 EGP</td><td><span style="padding: 4px 10px; border-radius: 999px; background: #FFF3D6; color: #6B4E00; font-size: 12px; font-weight: 600">Payment pending</span></td></tr>
+<tr><th scope="row" style="font-weight: 600"><a href="#">#100242</a></th><td>Yesterday</td><td>Youssef Adel</td><td>Dakahlia</td><td>COD</td><td style="text-align: right; font-weight: 600">1,880 EGP</td><td><span style="padding: 4px 10px; border-radius: 999px; background: #E3EEEC; color: #0A443E; font-size: 12px; font-weight: 600">Shipped</span></td></tr>
+<tr><th scope="row" style="font-weight: 600"><a href="#">#100241</a></th><td>Yesterday</td><td>Nada Mostafa</td><td>Giza</td><td>COD</td><td style="text-align: right; font-weight: 600">700 EGP</td><td><span style="padding: 4px 10px; border-radius: 999px; background: #EAE4DB; color: #3D3934; font-size: 12px; font-weight: 600">Delivered</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":980}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

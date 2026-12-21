@@ -1,0 +1,19 @@
+/**
+ * Every store URL in one place (paths without the /ar or /en prefix; the i18n Link adds it).
+ * Pages not built yet resolve to the 404 page until their journey lands.
+ */
+export const routes = {
+  home: "/",
+  department: (dept: string) => `/c/${dept}`,
+  category: (dept: string, sub: string) => `/c/${dept}/${sub}`,
+  product: (slug: string) => `/p/${slug}`,
+  newIn: "/new",
+  bestSellers: "/best-sellers",
+  search: "/search",
+  cart: "/cart",
+  account: "/account",
+  signIn: "/sign-in",
+  trackOrder: "/track",
+  returnsPolicy: "/returns-policy",
+  privacyPolicy: "/privacy",
+} as const;

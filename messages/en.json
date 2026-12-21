@@ -1,0 +1,95 @@
+{
+  "brand": "Daily Wear",
+  "meta": {
+    "homeTitle": "Daily Wear · Clothes for every day, delivered across Egypt",
+    "homeDescription": "Shop women’s, men’s and kids’ clothing. Pick your size, see the final price with delivery, and pay on delivery or by card, anywhere in Egypt.",
+    "titleTemplate": "%s · Daily Wear",
+    "notFoundTitle": "Page not found"
+  },
+  "money": {
+    "amount": "{amount} EGP"
+  },
+  "announcement": {
+    "short": "Delivery to every governorate in Egypt · Cash on delivery",
+    "long": "Delivery to every governorate in Egypt in 2–5 working days · Cash on delivery · 14-day returns"
+  },
+  "header": {
+    "skipToContent": "Skip to content",
+    "home": "Daily Wear home",
+    "menu": "Menu",
+    "closeMenu": "Close menu",
+    "search": "Search",
+    "categories": "Categories",
+    "account": "My account",
+    "cart": "Cart",
+    "cartWithCount": "Cart, {count, plural, one {# item} other {# items}}",
+    "switchLanguage": "عربي",
+    "switchLanguageShort": "عربي",
+    "switchLanguageLabel": "التصفح بالعربية",
+    "newIn": "New in"
+  },
+  "menu": {
+    "shopAll": "All {department}",
+    "signIn": "Sign in or create account",
+    "trackOrder": "Track your order"
+  },
+  "search": {
+    "label": "Search the store",
+    "placeholder": "Search dresses, shirts, trousers…",
+    "submit": "Search",
+    "tooShort": "Enter at least 2 characters"
+  },
+  "footer": {
+    "shop": "Shop",
+    "help": "Help",
+    "trackOrder": "Track your order",
+    "returnsPolicy": "Returns policy",
+    "privacyPolicy": "Privacy policy",
+    "contactUs": "Contact us:",
+    "phonePlaceholder": "[STORE PHONE]",
+    "emailPlaceholder": "[STORE EMAIL]",
+    "followUs": "Follow us",
+    "paymentMethods": "Payment methods",
+    "cashOnDelivery": "Cash on delivery",
+    "social": {
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok"
+    }
+  },
+  "home": {
+    "heroAlt": "Clothes on a rail",
+    "heroEyebrow": "New in",
+    "heroTitle": "Winter looks are here",
+    "heroTextShort": "Pick your size and pay on delivery, anywhere in Egypt.",
+    "heroTextLong": "Pick your size, see the final price with delivery, and pay on delivery or by card.",
+    "heroCta": "Shop new in",
+    "heroSecondaryCta": "Best sellers",
+    "departments": "Shop by department",
+    "newIn": "New in",
+    "bestSellers": "Best sellers",
+    "viewAll": "View all",
+    "previous": "Previous",
+    "next": "Next",
+    "deliveryTitle": "Delivery in 2–5 working days",
+    "deliveryText": "Fee by governorate, shown before you pay",
+    "paymentTitle": "Cash on delivery or card",
+    "paymentText": "Visa · Mastercard · Meeza",
+    "returnsTitle": "14-day returns",
+    "returnsText": "For unworn items"
+  },
+  "product": {
+    "sale": "Sale",
+    "soldOut": "Sold out",
+    "was": "Was"
+  },
+  "errors": {
+    "notFoundTitle": "We couldn’t find this page",
+    "notFoundText": "The link may be old or mistyped. Try searching, or start again from the home page.",
+    "serverTitle": "Something went wrong on our side",
+    "serverText": "Please try again. If it keeps happening, contact us and we’ll help.",
+    "retry": "Try again",
+    "goHome": "Go to home",
+    "reference": "Reference: {digest}"
+  }
+}
