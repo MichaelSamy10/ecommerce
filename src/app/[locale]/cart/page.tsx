@@ -10,20 +10,34 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /** Cart (S-07, J-05). It depends on this browser's cookie, so it streams in after the shell. */
-export default function CartPage() {
+export default function CartPage({ searchParams }: PageProps<"/[locale]/cart">) {
   return (
     <div className="mx-auto max-w-page px-4 pb-12 pt-4 lg:px-6 lg:pb-16 lg:pt-8">
       <Suspense fallback={<CartSkeleton />}>
-        <Cart />
+        <Cart searchParams={searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Cart() {
+async function Cart({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   // Prices and stock are checked again every time the cart opens (FR-011).
-  const cart = await loadCart(await readCartToken());
-  return <CartView cart={cart} />;
+  const [cart, { notice }, t] = await Promise.all([
+    loadCart(await readCartToken()),
+    searchParams,
+    getTranslations("cartNotice"),
+  ]);
+  return (
+    <>
+      {/* Sent back from Place order because stock ran out meanwhile (J-06). */}
+      {notice === "stock" && cart.lines.length > 0 && (
+        <p role="alert" className="m-0 mb-4 rounded-control bg-warn-soft px-4 py-3 text-sm font-semibold text-warn-ink">
+          {t("stock")}
+        </p>
+      )}
+      <CartView cart={cart} />
+    </>
+  );
 }
 
 function CartSkeleton() {

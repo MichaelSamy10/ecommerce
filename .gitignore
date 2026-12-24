@@ -50,3 +50,6 @@ next-env.d.ts
 # design handoff (PRD + .dc.html mockups): local reference only, not part of the app
 /handoff/
 /Documents/
+
+# emails written locally instead of sent (no email service yet)
+/.emails/
