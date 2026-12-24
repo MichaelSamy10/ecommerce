@@ -214,5 +214,31 @@
       "height": "الطول: طول الطفل بدون حذاء."
     },
     "between": "بين مقاسين؟ اختر الأكبر لراحة أكثر."
+  },
+  "cartPage": {
+    "metaTitle": "السلة",
+    "title": "السلة",
+    "titleCount": "({count})",
+    "items": "المنتجات في سلتك",
+    "colourSize": "{colour} · مقاس {size}",
+    "remove": "إزالة {name}",
+    "quantityOf": "كمية {name}",
+    "increase": "زيادة الكمية",
+    "decrease": "تقليل الكمية",
+    "onlyAvailable": "متاح {count} فقط",
+    "priceChanged": "تغيّر السعر إلى {price} (كان {was})",
+    "noLongerAvailable": "لم يعد متاحًا. أزِله للمتابعة",
+    "lowered": "باقي {count} فقط، فخفّضنا الكمية من {from}",
+    "summary": "ملخص الطلب",
+    "subtotal": "المجموع الفرعي",
+    "delivery": "التوصيل",
+    "deliveryAtCheckout": "يُحسب عند الدفع",
+    "checkout": "إتمام الطلب",
+    "blocked": "أزِل المنتجات غير المتاحة لإتمام الطلب.",
+    "continueShopping": "متابعة التسوق",
+    "emptyTitle": "سلتك فارغة",
+    "emptyText": "اختر ما يعجبك وأضفه هنا.",
+    "updating": "جارٍ تحديث السلة…",
+    "error": "لم نتمكن من تحديث السلة. تأكد من الاتصال وحاول مرة أخرى."
   }
 }

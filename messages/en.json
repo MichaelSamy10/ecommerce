@@ -214,5 +214,31 @@
       "height": "Height: the child’s height without shoes."
     },
     "between": "Between two sizes? Choose the larger one for a relaxed fit."
+  },
+  "cartPage": {
+    "metaTitle": "Cart",
+    "title": "Cart",
+    "titleCount": "({count})",
+    "items": "Items in your cart",
+    "colourSize": "{colour} · Size {size}",
+    "remove": "Remove {name}",
+    "quantityOf": "Quantity of {name}",
+    "increase": "Increase quantity",
+    "decrease": "Decrease quantity",
+    "onlyAvailable": "Only {count} available",
+    "priceChanged": "Price changed to {price} (was {was})",
+    "noLongerAvailable": "No longer available. Remove it to continue",
+    "lowered": "Only {count} left, so we lowered the quantity from {from}",
+    "summary": "Order summary",
+    "subtotal": "Subtotal",
+    "delivery": "Delivery",
+    "deliveryAtCheckout": "Calculated at checkout",
+    "checkout": "Checkout",
+    "blocked": "Remove the items that are no longer available to check out.",
+    "continueShopping": "Continue shopping",
+    "emptyTitle": "Your cart is empty",
+    "emptyText": "Find something you like and add it here.",
+    "updating": "Updating your cart…",
+    "error": "We couldn’t update your cart. Check your connection and try again."
   }
 }
