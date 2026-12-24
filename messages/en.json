@@ -125,6 +125,17 @@
     "pageN": "Page {page}",
     "metaDescription": "Shop {category} at Daily Wear. Pick your size, see the price with delivery, and pay on delivery or by card, anywhere in Egypt."
   },
+  "searchPage": {
+    "title": "Search",
+    "resultsFor": "Results for ‘{term}’",
+    "prompt": "Type what you’re looking for, like “linen dress” or “فستان”.",
+    "noResultsTitle": "No results for ‘{term}’",
+    "tipsTitle": "Try:",
+    "tipSpelling": "Checking the spelling",
+    "tipFewerWords": "Fewer or more general words, like “dress” instead of “long linen dress”",
+    "tipOtherLanguage": "The other language: “فستان” for dress, “قميص” for shirt",
+    "browseTitle": "Or browse a department"
+  },
   "errors": {
     "notFoundTitle": "We couldn’t find this page",
     "notFoundText": "The link may be old or mistyped. Try searching, or start again from the home page.",

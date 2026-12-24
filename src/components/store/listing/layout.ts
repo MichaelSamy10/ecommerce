@@ -1,7 +1,12 @@
-/** Layout classes shared by the category page and its loading skeleton, so they line up. */
+/** Layout classes shared by the listing pages and their loading skeleton, so they line up. */
 
-/** Mobile: 2 columns (title | count, Filter | Sort). Desktop: one row (title … count, Sort). */
-export const toolbar = "grid grid-cols-2 items-center gap-x-2.5 pb-3 pt-1.5 lg:flex lg:gap-6 lg:pb-6 lg:pt-2";
+/**
+ * Header of a listing. Mobile: two rows, title … count, then Filter | Sort (as designed).
+ * Desktop: one row, title … count, Sort; the row wrappers dissolve (display: contents).
+ */
+export const toolbar = "flex flex-col pb-3 pt-1.5 lg:flex-row lg:items-center lg:gap-6 lg:pb-6 lg:pt-2";
+export const toolbarTitleRow = "flex items-baseline justify-between gap-4 lg:contents";
+export const toolbarControlsRow = "mt-3 grid grid-cols-2 gap-2.5 lg:contents";
 
 /** Desktop: filter sidebar at the start, results beside it. */
 export const columns = "lg:grid lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-10";

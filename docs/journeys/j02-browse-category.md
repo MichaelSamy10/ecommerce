@@ -47,7 +47,7 @@ With the seed data, Dresses has 6 items. Size M gives 5, because the long knit d
 | Component | Runs on | What it does |
 |---|---|---|
 | `CategoryPage` | server | Looks up the category (404 if unknown), builds the breadcrumb, and shows a skeleton while the results load |
-| `CategoryBrowser` | client | Keeps the page in sync with the URL: fetches results, keeps old ones while loading (dimmed) or on error (Retry), and handles the toolbar, sort, empty state and mobile filter sheet |
+| `CategoryBrowser` (renamed `ListingBrowser` in J-03) | client | Keeps the page in sync with the URL: fetches results, keeps old ones while loading (dimmed) or on error (Retry), and handles the toolbar, sort, empty state and mobile filter sheet |
 | `FilterPanel` | client | Size buttons, colour swatches, price Min/Max with Apply, subcategory checkboxes. Used in both the sidebar and the sheet |
 | `ActiveFilters` | client | Removable chips and Clear all |
 | `Pagination` | client | Previous · 1 … 4 5 6 … 9 · Next. These are real links, so they work without JavaScript and search engines can follow them |

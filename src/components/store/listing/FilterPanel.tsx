@@ -31,12 +31,12 @@ export function FilterPanel({ facets, query, onChange }: Props) {
           <legend className={legend}>{t("subcategory")}</legend>
           <ul className="m-0 flex list-none flex-col p-0">
             {facets.subcategories.map((s) => (
-              <li key={s.slug}>
+              <li key={s.key}>
                 <label className="flex min-h-11 cursor-pointer items-center gap-3 text-[15px]">
                   <input
                     type="checkbox"
-                    checked={query.subs.includes(s.slug)}
-                    onChange={() => onChange(toggle(query, "subs", s.slug))}
+                    checked={query.subs.includes(s.key)}
+                    onChange={() => onChange(toggle(query, "subs", s.key))}
                     className="h-5 w-5 accent-accent"
                   />
                   {s.name[locale]}

@@ -125,6 +125,17 @@
     "pageN": "صفحة {page}",
     "metaDescription": "تسوّق {category} من Daily Wear. اختار مقاسك، شوف السعر شامل التوصيل، وادفع عند الاستلام أو بالبطاقة في كل محافظات مصر."
   },
+  "searchPage": {
+    "title": "البحث",
+    "resultsFor": "نتائج البحث عن «{term}»",
+    "prompt": "اكتب اللي بتدوّر عليه، زي «فستان كتان» أو «dress».",
+    "noResultsTitle": "مفيش نتائج لـ «{term}»",
+    "tipsTitle": "جرّب:",
+    "tipSpelling": "تتأكد من الكتابة",
+    "tipFewerWords": "كلمات أقل أو أعم، زي «فستان» بدل «فستان كتان طويل»",
+    "tipOtherLanguage": "اللغة التانية: «dress» للفستان، و«shirt» للقميص",
+    "browseTitle": "أو تصفّح الأقسام"
+  },
   "errors": {
     "notFoundTitle": "مش لاقيين الصفحة دي",
     "notFoundText": "ممكن يكون الرابط قديم أو فيه خطأ. جرّب البحث، أو ابدأ من الصفحة الرئيسية.",
