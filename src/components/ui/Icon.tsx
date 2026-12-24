@@ -29,6 +29,7 @@ const paths = {
   forward: <path d="m9 6 6 6-6 6" />,
   chevronDown: <path d="m6 9 6 6 6-6" />,
   close: <path d="M6 6l12 12M18 6 6 18" />,
+  filter: <path d="M4 6h16M7 12h10M10 18h4" />,
   truck: (
     <>
       <path d="M3 7h11v9H3zM14 10h4l3 3v3h-7" />
