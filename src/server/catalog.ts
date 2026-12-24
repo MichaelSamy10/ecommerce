@@ -23,7 +23,7 @@ export type Department = {
   children: { id: number; slug: string; name: Localized }[];
 };
 
-const cardSelect = {
+export const cardSelect = {
   id: true,
   slug: true,
   nameAr: true,
@@ -45,7 +45,7 @@ type CardRow = {
   variants: { stockOnHand: number; stockReserved: number }[];
 };
 
-function toCard(p: CardRow): ProductCardData {
+export function toCard(p: CardRow): ProductCardData {
   const img = p.images[0];
   return {
     id: p.id,

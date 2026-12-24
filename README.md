@@ -2,6 +2,8 @@
 
 Bilingual (English default, Arabic RTL) web store. The spec and design mockups (`handoff/`: `CLAUDE.md`, `docs/PRD.md`, `design/*.dc.html`) are a local reference only and are not in git; the site itself is the Next.js app in `src/`.
 
+What each journey added (pages, components, decisions): [docs/journeys/](docs/journeys/).
+
 Stack: Next.js 16 (App Router, Cache Components) · next-intl · Tailwind CSS v4 · PostgreSQL + Prisma 7 · Zod · Vitest · Playwright.
 
 ## Run it locally
