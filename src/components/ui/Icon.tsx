@@ -68,6 +68,13 @@ const paths = {
       <path d="M6 8v3M10 8v4M14 8v3M18 8v4" />
     </>
   ),
+  trash: <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" />,
+  alert: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v5M12 16.5v.5" />
+    </>
+  ),
   check: <path d="m5 12 4.5 4.5L19 7" />,
   plus: <path d="M12 5v14M5 12h14" />,
   minus: <path d="M5 12h14" />,

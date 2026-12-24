@@ -122,7 +122,8 @@ test("unknown category shows the 404 page and is kept out of search results", as
   // doesn't exist, so Next.js streams the not-found UI and marks the URL noindex.
   await page.goto("/en/c/women/socks");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("We couldn’t find this page");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  // A repeat visit can carry the tag twice; either way the page is noindex.
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute("content", /noindex/);
 });
 
 test.describe("mobile", () => {

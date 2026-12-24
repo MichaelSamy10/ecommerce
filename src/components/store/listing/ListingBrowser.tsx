@@ -56,7 +56,11 @@ export function ListingBrowser({ scope, keep, title, breadcrumb, facets, initial
   const t = useTranslations("listing");
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const query = useMemo(() => parseListingQuery(searchParams), [searchParams]);
+  const urlQuery = useMemo(() => parseListingQuery(searchParams), [searchParams]);
+  // The URL reaches useSearchParams a moment after pushState. Until it does, show the choice
+  // just made, so a ticked box doesn't flick back to unticked.
+  const [picked, setPicked] = useState<{ from: URLSearchParams; query: ListingQuery } | null>(null);
+  const query = picked && picked.from === searchParams ? picked.query : urlQuery;
   const key = queryKey(query);
 
   const [shown, setShown] = useState(initial);
@@ -104,6 +108,7 @@ export function ListingBrowser({ scope, keep, title, breadcrumb, facets, initial
     return qs ? `${pathname}?${qs}` : pathname;
   };
   const go = (next: ListingQuery, scroll = false) => {
+    setPicked({ from: searchParams, query: next });
     window.history.pushState(null, "", hrefFor(next));
     if (scroll) resultsRef.current?.scrollIntoView({ block: "start" });
   };

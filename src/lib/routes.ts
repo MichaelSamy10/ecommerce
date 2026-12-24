@@ -11,6 +11,7 @@ export const routes = {
   bestSellers: "/best-sellers",
   search: "/search",
   cart: "/cart",
+  checkout: "/checkout",
   account: "/account",
   signIn: "/sign-in",
   trackOrder: "/track",

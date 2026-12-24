@@ -1,9 +1,10 @@
 "use server";
 
 import { refresh } from "next/cache";
+import { after } from "next/server";
 import { z } from "zod";
 import { addableQuantity, availableUnits } from "@/lib/stock";
-import { countCartItems, newCartToken, readCartToken, writeCartToken } from "./cart";
+import { countCartItems, deleteStaleCarts, newCartToken, readCartToken, writeCartToken } from "./cart";
 import { db } from "./db";
 
 export type AddToCartResult = {
@@ -51,7 +52,11 @@ export async function addToCart(variantId: number, quantity: number): Promise<Ad
   const add = addableQuantity(parsed.data.quantity, available, inCartBefore);
 
   if (add > 0) {
-    if (!token || !cart) token = newCartToken();
+    if (!token || !cart) {
+      token = newCartToken();
+      // A new cart is a good moment to clear out carts abandoned for 30 days, after responding.
+      after(() => deleteStaleCarts().catch(() => {}));
+    }
     await db.cart.upsert({
       where: { guestToken: token },
       create: { guestToken: token, items: { create: { variantId: variant.id, quantity: add, unitPrice: product.price } } },
@@ -72,4 +77,49 @@ export async function addToCart(variantId: number, quantity: number): Promise<Ad
 
   const status = available === 0 ? "soldOut" : add === parsed.data.quantity ? "added" : "limit";
   return { status, added: add, inCart: inCartBefore + add, available, count: await countCartItems(token) };
+}
+
+const lineInput = z.object({ itemId: z.number().int().positive(), quantity: z.number().int().min(1).max(99) });
+
+/** The cart line with this id, only if it is in this browser's cart. */
+async function ownLine(itemId: number) {
+  const token = await readCartToken();
+  if (!token) return null;
+  const item = await db.cartItem.findUnique({ where: { id: itemId }, include: { cart: true, variant: true } });
+  return item && item.cart.guestToken === token ? { item, token } : null;
+}
+
+/**
+ * Changes a line's quantity on the cart page (J-05), capped at the stock left. The page and the
+ * header count re-render with the new totals.
+ */
+export async function updateCartLine(itemId: number, quantity: number): Promise<void> {
+  const parsed = lineInput.safeParse({ itemId, quantity });
+  if (!parsed.success) throw new Error("Invalid cart request");
+  const own = await ownLine(parsed.data.itemId);
+  if (!own) return refresh();
+
+  const available = availableUnits(own.item.variant);
+  const next = Math.min(parsed.data.quantity, Math.max(available, 1));
+  await db.$transaction([
+    db.cartItem.update({ where: { id: own.item.id }, data: { quantity: next } }),
+    db.cart.update({ where: { id: own.item.cartId }, data: { updatedAt: new Date() } }),
+  ]);
+  await writeCartToken(own.token);
+  refresh();
+}
+
+/** Removes a line from the cart (J-05). */
+export async function removeCartLine(itemId: number): Promise<void> {
+  const parsed = lineInput.shape.itemId.safeParse(itemId);
+  if (!parsed.success) throw new Error("Invalid cart request");
+  const own = await ownLine(parsed.data);
+  if (own) {
+    await db.$transaction([
+      db.cartItem.delete({ where: { id: own.item.id } }),
+      db.cart.update({ where: { id: own.item.cartId }, data: { updatedAt: new Date() } }),
+    ]);
+    await writeCartToken(own.token);
+  }
+  refresh();
 }
