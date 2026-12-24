@@ -50,6 +50,7 @@ type SeedProduct = {
   price: number; // EGP
   compareAt?: number; // EGP
   productType: string;
+  isFinalSale?: boolean;
   skuPrefix: string;
   colours: Colour[];
   sizes: string[];
@@ -170,7 +171,7 @@ const products: SeedProduct[] = [
     sizes: MEN_SIZES, stock: [2, 6, 7, 5, 2],
   },
   {
-    slug: "knit-cardigan", category: "women/tops",
+    slug: "knit-cardigan", category: "women/tops", isFinalSale: true,
     nameEn: "Knit cardigan", nameAr: "كارديجان تريكو",
     descriptionEn: "A soft knit cardigan with buttons.", descriptionAr: "كارديجان تريكو ناعم بأزرار.",
     materialCareEn: "Acrylic blend · Hand wash cold", materialCareAr: "خليط أكريليك · غسيل يدوي بماء بارد",
@@ -188,6 +189,35 @@ const products: SeedProduct[] = [
     sizes: KIDS_SIZES, stock: [8, 10, 10, 6],
   },
 ];
+
+// ---------------------------------------------------------------- size charts (FR-008), cm
+// One chart per product type: the measurement columns, then one row of values per size.
+const sizeCharts: Record<string, { columns: string[]; rows: [string, ...number[]][] }> = {
+  "women-dresses": {
+    columns: ["bust", "waist", "hips", "length"],
+    rows: [["XS", 80, 62, 88, 112], ["S", 84, 66, 92, 113], ["M", 88, 70, 96, 114], ["L", 94, 76, 102, 115], ["XL", 100, 82, 108, 116]],
+  },
+  "women-tops": {
+    columns: ["bust", "waist", "length"],
+    rows: [["XS", 82, 64, 58], ["S", 86, 68, 59], ["M", 90, 72, 60], ["L", 96, 78, 62], ["XL", 102, 84, 64]],
+  },
+  "women-bottoms": {
+    columns: ["waist", "hips", "inseam"],
+    rows: [["XS", 62, 88, 76], ["S", 66, 92, 77], ["M", 70, 96, 78], ["L", 76, 102, 79], ["XL", 82, 108, 80]],
+  },
+  "men-tops": {
+    columns: ["chest", "shoulder", "length"],
+    rows: [["S", 96, 44, 72], ["M", 102, 46, 74], ["L", 108, 48, 76], ["XL", 114, 50, 78], ["XXL", 120, 52, 80]],
+  },
+  "men-outerwear": {
+    columns: ["chest", "sleeve", "length"],
+    rows: [["S", 100, 62, 66], ["M", 106, 63, 68], ["L", 112, 64, 70], ["XL", 118, 65, 72], ["XXL", 124, 66, 74]],
+  },
+  "kids-tops": {
+    columns: ["height", "chest", "length"],
+    rows: [["4Y", 104, 56, 42], ["6Y", 116, 60, 46], ["8Y", 128, 64, 50], ["10Y", 140, 68, 54]],
+  },
+};
 
 // ---------------------------------------------------------------- governorates (27)
 // [code, en, ar, fee EGP, delivery on]
@@ -233,6 +263,9 @@ const sampleSales: [string, number][] = [
 
 async function main() {
   await prisma.$transaction([
+    prisma.cartItem.deleteMany(),
+    prisma.cart.deleteMany(),
+    prisma.sizeChart.deleteMany(),
     prisma.orderItem.deleteMany(),
     prisma.order.deleteMany(),
     prisma.productImage.deleteMany(),
@@ -245,6 +278,13 @@ async function main() {
   ]);
 
   await prisma.storeSettings.create({ data: { id: 1 } });
+
+  await prisma.sizeChart.createMany({
+    data: Object.entries(sizeCharts).map(([productType, c]) => ({
+      productType,
+      rows: { columns: c.columns, rows: c.rows.map(([size, ...values]) => ({ size, values })) },
+    })),
+  });
 
   await prisma.shippingZone.createMany({
     data: governorates.map(([code, en, ar, fee, on], i) => ({
@@ -278,6 +318,7 @@ async function main() {
         materialCareAr: p.materialCareAr, materialCareEn: p.materialCareEn,
         price: EGP(p.price), compareAtPrice: p.compareAt ? EGP(p.compareAt) : null,
         productType: p.productType,
+        isFinalSale: p.isFinalSale ?? false,
         status: "published",
         createdAt: new Date(now - i * DAY),
         images: {
@@ -336,7 +377,7 @@ async function main() {
     }
   }
 
-  console.log(`Seeded ${products.length} products, ${governorates.length} governorates, ${number - 100001} sample orders.`);
+  console.log(`Seeded ${products.length} products, ${Object.keys(sizeCharts).length} size charts, ${governorates.length} governorates, ${number - 100001} sample orders.`);
 }
 
 main()

@@ -62,6 +62,21 @@ const paths = {
       <path d="M6 9.5V20h12V9.5" />
     </>
   ),
+  ruler: (
+    <>
+      <rect x="2" y="8" width="20" height="8" rx="1.5" />
+      <path d="M6 8v3M10 8v4M14 8v3M18 8v4" />
+    </>
+  ),
+  check: <path d="m5 12 4.5 4.5L19 7" />,
+  plus: <path d="M12 5v14M5 12h14" />,
+  minus: <path d="M5 12h14" />,
+  zoom: (
+    <>
+      <circle cx="11" cy="11" r="7" />
+      <path d="m20 20-3.5-3.5M11 8v6M8 11h6" />
+    </>
+  ),
 } as const;
 
 export type IconName = keyof typeof paths;
