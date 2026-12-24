@@ -1,7 +1,7 @@
 // Daily Wear data model (PRD "Data model").
 // Shopper-facing text is stored twice (_ar / _en). Money is stored in piastres (1 EGP = 100).
-// Entities are added journey by journey; this is the J-01 set: catalog, shipping zones,
-// settings, and orders (needed for "Best sellers").
+// Entities are added journey by journey: J-01 catalog, shipping zones, settings and orders
+// (for "Best sellers"); J-04 size charts and the cart.
 
 generator client {
   provider = "prisma-client"
@@ -102,6 +102,7 @@ model Variant {
   stockReserved Int     @default(0) @map("stock_reserved")
 
   orderItems OrderItem[]
+  cartItems  CartItem[]
 
   @@unique([productId, colourEn, size])
   @@map("variants")
@@ -201,4 +202,43 @@ model OrderItem {
 
   @@index([productId])
   @@map("order_items")
+}
+
+/// Size guide for one product type (FR-008), e.g. "women-dresses". Measurements in cm.
+model SizeChart {
+  id          Int    @id @default(autoincrement())
+  productType String @unique @map("product_type")
+  /// { columns: ["bust", "waist", ...], rows: [{ size: "XS", values: [80, 62, ...] }] }
+  rows        Json
+
+  @@map("size_charts")
+}
+
+/// A shopper's cart (FR-009, FR-010). Guests are known by a random token kept in a cookie for
+/// 30 days; customer carts (user_id) arrive with accounts in J-08.
+model Cart {
+  id         Int        @id @default(autoincrement())
+  guestToken String?    @unique @map("guest_token")
+  userId     String?    @unique @map("user_id")
+  createdAt  DateTime   @default(now()) @map("created_at")
+  updatedAt  DateTime   @updatedAt @map("updated_at")
+  items      CartItem[]
+
+  @@index([updatedAt])
+  @@map("carts")
+}
+
+model CartItem {
+  id        Int      @id @default(autoincrement())
+  cartId    Int      @map("cart_id")
+  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId Int      @map("variant_id")
+  variant   Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity  Int
+  /// Price when added, so the cart can flag "Price changed" (FR-011, J-05)
+  unitPrice Int      @map("unit_price")
+  addedAt   DateTime @default(now()) @map("added_at")
+
+  @@unique([cartId, variantId])
+  @@map("cart_items")
 }

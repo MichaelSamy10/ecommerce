@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
+import { getCartCount } from "@/server/cart";
 import { getDepartments } from "@/server/catalog";
 import { Icon } from "@/components/ui/Icon";
 import { CartLink } from "./CartLink";
@@ -16,8 +18,6 @@ export async function SiteHeader() {
     getLocale() as Promise<Locale>,
     getDepartments(),
   ]);
-  // Cart lands in J-05; until then the count is 0 and the badge stays hidden.
-  const cartCount = 0;
 
   return (
     <>
@@ -32,7 +32,7 @@ export async function SiteHeader() {
           end={
             <>
               <LanguageSwitch variant="short" className="text-sm" />
-              <CartLink count={cartCount} />
+              <HeaderCart />
             </>
           }
         />
@@ -65,10 +65,26 @@ export async function SiteHeader() {
             >
               <Icon name="user" />
             </Link>
-            <CartLink count={cartCount} />
+            <HeaderCart />
           </div>
         </div>
       </header>
     </>
   );
+}
+
+/**
+ * The cart count depends on this browser's cookie, so it streams in after the prerendered header;
+ * until then the icon shows without a badge. Adding to the cart refreshes it (refresh()).
+ */
+function HeaderCart() {
+  return (
+    <Suspense fallback={<CartLink count={0} />}>
+      <CartCount />
+    </Suspense>
+  );
+}
+
+async function CartCount() {
+  return <CartLink count={await getCartCount()} />;
 }
