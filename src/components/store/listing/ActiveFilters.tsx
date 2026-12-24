@@ -23,7 +23,7 @@ export function ActiveFilters({ facets, query, onChange }: Props) {
   const chips: { key: string; label: string; next: ListingQuery }[] = [
     ...query.subs.map((slug) => ({
       key: `sub-${slug}`,
-      label: facets.subcategories.find((s) => s.slug === slug)?.name[locale] ?? slug,
+      label: facets.subcategories.find((s) => s.key === slug)?.name[locale] ?? slug,
       next: toggle(query, "subs", slug),
     })),
     ...query.sizes.map((size) => ({

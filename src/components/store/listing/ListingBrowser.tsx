@@ -9,6 +9,7 @@ import {
   clearFilters,
   parseListingQuery,
   queryKey,
+  serializeListingQuery,
   type ListingQuery,
   type Sort,
 } from "@/lib/listing";
@@ -19,35 +20,39 @@ import { ProductCard } from "@/components/store/ProductCard";
 import { ActiveFilters } from "./ActiveFilters";
 import { FilterPanel } from "./FilterPanel";
 import { Pagination } from "./Pagination";
-import { columns, productGrid, toolbar } from "./layout";
+import { columns, productGrid, toolbar, toolbarControlsRow, toolbarTitleRow } from "./layout";
 
 type Props = {
-  dept: string;
-  cat: string | null;
+  /** what is listed, sent to /api/listing: { dept, cat } for a category, { q } for a search */
+  scope: Record<string, string>;
+  /** URL parameters that belong to the page and must survive filter changes, e.g. { q } */
+  keep?: Record<string, string>;
   title: string;
   breadcrumb: ReactNode;
   facets: ListingFacets;
   /** results the server rendered for the URL the page was opened with */
   initial: { key: string; listing: Listing };
+  /** shown instead of the generic message when nothing is listed and no filter is on */
+  empty?: ReactNode;
 };
 
-async function fetchListing(dept: string, cat: string | null, key: string, signal: AbortSignal): Promise<Listing> {
+async function fetchListing(scope: Record<string, string>, key: string, signal: AbortSignal): Promise<Listing> {
   const params = new URLSearchParams(key);
-  params.set("dept", dept);
-  if (cat) params.set("cat", cat);
+  for (const [name, value] of Object.entries(scope)) params.set(name, value);
   const res = await fetch(`/api/listing?${params}`, { signal });
   if (!res.ok) throw new Error(`listing ${res.status}`);
   return res.json();
 }
 
 /**
- * Category page body (S-03, J-02): count, filters, sort, chips, grid and pages.
+ * Category (S-03, J-02) and search results (S-04, J-03) body: count, filters, sort, chips,
+ * grid and pages.
  *
  * The URL is the state: every change pushes a new URL (so Back works and links can be shared),
  * then the results for it are fetched. While they load the old results stay, dimmed; if the
  * request fails they stay with an inline error and Retry.
  */
-export function CategoryBrowser({ dept, cat, title, breadcrumb, facets, initial }: Props) {
+export function ListingBrowser({ scope, keep, title, breadcrumb, facets, initial, empty }: Props) {
   const t = useTranslations("listing");
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -70,7 +75,7 @@ export function CategoryBrowser({ dept, cat, title, breadcrumb, facets, initial 
     if (key === shown.key) return;
     const ctrl = new AbortController();
     const hit = key === initial.key ? initial.listing : cache.current.get(key);
-    (hit ? Promise.resolve(hit) : fetchListing(dept, cat, key, ctrl.signal))
+    (hit ? Promise.resolve(hit) : fetchListing(scope, key, ctrl.signal))
       .then((listing) => {
         if (ctrl.signal.aborted) return;
         cache.current.set(key, listing);
@@ -81,7 +86,9 @@ export function CategoryBrowser({ dept, cat, title, breadcrumb, facets, initial 
         if (!ctrl.signal.aborted) setFailedKey(key);
       });
     return () => ctrl.abort();
-  }, [key, attempt, shown.key, dept, cat, initial]);
+    // scope is fixed for the life of this component (pages key it by scope)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, attempt, shown.key, initial]);
 
   const failed = failedKey === key && key !== shown.key;
   const pending = key !== shown.key && !failed;
@@ -91,7 +98,9 @@ export function CategoryBrowser({ dept, cat, title, breadcrumb, facets, initial 
   const resultsRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDialogElement>(null);
   const hrefFor = (q: ListingQuery) => {
-    const qs = queryKey(q);
+    const params = new URLSearchParams(keep);
+    for (const [name, value] of serializeListingQuery(q)) params.append(name, value);
+    const qs = params.toString();
     return qs ? `${pathname}?${qs}` : pathname;
   };
   const go = (next: ListingQuery, scroll = false) => {
@@ -104,24 +113,27 @@ export function CategoryBrowser({ dept, cat, title, breadcrumb, facets, initial 
   return (
     <div className="mx-auto max-w-page px-5 pb-4 lg:px-6">
       <div className="pt-4 lg:pt-8">{breadcrumb}</div>
-      {/* Mobile: title | count, then Filter | Sort (as designed). Desktop: one row, title … count, sort. */}
       <div className={toolbar}>
-        <h1 id={titleId} className="m-0 font-heading text-[26px] font-semibold lg:text-4xl">
-          {title}
-        </h1>
-        <span data-testid="listing-count" className="justify-self-end text-sm text-muted lg:ms-auto lg:text-base">
-          {t("count", { count: listing.total })}
-        </span>
-        <button
-          type="button"
-          aria-haspopup="dialog"
-          onClick={() => sheetRef.current?.showModal()}
-          className="mt-3 flex h-11 items-center justify-center gap-2 rounded-control border border-ink bg-surface text-sm font-semibold text-ink hover:bg-ink hover:text-white lg:hidden"
-        >
-          <Icon name="filter" size={18} />
-          {filters > 0 ? t("filterWithCount", { count: filters }) : t("filter")}
-        </button>
-        <SortSelect value={query.sort} onChange={(sort) => go({ ...query, sort, page: 1 })} />
+        <div className={toolbarTitleRow}>
+          <h1 id={titleId} className="m-0 min-w-0 font-heading text-[26px] font-semibold lg:text-4xl">
+            {title}
+          </h1>
+          <span data-testid="listing-count" className="shrink-0 text-sm text-muted lg:ms-auto lg:text-base">
+            {t("count", { count: listing.total })}
+          </span>
+        </div>
+        <div className={toolbarControlsRow}>
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => sheetRef.current?.showModal()}
+            className="flex h-11 items-center justify-center gap-2 rounded-control border border-ink bg-surface text-sm font-semibold text-ink hover:bg-ink hover:text-white lg:hidden"
+          >
+            <Icon name="filter" size={18} />
+            {filters > 0 ? t("filterWithCount", { count: filters }) : t("filter")}
+          </button>
+          <SortSelect value={query.sort} onChange={(sort) => go({ ...query, sort, page: 1 })} />
+        </div>
       </div>
 
       <div className={columns}>
@@ -164,7 +176,11 @@ export function CategoryBrowser({ dept, cat, title, breadcrumb, facets, initial 
             className={`scroll-mt-4 transition-opacity duration-200 ${pending ? "opacity-60" : ""}`}
           >
             {listing.total === 0 ? (
-              <EmptyState filtered={activeFilterCount(shownQuery) > 0} onClear={() => go(clearFilters(query))} />
+              activeFilterCount(shownQuery) === 0 && empty ? (
+                empty
+              ) : (
+                <EmptyState filtered={activeFilterCount(shownQuery) > 0} onClear={() => go(clearFilters(query))} />
+              )
             ) : (
               <>
                 <ul
@@ -210,7 +226,7 @@ function SortSelect({ value, onChange }: { value: Sort; onChange: (sort: Sort) =
     "price-desc": t("sortPriceDesc"),
   };
   return (
-    <div className="relative mt-3 flex lg:mt-0 lg:w-64">
+    <div className="relative flex lg:w-64">
       <label htmlFor={id} className="sr-only">
         {t("sortBy")}
       </label>

@@ -1,6 +1,6 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import {
   colourKey,
   compareSizes,
@@ -8,6 +8,7 @@ import {
   pageCount,
   type ListingQuery,
 } from "@/lib/listing";
+import { FOLD_FROM, FOLD_TO, searchWords, wordPattern } from "@/lib/search";
 import { db } from "./db";
 import { cardSelect, getDepartments, toCard, type Localized, type ProductCardData } from "./catalog";
 
@@ -35,21 +36,61 @@ export async function getCategoryPath(deptSlug: string, catSlug?: string): Promi
   return { department, category, children: dept.children, categoryIds: [category.id] };
 }
 
-export type ListingFacets = {
-  sizes: string[];
-  colours: { key: string; name: Localized; hex: string }[];
-  subcategories: { slug: string; name: Localized }[];
-  /** cheapest and dearest published price in this category, piastres */
-  price: { min: number; max: number } | null;
-};
+/** What a listing shows: a category (S-03) or the results of a search (S-04). */
+export type ListingScope = { kind: "category"; path: CategoryPath } | { kind: "search"; term: string };
 
-/** Filter options for one category: only sizes, colours and subcategories it actually has. */
-export async function getListingFacets(path: CategoryPath): Promise<ListingFacets> {
+/**
+ * Ids of published products whose name, description, category, department or colours contain every
+ * word of the term, in either language (FR-006). Arabic letter variants are folded on both
+ * sides, so spelling differences such as أ/ا or ة/ه don't matter.
+ */
+export async function searchProductIds(term: string): Promise<number[]> {
   "use cache";
   cacheLife("minutes");
   cacheTag("products", "categories");
 
-  const inScope: Prisma.ProductWhereInput = { status: "published", categoryId: { in: path.categoryIds } };
+  const words = searchWords(term);
+  if (words.length === 0) return [];
+  const haystack = Prisma.sql`translate(lower(concat_ws(' ',
+    p.name_en, p.name_ar, p.description_en, p.description_ar,
+    c.name_en, c.name_ar, d.name_en, d.name_ar, v.colours)), ${FOLD_FROM}, ${FOLD_TO})`;
+  const conditions = words.map((w) => Prisma.sql`${haystack} ~ ${wordPattern(w)}`);
+
+  // Colour names are searched too, so "black dress" or "فستان أسود" work.
+  const rows = await db.$queryRaw<{ id: number }[]>`
+    SELECT p.id FROM products p
+    JOIN categories c ON c.id = p.category_id
+    LEFT JOIN categories d ON d.id = c.parent_id
+    LEFT JOIN LATERAL (
+      SELECT string_agg(DISTINCT x.colour_en || ' ' || x.colour_ar, ' ') AS colours
+      FROM variants x WHERE x.product_id = p.id
+    ) v ON true
+    WHERE p.status = 'published' AND c.is_active AND (d.id IS NULL OR d.is_active)
+      AND ${Prisma.join(conditions, " AND ")}`;
+  return rows.map((r) => r.id);
+}
+
+async function scopeWhere(scope: ListingScope): Promise<Prisma.ProductWhereInput> {
+  if (scope.kind === "category") return { status: "published", categoryId: { in: scope.path.categoryIds } };
+  return { status: "published", id: { in: await searchProductIds(scope.term) } };
+}
+
+export type ListingFacets = {
+  sizes: string[];
+  colours: { key: string; name: Localized; hex: string }[];
+  /** "Category" filter: a department's subcategories, or the categories search results fall in */
+  subcategories: { key: string; id: number; name: Localized }[];
+  /** cheapest and dearest published price in scope, piastres */
+  price: { min: number; max: number } | null;
+};
+
+/** Filter options for a listing: only sizes, colours and categories its products actually have. */
+export async function getListingFacets(scope: ListingScope): Promise<ListingFacets> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("products", "categories");
+
+  const inScope = await scopeWhere(scope);
   const [variants, price, perCategory] = await Promise.all([
     db.variant.findMany({
       where: { product: inScope },
@@ -68,9 +109,24 @@ export async function getListingFacets(path: CategoryPath): Promise<ListingFacet
   }
 
   const withProducts = new Set(perCategory.map((c) => c.categoryId));
-  const subcategories = path.category
-    ? []
-    : path.children.filter((c) => withProducts.has(c.id)).map((c) => ({ slug: c.slug, name: c.name }));
+  let subcategories: ListingFacets["subcategories"] = [];
+  if (scope.kind === "category" && !scope.path.category) {
+    subcategories = scope.path.children
+      .filter((c) => withProducts.has(c.id))
+      .map((c) => ({ key: c.slug, id: c.id, name: c.name }));
+  } else if (scope.kind === "search") {
+    // Keyed "department.subcategory" (slugs are only unique within a department).
+    for (const d of await getDepartments()) {
+      for (const c of d.children) {
+        if (!withProducts.has(c.id)) continue;
+        subcategories.push({
+          key: `${d.slug}.${c.slug}`,
+          id: c.id,
+          name: { ar: `${c.name.ar} · ${d.name.ar}`, en: `${c.name.en} · ${d.name.en}` },
+        });
+      }
+    }
+  }
 
   return {
     sizes,
@@ -89,24 +145,23 @@ export type Listing = {
 };
 
 /**
- * One page of products for a category (FR-004, FR-005). Size and colour filters only match
- * variants that are in stock, and a product must have one variant matching both at once.
+ * One page of products (FR-004, FR-005). Size and colour filters only match variants that are
+ * in stock, and a product must have one variant matching both at once.
  */
-export async function getListing(path: CategoryPath, query: ListingQuery): Promise<Listing> {
+export async function getListing(scope: ListingScope, query: ListingQuery): Promise<Listing> {
   "use cache";
   cacheLife("minutes");
   cacheTag("products");
 
-  const facets = await getListingFacets(path);
-  // Only values this category offers; anything else in the URL is ignored.
+  const [base, facets] = await Promise.all([scopeWhere(scope), getListingFacets(scope)]);
+  // Only values this listing offers; anything else in the URL is ignored.
   const sizes = query.sizes.filter((s) => facets.sizes.includes(s));
   const colourNames = facets.colours.filter((c) => query.colours.includes(c.key)).map((c) => c.name.en);
-  const subIds = path.children.filter((c) => query.subs.includes(c.slug)).map((c) => c.id);
-  const categoryIds = !path.category && subIds.length > 0 ? subIds : path.categoryIds;
+  const subIds = facets.subcategories.filter((s) => query.subs.includes(s.key)).map((s) => s.id);
 
   const where: Prisma.ProductWhereInput = {
-    status: "published",
-    categoryId: { in: categoryIds },
+    ...base,
+    ...(subIds.length > 0 && { AND: [{ categoryId: { in: subIds } }] }),
     price: {
       ...(query.min !== null && { gte: query.min * 100 }),
       ...(query.max !== null && { lte: query.max * 100 }),
