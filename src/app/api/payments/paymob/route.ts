@@ -20,10 +20,11 @@ export async function POST(request: NextRequest) {
     return Response.json({ ok: false }, { status: 401 });
   }
 
-  const order = (obj.order ?? {}) as { merchant_order_id?: unknown };
+  const order = (obj.order ?? {}) as { id?: unknown; merchant_order_id?: unknown };
   const reference = typeof order.merchant_order_id === "string" ? order.merchant_order_id : "";
   const result = await applyPaymentResult({
     reference,
+    gatewayOrderId: String(order.id ?? ""),
     transactionId: String(obj.id ?? ""),
     amount: Number(obj.amount_cents),
     outcome: outcomeOf(obj as Parameters<typeof outcomeOf>[0]),

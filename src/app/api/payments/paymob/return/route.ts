@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
 
   const result = await applyPaymentResult({
     reference: q.get("merchant_order_id") ?? "",
+    gatewayOrderId: q.get("order") ?? q.get("order_id") ?? "",
     transactionId: q.get("id") ?? "",
     amount: Number(q.get("amount_cents")),
     outcome: outcomeOf({ success: q.get("success"), pending: q.get("pending"), is_voided: q.get("is_voided"), is_refunded: q.get("is_refunded") }),

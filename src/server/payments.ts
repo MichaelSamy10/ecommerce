@@ -88,9 +88,13 @@ export type Applied = {
 /**
  * Applies a verified gateway result to its order. Safe to call more than once with the same result.
  * A payment for a different amount than the order is never treated as paid.
+ * Paymob's signature doesn't cover our reference, so a real result could be resent with another
+ * order's reference. Paymob's own order id is signed: it must be the one saved for this payment.
  */
 export async function applyPaymentResult(r: {
   reference: string;
+  /** Paymob's order id, from the signed fields */
+  gatewayOrderId: string;
   transactionId: string;
   amount: number;
   outcome: Outcome;
@@ -98,6 +102,10 @@ export async function applyPaymentResult(r: {
 }): Promise<Applied | null> {
   const payment = await db.payment.findUnique({ where: { reference: r.reference } });
   if (!payment) return null;
+  if (!payment.gatewayOrderId || payment.gatewayOrderId !== r.gatewayOrderId) {
+    console.error(`[payments] result ${r.transactionId} is for another Paymob order than payment ${payment.id}: ignored`);
+    return null;
+  }
 
   return db.$transaction(async (tx) => {
     const order = await lockOrder(tx, payment.orderId);

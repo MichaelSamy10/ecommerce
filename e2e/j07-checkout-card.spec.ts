@@ -239,3 +239,37 @@ test("callbacks without Paymob's signature are ignored", async ({ request }) => 
   expect(get.status()).toBe(303);
   expect(get.headers().location).toMatch(/\/cart$/);
 });
+
+test("a paid result can't be reused to pay for another order", async ({ page, browser, request }) => {
+  // The first order is really paid. Keep the signed link the shopper came back with.
+  let paidLink = "";
+  page.on("request", (r) => {
+    if (r.url().includes("/api/payments/paymob/return")) paidLink = r.url();
+  });
+  await toReview(page, { slug: "belted-midi-dress", size: "S", email: newEmail("reuse-paid") });
+  await payByCard(page);
+  await page.getByRole("link", { name: "Pay (redirect only)" }).click();
+  await expect(heading(page)).toHaveText("Thank you, we’ve got your order");
+
+  // A second order for the same total, not paid.
+  const other = await browser.newContext();
+  const page2 = await other.newPage();
+  const email = newEmail("reuse-unpaid");
+  await toReview(page2, { slug: "belted-midi-dress", size: "L", email });
+  await payByCard(page2);
+  await other.close();
+  const [order] = await ordersFor(email);
+  const [{ reference }] = await paymentsFor(order.id);
+
+  // Paymob's signature doesn't cover our reference, so the changed link still has a valid one.
+  const link = new URL(paidLink);
+  link.searchParams.set("merchant_order_id", reference);
+  const res = await request.get(link.toString(), { maxRedirects: 0 });
+  expect(res.status()).toBe(303);
+  expect(res.headers().location).toMatch(/\/cart$/);
+  expect((await ordersFor(email))[0]).toMatchObject({ status: "payment_pending", payment_status: "pending" });
+
+  // Its own payment still goes through.
+  await request.post(`${FAKE_PAYMOB}/test/notify`, { data: { reference, result: "paid" } });
+  expect((await ordersFor(email))[0]).toMatchObject({ status: "placed", payment_status: "paid" });
+});

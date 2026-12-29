@@ -81,13 +81,14 @@ export async function createIntention(input: IntentionInput): Promise<Intention>
     signal: AbortSignal.timeout(15_000),
   });
   const body = (await res.json().catch(() => null)) as { id?: string; intention_order_id?: number; client_secret?: string } | null;
-  if (!res.ok || !body?.client_secret) {
+  // Without Paymob's order id its result couldn't be matched to this payment (see applyPaymentResult).
+  if (!res.ok || !body?.client_secret || !body.intention_order_id) {
     throw new Error(`Paymob intention failed: HTTP ${res.status} ${JSON.stringify(body)?.slice(0, 300)}`);
   }
   const url = new URL(c.checkoutUrl);
   url.searchParams.set("publicKey", c.publicKey);
   url.searchParams.set("clientSecret", body.client_secret);
-  return { intentionId: String(body.id ?? ""), gatewayOrderId: String(body.intention_order_id ?? ""), checkoutUrl: url.toString() };
+  return { intentionId: String(body.id ?? ""), gatewayOrderId: String(body.intention_order_id), checkoutUrl: url.toString() };
 }
 
 /** What a verified callback says happened. */
