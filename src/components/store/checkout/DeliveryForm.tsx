@@ -82,7 +82,7 @@ export function DeliveryForm({ zones, saved, count, subtotal, signedIn }: Props)
               {t("asGuest")}
             </span>
             <Link
-              href={routes.signIn}
+              href={{ pathname: routes.signIn, query: { next: routes.checkout } }}
               className="flex h-10 flex-1 items-center justify-center rounded-[9px] text-sm font-semibold text-ink no-underline hover:text-accent"
             >
               {t("signIn")}

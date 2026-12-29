@@ -10,8 +10,8 @@ import { Icon } from "@/components/ui/Icon";
 type Props = { signedIn: boolean; variant: "icon" | "menu" };
 
 /**
- * The account icon and menu line (S-01). Customers go to their account. Guests go to Create account
- * (Sign in from J-09), which brings them back to this page afterwards.
+ * The account icon and menu line (S-01). Customers go to their account. Guests go to Sign in, which
+ * brings them back to this page afterwards.
  */
 export function AccountLink(props: Props) {
   return (
@@ -29,14 +29,14 @@ function LinkTo({ signedIn, variant, query }: Props & { query: string }) {
   const t = useTranslations();
   const pathname = usePathname();
   const here = query ? `${pathname}?${query}` : pathname;
-  // On the sign-up page itself, keep where the shopper came from.
-  const next = pathname === routes.signUp ? (new URLSearchParams(query).get("next") ?? routes.home) : here;
-  const href = signedIn ? routes.account : { pathname: routes.signUp, query: next === routes.home ? {} : { next } };
+  // On the sign-in and sign-up pages themselves, keep where the shopper came from.
+  const next = pathname === routes.signIn || pathname === routes.signUp ? (new URLSearchParams(query).get("next") ?? routes.home) : here;
+  const href = signedIn ? routes.account : { pathname: routes.signIn, query: next === routes.home ? {} : { next } };
 
   return variant === "icon" ? (
     <Link
       href={href}
-      aria-label={signedIn ? t("header.account") : t("header.createAccount")}
+      aria-label={signedIn ? t("header.account") : t("header.signIn")}
       className="flex h-11 w-11 items-center justify-center text-ink hover:text-accent"
     >
       <Icon name="user" />
@@ -44,7 +44,7 @@ function LinkTo({ signedIn, variant, query }: Props & { query: string }) {
   ) : (
     <Link href={href} className="flex min-h-11 items-center gap-3 px-3 text-[15px] text-ink no-underline hover:text-accent">
       <Icon name="user" size={20} />
-      {signedIn ? t("header.account") : t("header.createAccount")}
+      {signedIn ? t("header.account") : t("header.signIn")}
     </Link>
   );
 }

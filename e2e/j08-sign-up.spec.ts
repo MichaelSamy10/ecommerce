@@ -68,7 +68,8 @@ async function placeOrder(page: Page, email: string) {
 test("signing up from the header returns to the same page, signed in, with the cart kept", async ({ page }) => {
   const email = newEmail("header");
   await addDress(page);
-  await page.getByRole("banner").getByRole("link", { name: "Create account" }).click();
+  await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
   await expect(page.getByRole("checkbox", { name: /Email me/ })).not.toBeChecked();
 
@@ -95,12 +96,13 @@ test("signing up from the header returns to the same page, signed in, with the c
   const [session] = await sql("SELECT token_hash FROM sessions WHERE user_id = $1", [user.id]);
   expect(session.token_hash).not.toBe(cookie.value);
 
-  // The account page shows the details; signing out ends the session and keeps the cart.
+  // The account page shows the details; signing out ends the session. The cart stays on the account (J-09).
   await page.getByRole("banner").getByRole("link", { name: "My account" }).click();
   await expect(page.getByRole("main")).toContainText(email);
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("banner").getByRole("link", { name: "Create account" })).toBeVisible();
-  await expect(page.getByRole("banner").getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("link", { name: "Cart", exact: true })).toBeVisible();
+  expect(await sql("SELECT id FROM carts WHERE user_id = $1", [user.id])).toHaveLength(1);
   expect(await sql("SELECT id FROM sessions WHERE user_id = $1", [user.id])).toHaveLength(0);
 });
 
@@ -200,10 +202,11 @@ test("a link can't send a new customer to another site", async ({ page }) => {
 
 test.describe("mobile", () => {
   test.use({ viewport: { width: 390, height: 844 } });
-  test("the menu opens Create account and closes", async ({ page }) => {
+  test("the menu opens Sign in, then Create account, and closes", async ({ page }) => {
     await page.goto("/en");
     await page.getByRole("button", { name: "Menu" }).click();
-    await page.getByRole("dialog").getByRole("link", { name: "Create account" }).click();
+    await page.getByRole("dialog").getByRole("link", { name: "Sign in" }).click();
+    await page.getByRole("main").getByRole("link", { name: "Create account" }).click();
     await expect(page.getByRole("heading", { name: "Create an account" })).toBeVisible();
     await expect(page.getByRole("dialog")).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

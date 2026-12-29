@@ -261,15 +261,17 @@ model Cart {
 }
 
 model CartItem {
-  id        Int      @id @default(autoincrement())
-  cartId    Int      @map("cart_id")
-  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  variantId Int      @map("variant_id")
-  variant   Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  quantity  Int
+  id          Int      @id @default(autoincrement())
+  cartId      Int      @map("cart_id")
+  cart        Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId   Int      @map("variant_id")
+  variant     Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity    Int
   /// Price when added, so the cart can flag "Price changed" (FR-011, J-05)
-  unitPrice Int      @map("unit_price")
-  addedAt   DateTime @default(now()) @map("added_at")
+  unitPrice   Int      @map("unit_price")
+  /// The quantity before stock forced it down (J-09): the cart says so until the line is changed
+  loweredFrom Int?     @map("lowered_from")
+  addedAt     DateTime @default(now()) @map("added_at")
 
   @@unique([cartId, variantId])
   @@map("cart_items")
@@ -350,6 +352,17 @@ model User {
 
 /// A signed-in browser. The cookie holds a random token; only its hash is stored, so a copy of the
 /// database can't be used to sign in as someone.
+/// Recent sign-in tries for one email (FR-018): paused for 15 minutes after 5 failures
+model SignInAttempts {
+  /// SHA-256 of the email
+  key         String     @id
+  tries       DateTime[]
+  pausedUntil DateTime?  @map("paused_until")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@map("sign_in_attempts")
+}
+
 model Session {
   id        Int      @id @default(autoincrement())
   tokenHash String   @unique @map("token_hash")

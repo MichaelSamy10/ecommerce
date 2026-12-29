@@ -18,23 +18,38 @@ export type SignUpField = keyof SignUpDetails;
 export const SIGN_UP_FIELDS = Object.keys(signUpSchema.shape) as SignUpField[];
 export type SignUpErrors = Partial<Record<SignUpField, string>>;
 
-/** Returns the clean values, or one error code per field. */
-export function checkSignUp(input: Record<string, unknown>): { ok: true; value: SignUpDetails } | { ok: false; errors: SignUpErrors } {
-  const result = signUpSchema.safeParse(input);
+type Checked<T> = { ok: true; value: T } | { ok: false; errors: Partial<Record<keyof T, string>> };
+
+function check<T>(schema: z.ZodType<T>, input: Record<string, unknown>): Checked<T> {
+  const result = schema.safeParse(input);
   if (result.success) return { ok: true, value: result.data };
-  const errors: SignUpErrors = {};
+  const errors: Partial<Record<keyof T, string>> = {};
   for (const issue of result.error.issues) {
-    const field = issue.path[0] as SignUpField;
+    const field = issue.path[0] as keyof T;
     if (!errors[field]) errors[field] = issue.code === "too_big" ? "tooLong" : issue.message;
   }
   return { ok: false, errors };
 }
 
+/** Returns the clean values, or one error code per field. */
+export const checkSignUp = (input: Record<string, unknown>) => check<SignUpDetails>(signUpSchema, input);
+
+/** Sign-in (J-09). The password's length isn't checked: a short one is simply not the right one. */
+const signInSchema = z.object({
+  email: signUpSchema.shape.email,
+  password: z.string().min(1, "required").max(128),
+});
+export type SignInDetails = z.infer<typeof signInSchema>;
+export type SignInField = keyof SignInDetails;
+export const SIGN_IN_FIELDS = Object.keys(signInSchema.shape) as SignInField[];
+export type SignInErrors = Partial<Record<SignInField, string>>;
+export const checkSignIn = (input: Record<string, unknown>) => check<SignInDetails>(signInSchema, input);
+
 /** The secret in an order's confirmation link. */
 export const ORDER_TOKEN = /^[A-Za-z0-9_-]{32}$/;
 
 /**
- * Where to go after signing up: the page the shopper came from (`?next=`), without its language.
+ * Where to go after signing up or in: the page the shopper came from (`?next=`), without its language.
  * Only a page of this store: anything else, such as a link to another site, becomes the home page.
  */
 export function safeNext(next: unknown): string {

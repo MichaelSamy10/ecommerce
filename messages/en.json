@@ -27,7 +27,7 @@
     "switchLanguageShort": "عربي",
     "switchLanguageLabel": "التصفح بالعربية",
     "newIn": "New in",
-    "createAccount": "Create account"
+    "signIn": "Sign in"
   },
   "menu": {
     "shopAll": "All {department}",
@@ -373,6 +373,20 @@
     "emailTaken": "An account with this email exists.",
     "failed": "We couldn’t create your account. Check your connection and try again.",
     "welcome": "Welcome to Daily Wear! Your account is ready."
+  },
+  "signIn": {
+    "title": "Sign in",
+    "intro": "Welcome back.",
+    "submit": "Sign in",
+    "signingIn": "Signing in…",
+    "forgot": "Forgot password?",
+    "newHere": "New to Daily Wear?",
+    "createAccount": "Create account",
+    "wrong": "Email or password is incorrect",
+    "paused": "Too many tries. You can try again in {minutes, plural, one {# minute} other {# minutes}}.",
+    "failed": "We couldn’t sign you in. Check your connection and try again.",
+    "welcome": "You’re signed in. Welcome back!",
+    "merged": "Welcome back! The items you saved earlier are in your cart too."
   },
   "account": {
     "title": "My account",

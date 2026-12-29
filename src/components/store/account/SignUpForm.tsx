@@ -9,6 +9,7 @@ import { routes } from "@/lib/routes";
 import { signUp } from "@/server/account-actions";
 import { Field } from "@/components/ui/Field";
 import { showToast } from "@/components/ui/Toast";
+import { PasswordField } from "./PasswordField";
 
 type Props = {
   /** from the guest order this started from (FR-037) */
@@ -30,7 +31,6 @@ export function SignUpForm({ prefill, order, destination }: Props) {
   const formRef = useRef<HTMLFormElement>(null);
   const [values, setValues] = useState<Record<SignUpField, string>>(() => ({ name: "", email: "", mobile: "", password: "", ...prefill }));
   const [marketing, setMarketing] = useState(false);
-  const [visible, setVisible] = useState(false);
   const [touched, setTouched] = useState<Set<SignUpField>>(() => new Set());
   const [server, setServer] = useState<SignUpErrors>({});
   const [takenEmail, setTakenEmail] = useState<string | null>(null);
@@ -113,26 +113,7 @@ export function SignUpForm({ prefill, order, destination }: Props) {
         autoComplete="tel-national"
         {...field("mobile")}
       />
-      <Field
-        label={t("password")}
-        hint={t("passwordRule")}
-        type={visible ? "text" : "password"}
-        dir="ltr"
-        autoComplete="new-password"
-        className="pe-20"
-        end={
-          <button
-            type="button"
-            aria-pressed={visible}
-            aria-label={visible ? t("hidePassword") : t("showPassword")}
-            onClick={() => setVisible((v) => !v)}
-            className="absolute end-0 top-0 h-12 border-0 bg-transparent px-3.5 text-sm font-semibold text-accent hover:text-accent-hover"
-          >
-            {visible ? t("hide") : t("show")}
-          </button>
-        }
-        {...field("password")}
-      />
+      <PasswordField label={t("password")} hint={t("passwordRule")} autoComplete="new-password" {...field("password")} />
       <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm">
         <input
           type="checkbox"
