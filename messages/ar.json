@@ -26,11 +26,11 @@
     "switchLanguage": "English",
     "switchLanguageShort": "EN",
     "switchLanguageLabel": "Browse in English",
-    "newIn": "وصل حديثًا"
+    "newIn": "وصل حديثًا",
+    "createAccount": "إنشاء حساب"
   },
   "menu": {
     "shopAll": "كل منتجات قسم {department}",
-    "signIn": "تسجيل الدخول أو إنشاء حساب",
     "trackOrder": "تتبع طلبك"
   },
   "search": {
@@ -355,6 +355,29 @@
     "floor": "الدور {value}",
     "apartment": "شقة {value}"
   },
+  "signUp": {
+    "title": "إنشاء حساب",
+    "intro": "يستغرق أقل من دقيقة.",
+    "password": "كلمة المرور",
+    "passwordRule": "8 أحرف على الأقل",
+    "passwordShort": "استخدم 8 أحرف على الأقل",
+    "show": "إظهار",
+    "hide": "إخفاء",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "marketing": "أرسلوا لي الجديد والعروض بالبريد الإلكتروني",
+    "submit": "إنشاء الحساب",
+    "creating": "جارٍ إنشاء حسابك…",
+    "haveAccount": "لديك حساب بالفعل؟",
+    "signIn": "تسجيل الدخول",
+    "emailTaken": "يوجد حساب بهذا البريد الإلكتروني.",
+    "failed": "تعذّر إنشاء حسابك. تحقق من الاتصال وحاول مرة أخرى.",
+    "welcome": "أهلًا بك في Daily Wear! حسابك جاهز."
+  },
+  "account": {
+    "title": "حسابي",
+    "signOut": "تسجيل الخروج"
+  },
   "email": {
     "confirmSubject": "طلبك من Daily Wear رقم #{number}",
     "preview": "تم تسجيل الطلب #{number}. سنتصل بك على {mobile} للتأكيد.",
@@ -388,6 +411,12 @@
     "alertPlaced": "Placed {date}",
     "paymentCard": "تم الدفع بالبطاقة.",
     "alertTotalPaid": "Total paid by card",
-    "nextPaid": "دفعت {total} بالبطاقة، فلا يوجد ما تدفعه عند الاستلام."
+    "nextPaid": "دفعت {total} بالبطاقة، فلا يوجد ما تدفعه عند الاستلام.",
+    "welcomeSubject": "أهلًا بك في Daily Wear",
+    "welcomePreview": "حسابك جاهز.",
+    "welcomeHeading": "أهلًا بك في Daily Wear",
+    "welcomeText": "حسابك جاهز. بريد تسجيل الدخول هو {email}.",
+    "welcomeButton": "ابدأ التسوق",
+    "welcomeReason": "وصلتك هذه الرسالة لأن هذا البريد استُخدم لإنشاء حساب في Daily Wear."
   }
 }

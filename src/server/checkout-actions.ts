@@ -19,6 +19,7 @@ import { db } from "./db";
 import { sendOrderEmails } from "./order-emails";
 import { abandonPayment, cancelWaitingForCart, expireStalePayments, PAYMENT_HOLD_MINUTES, waitingPayment } from "./payments";
 import { cardConfigured, createIntention } from "./paymob";
+import { getCurrentUser } from "./session";
 
 // ---------------------------------------------------------------- step 1: delivery details (S-08)
 
@@ -117,6 +118,7 @@ export async function placeOrder(input: z.input<typeof placeInput>): Promise<Pla
   await cancelWaitingForCart(token);
   const settings = await getPaymentSettings();
   const card = payment === "card";
+  const user = await getCurrentUser();
   if (card && !(settings.cardEnabled && cardConfigured())) return { status: "payment" };
 
   let order: { id: number; number: number; accessToken: string; reference: string | null };
@@ -152,6 +154,7 @@ export async function placeOrder(input: z.input<typeof placeInput>): Promise<Pla
         data: {
           accessToken,
           checkoutKey,
+          userId: user?.id, // a customer's order goes on their account (J-08)
           contactName: delivery.name,
           email: delivery.email,
           mobile: delivery.mobile,

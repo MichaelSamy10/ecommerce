@@ -4,6 +4,8 @@ import { emailImageUrl } from "@/lib/email-images";
 import OrderConfirmation from "../order-confirmation";
 import OrderConfirmationArabic from "../order-confirmation-ar";
 import StoreOrderAlert from "../store-order-alert";
+import Welcome from "../welcome";
+import WelcomeArabic from "../welcome-ar";
 
 // The emails render with their preview data (the same data `npm run email:dev` shows).
 
@@ -85,5 +87,22 @@ describe("emailImageUrl", () => {
   });
   it("keeps other images as they are", () => {
     expect(emailImageUrl("/uploads/dress.jpg", new URL("https://dailywear.example"))).toBe("https://dailywear.example/uploads/dress.jpg");
+  });
+});
+
+describe("welcome email (J-08)", () => {
+  it("greets the customer in English, with a link to the store and a plain-text version", async () => {
+    const { html, text } = await renderEmail(<Welcome {...Welcome.PreviewProps} />);
+    expect(html).toContain("Welcome to Daily Wear");
+    expect(html).toContain("mariam@example.com");
+    expect(html).toContain('href="http://localhost:3001/en"');
+    expect(text).toContain("Your account is ready.");
+  });
+
+  it("reads RTL in Arabic, with the email kept LTR", async () => {
+    const { html } = await renderEmail(<WelcomeArabic {...WelcomeArabic.PreviewProps} />);
+    expect(html).toContain('dir="rtl"');
+    expect(html).toContain("أهلًا بك في Daily Wear");
+    expect(html).toContain("\u2066mariam@example.com\u2069");
   });
 });

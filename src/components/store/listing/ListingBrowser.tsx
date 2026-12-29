@@ -62,6 +62,13 @@ export function ListingBrowser({ scope, keep, title, breadcrumb, facets, initial
   const [picked, setPicked] = useState<{ from: URLSearchParams; query: ListingQuery } | null>(null);
   const query = picked && picked.from === searchParams ? picked.query : urlQuery;
   const key = queryKey(query);
+  // Back or Forward pressed before that moment: the URL never reached useSearchParams, so the
+  // choice would stay on screen for a URL that no longer has it. Go by the URL again.
+  useEffect(() => {
+    const onPop = () => setPicked(null);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
 
   const [shown, setShown] = useState(initial);
   const [failedKey, setFailedKey] = useState<string | null>(null);
