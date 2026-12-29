@@ -43,6 +43,7 @@ It is separate from the database on your PC: orders placed on the live site are 
 | `DATABASE_URL`, `POSTGRES_URL`, `PRISMA_DATABASE_URL`, `DATABASE_URL_POOLED` | Production, Preview | Set by the Prisma Postgres integration |
 | `RESEND_API_KEY` | Production (secret) | Sends the emails |
 | `SITE_URL` | Production | `https://dailywear.vercel.app`, used for links and photos in emails and for search engines |
+| `DATA_KEY` | Production (secret) | **Not set yet, needed for returns of cash orders (J-14).** Encrypts refund bank and wallet numbers. Make one with the command in `.env.example` and keep it: without it the saved numbers can't be read |
 | `PAYMOB_SECRET_KEY`, `PAYMOB_PUBLIC_KEY`, `PAYMOB_HMAC_SECRET`, `PAYMOB_CARD_INTEGRATION_ID` | Production (secrets) | **Not set yet.** Card payments (J-07). Without all four, card is shown as not available. Add test keys first, live keys when the store is ready |
 
 List them with `vercel.cmd env ls`. Change one with `vercel.cmd env update <NAME> --environment production`, then redeploy.

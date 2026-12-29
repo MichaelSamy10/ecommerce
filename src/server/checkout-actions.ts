@@ -191,6 +191,7 @@ export async function placeOrder(input: z.input<typeof placeInput>): Promise<Pla
               sku: v.sku,
               unitPrice: p.price,
               quantity: item.quantity,
+              isFinalSale: p.isFinalSale,
             })),
           },
           events: { create: { toStatus: card ? "payment_pending" : "placed", actor: "customer" } },

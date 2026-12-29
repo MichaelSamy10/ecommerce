@@ -287,7 +287,12 @@
       "password": "Use at least 8 characters",
       "mismatch": "The passwords don’t match",
       "wrongPassword": "This isn’t your current password",
-      "orderNumber": "Enter the number from your confirmation email, like 100245"
+      "orderNumber": "Enter the number from your confirmation email, like 100245",
+      "noItems": "Choose at least one item",
+      "photo": "We couldn’t read this photo. Use a JPG, PNG or WebP picture",
+      "photoSize": "Each photo can be 5 MB at most",
+      "photoCount": "You can add 3 photos at most",
+      "iban": "Enter an Egyptian IBAN: EG and 27 digits"
     },
     "deliverTo": "Deliver to",
     "edit": "Edit",
@@ -556,6 +561,69 @@
       "subject": "Your Daily Wear order #{number} is cancelled",
       "heading": "Your order is cancelled",
       "text": "Order #{number} is cancelled, so nothing will be delivered."
+    },
+    "return_requested": {
+      "subject": "We’ve got your return request for order #{number}",
+      "heading": "Return requested",
+      "text": "We’ve got your return request for order #{number}. We’ll review it and email you what happens next."
     }
+  },
+  "orderReturns": {
+    "title": "Returns",
+    "button": "Return items",
+    "until": "You can return items until {date}.",
+    "ended": "The return window ended on {date}",
+    "finalSale": "Final sale items can’t be returned",
+    "note": "Note from the store:",
+    "status": {
+      "requested": "Return requested",
+      "approved": "Return approved",
+      "rejected": "Return not accepted",
+      "received": "Items received",
+      "refunded": "Refunded"
+    },
+    "next": {
+      "requested": "We’ll review it and email you.",
+      "approved": "We’ll contact you about getting the items back. Please keep them unworn, with their tags.",
+      "rejected": "We couldn’t accept this return.",
+      "received": "Thank you, we have the items. We’ll refund {amount} next.",
+      "refunded": "We’ve refunded {amount}."
+    }
+  },
+  "returnReasons": {
+    "wrong_size": "Wrong size",
+    "damaged": "Damaged",
+    "not_as_described": "Not as described",
+    "changed_mind": "I changed my mind"
+  },
+  "returnForm": {
+    "title": "Return items",
+    "intro": "Order #{number}. Items must be unworn, with their tags.",
+    "items": "Which items are you returning?",
+    "quantityOf": "Quantity of {item}",
+    "finalSale": "Final sale: can’t be returned",
+    "alreadyReturned": "Already in a return",
+    "reason": "Reason",
+    "choose": "Choose a reason",
+    "comment": "Comment",
+    "optional": "(optional)",
+    "photos": "Photos",
+    "photosHint": "Up to 3 photos, 5 MB each. They help us with damaged items.",
+    "addPhotos": "Add photos",
+    "photoAlt": "Photo {number}",
+    "removePhoto": "Remove photo {number}",
+    "refund": "Refund",
+    "toCard": "The money goes back to the card you paid with.",
+    "method": "Where should we send your refund?",
+    "bank": "Bank account",
+    "wallet": "Mobile wallet",
+    "iban": "IBAN",
+    "walletNumber": "Wallet number",
+    "accountHint": "Used only for this refund, and stored encrypted",
+    "submit": "Send request",
+    "sending": "Sending…",
+    "done": "Return requested",
+    "closed": "These items can’t be returned any more",
+    "failed": "Something went wrong. Check your connection and try again."
   }
 }

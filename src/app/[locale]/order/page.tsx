@@ -9,6 +9,7 @@ import { getPublicStoreInfo } from "@/server/settings";
 import { RefreshWhilePending } from "@/components/store/checkout/RefreshWhilePending";
 import { CancelOrder } from "@/components/store/order/CancelOrder";
 import { OrderAddress, OrderCard, OrderTimeline, OrderTotals } from "@/components/store/order/OrderParts";
+import { OrderReturns } from "@/components/store/order/OrderReturns";
 import { StatusPage } from "@/components/store/StatusPage";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -65,6 +66,7 @@ async function Order({ searchParams }: { searchParams: Promise<Record<string, st
       <OrderCard id="order-address" title={tc("deliverTo")}>
         <OrderAddress order={order} lines={orderAddressLines(order.address, locale)} />
       </OrderCard>
+      <OrderReturns order={order} token={key as string} />
       {(order.status === "placed" || order.status === "confirmed") && <CancelOrder token={key as string} paidByCard={order.paymentStatus === "paid"} />}
       {(store.phone || store.email) && (
         <OrderCard id="order-help" title={t("help")}>

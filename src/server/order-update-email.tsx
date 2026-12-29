@@ -5,18 +5,18 @@ import { routes } from "@/lib/routes";
 import { siteUrl } from "@/lib/seo";
 import { db } from "./db";
 import { sendEmail } from "./email";
-import { cardMoney } from "./refunds";
 
-/** Tells the shopper what changed on their order, in the language they ordered in (S-25). Never throws. */
-export async function sendOrderUpdate(orderId: number, kind: OrderNews["kind"]): Promise<void> {
+/**
+ * Tells the shopper what changed on their order, in the language they ordered in (S-25). Never
+ * throws. Each `key` is sent once per order.
+ */
+export async function sendOrderUpdate(orderId: number, news: OrderNews, key: string = news.kind): Promise<void> {
   try {
     const [order, settings] = await Promise.all([
-      db.order.findUnique({ where: { id: orderId }, include: { payments: true } }),
+      db.order.findUnique({ where: { id: orderId } }),
       db.storeSettings.findUnique({ where: { id: 1 }, select: { phone: true } }),
     ]);
     if (!order) return;
-    const { charged } = cardMoney(order.payments);
-    const news: OrderNews = { kind, ...(charged > 0 && { refund: { amount: charged, done: order.paymentStatus === "refunded" } }) };
     const locale = order.language;
     await sendEmail({
       to: order.email,
@@ -32,9 +32,9 @@ export async function sendOrderUpdate(orderId: number, kind: OrderNews["kind"]):
           news={news}
         />,
       )),
-      tag: `order-${order.number}-${kind}`,
+      tag: `order-${order.number}-${key}`,
     });
   } catch (e) {
-    console.error(`[email] ${kind} email failed for order ${orderId}`, e);
+    console.error(`[email] ${key} email failed for order ${orderId}`, e);
   }
 }

@@ -1,11 +1,13 @@
 import "server-only";
 import { createTranslator } from "next-intl";
 import type { Locale } from "@/i18n/routing";
+import { returnWindow, type ReturnReason, type ReturnWindow } from "@/lib/returns";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import type { Localized } from "./catalog";
 import { db } from "./db";
 import { expireStalePayments } from "./payments";
+import { getPublicStoreInfo } from "./settings";
 
 /** The delivery address as copied onto the order, so later edits never change it (PRD data model). */
 export type AddressSnapshot = {
@@ -35,6 +37,19 @@ export function orderAddressLines(a: AddressSnapshot, locale: Locale): string[] 
 
 export type OrderStatus = "payment_pending" | "placed" | "confirmed" | "shipped" | "delivered" | "cancelled";
 
+export type ReturnStatus = "requested" | "approved" | "rejected" | "received" | "refunded";
+
+export type OrderReturn = {
+  id: number;
+  status: ReturnStatus;
+  createdAt: Date;
+  reason: ReturnReason;
+  note: string;
+  /** what was refunded, or the price of its items until then */
+  refundAmount: number;
+  items: { name: Localized; colour: Localized; size: string; quantity: number }[];
+};
+
 export type OrderSummary = {
   number: number;
   status: OrderStatus;
@@ -57,7 +72,10 @@ export type OrderSummary = {
   paymentExpiresAt: Date | null;
   /** a card payment still unconfirmed 2 minutes after the order was made */
   slowConfirming: boolean;
-  items: { name: Localized; colour: Localized; size: string; quantity: number; unitPrice: number; image: string | null }[];
+  items: { id: number; name: Localized; colour: Localized; size: string; quantity: number; unitPrice: number; image: string | null; finalSale: boolean; returned: number }[];
+  /** null before delivery */
+  returnWindow: ReturnWindow | null;
+  returns: OrderReturn[];
 };
 
 /** Each item's photo in its colour, as in the cart. */
@@ -100,15 +118,35 @@ export async function getOrdersOf(userId: string): Promise<OrderCard[]> {
  */
 export async function getOrderByToken(accessToken: string): Promise<OrderSummary | null> {
   if (!/^[A-Za-z0-9_-]{32}$/.test(accessToken)) return null;
-  const find = () => db.order.findUnique({ where: { accessToken }, include: { items: { orderBy: { id: "asc" } }, events: { orderBy: { id: "asc" } } } });
+  const find = () => db.order.findUnique({ where: { accessToken }, include: { items: { orderBy: { id: "asc" } }, events: { orderBy: { id: "asc" } }, returns: { orderBy: { id: "desc" }, include: { items: true } } } });
   let o = await find();
   if (!o) return null;
   if (o.status === "payment_pending" && o.paymentExpiresAt && o.paymentExpiresAt < new Date()) {
     await expireStalePayments();
     o = (await find()) ?? o;
   }
-  const photos = await itemPhotos(o.items);
+  const [photos, { returnWindowDays }] = await Promise.all([itemPhotos(o.items), getPublicStoreInfo()]);
+  const items = o.items.map((i, k) => ({
+    id: i.id,
+    image: photos[k],
+    name: { ar: i.productNameAr, en: i.productNameEn },
+    colour: { ar: i.colourAr, en: i.colourEn },
+    size: i.size,
+    quantity: i.quantity,
+    unitPrice: i.unitPrice,
+    finalSale: i.isFinalSale,
+    returned: o.returns.flatMap((r) => r.items).reduce((n, r) => n + (r.orderItemId === i.id ? r.quantity : 0), 0),
+  }));
+  const returns = o.returns.map((r) => {
+    const lines = r.items.flatMap((ri) => {
+      const item = items.find((i) => i.id === ri.orderItemId);
+      return item ? [{ ...item, quantity: ri.quantity }] : [];
+    });
+    return { id: r.id, status: r.status, createdAt: r.createdAt, reason: r.reason, note: r.adminNote, refundAmount: r.refundAmount ?? lines.reduce((n, l) => n + l.unitPrice * l.quantity, 0), items: lines };
+  });
   return {
+    returns,
+    returnWindow: returnWindow({ status: o.status, deliveredAt: o.deliveredAt, items }, returnWindowDays, new Date()),
     createdAt: o.createdAt,
     reachedAt: Object.fromEntries(o.events.filter((e) => e.fromStatus !== e.toStatus).map((e) => [e.toStatus, e.createdAt])),
     trackingNumber: o.courierTrackingNo,
@@ -126,13 +164,6 @@ export async function getOrderByToken(accessToken: string): Promise<OrderSummary
     shippingFee: o.shippingFee,
     total: o.total,
     paymentMethod: o.paymentMethod,
-    items: o.items.map((i, k) => ({
-      image: photos[k],
-      name: { ar: i.productNameAr, en: i.productNameEn },
-      colour: { ar: i.colourAr, en: i.colourEn },
-      size: i.size,
-      quantity: i.quantity,
-      unitPrice: i.unitPrice,
-    })),
+    items,
   };
 }

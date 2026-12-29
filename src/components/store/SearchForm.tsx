@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState, type FormEvent } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
 import { Icon } from "@/components/ui/Icon";
@@ -21,6 +21,7 @@ type Props = {
 export function SearchForm({ variant = "pill", autoFocus, defaultValue = "", className = "" }: Props) {
   const t = useTranslations("search");
   const router = useRouter();
+  const locale = useLocale();
   const [value, setValue] = useState(defaultValue);
   const [tooShort, setTooShort] = useState(false);
   const id = useId();
@@ -28,7 +29,8 @@ export function SearchForm({ variant = "pill", autoFocus, defaultValue = "", cla
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const q = value.trim();
+    // From the field itself: what is typed before the page is ready isn't in `value` yet.
+    const q = String(new FormData(e.currentTarget).get("q") ?? "").trim();
     if (q.length === 0) return;
     if (q.length < 2) {
       setTooShort(true);
@@ -43,7 +45,8 @@ export function SearchForm({ variant = "pill", autoFocus, defaultValue = "", cla
       : "h-12 rounded-control bg-surface text-[15px]";
 
   return (
-    <form role="search" onSubmit={onSubmit} className={`relative ${className}`} noValidate>
+    // The action is used only when Enter is pressed before the page is ready.
+    <form role="search" action={`/${locale}${routes.search}`} onSubmit={onSubmit} className={`relative ${className}`} noValidate>
       <label htmlFor={id} className="sr-only">
         {t("label")}
       </label>

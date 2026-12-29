@@ -6,7 +6,9 @@ import en from "../../messages/en.json";
 import { Notice } from "./_parts/Notice";
 
 /** What happened to the order, with what the shopper needs to know about it. */
-export type OrderNews = { kind: "cancelled"; /** card money: given back, or still to be */ refund?: { amount: number; done: boolean } };
+export type OrderNews =
+  | { kind: "cancelled"; /** card money: given back, or still to be */ refund?: { amount: number; done: boolean } }
+  | { kind: "return_requested" };
 
 export type OrderUpdateProps = {
   locale: Locale;
@@ -22,7 +24,7 @@ const translator = (locale: Locale) => createTranslator({ locale, messages: loca
 
 export const orderUpdateSubject = (locale: Locale, news: OrderNews, number: number) => translator(locale)(`orderEmail.${news.kind}.subject`, { number });
 
-/** A short email about one order: cancelled (J-13), and later its next steps (S-25). */
+/** A short email about one order: cancelled (J-13), a return asked for (J-14), and later its next steps (S-25). */
 export default function OrderUpdate({ locale, siteUrl, number, name, orderUrl, storePhone, news }: OrderUpdateProps) {
   const t = translator(locale);
   const money = (amount: number) => t("money.amount", { amount: formatAmount(amount) });
