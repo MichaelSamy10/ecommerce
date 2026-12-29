@@ -33,7 +33,7 @@ Bilingual web store for one Egyptian clothing shop (English default, Arabic RTL)
 
 ## Deployment and secrets
 
-- **Deploy to Vercel only when the user asks**, each time.
+- **Pushing `main` to GitHub deploys the live site** (Vercel is connected to the repo; other branches don't deploy). Push `main` only when the user asks for the change to go live.
 - **Never run the seed on the online database**: it wipes real orders. Migrations only (see `docs/deployment.md`).
 - Don't run `vercel link` again: it rewrites `.env.local` and drops the Resend key.
 - Never commit `.env` / `.env.local`, and never print secret values.

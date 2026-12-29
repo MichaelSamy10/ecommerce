@@ -8,18 +8,22 @@ The live site: **https://dailywear.vercel.app**
 | Server region | Frankfurt (`fra1`), set in [vercel.json](../vercel.json) |
 | Database | Prisma Postgres `daily-wear-db`, free plan, Frankfurt |
 | Emails | Resend (your key, set as a secret on the project) |
-| GitHub | **Not connected.** Pushing does not deploy; the site only changes when we deploy on purpose |
+| GitHub | Connected to [MichaelSamy10/ecommerce](https://github.com/MichaelSamy10/ecommerce). **Pushing to `main` deploys the live site**; other branches don't deploy |
 
 ## Deploying a change
 
-The site is deployed from this folder on your PC, with whatever code is checked out:
+Vercel builds and publishes the site every time `main` is pushed to GitHub (about a minute). So merging a journey into `main` and pushing it **is** the deploy: only push `main` when the change should go live. The deployment shows its commit in the Vercel dashboard.
+
+Other branches (`journey/*`, `feature/*`) are pushed without deploying. That is set in [vercel.json](../vercel.json) (`git.deploymentEnabled`): preview deployments would use the online database, so a test order on one would land among the real orders.
+
+To deploy from this PC without pushing (for example to redeploy the same code), the CLI still works:
 
 ```powershell
 $env:Path = "$env:LOCALAPPDATA\Programs\node-v26.15.1-win-x64;" + $env:Path
 vercel.cmd deploy --prod
 ```
 
-The build runs on Vercel (about a minute). If the change adds a database migration, apply it to the online database **before** deploying (next section).
+If the change adds a database migration, apply it to the online database **before** pushing `main` (next section).
 
 ## The online database
 
