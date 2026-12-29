@@ -5,7 +5,8 @@ import type { Locale } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
 import { getCartCount } from "@/server/cart";
 import { getDepartments } from "@/server/catalog";
-import { Icon } from "@/components/ui/Icon";
+import { getCurrentUser } from "@/server/session";
+import { AccountLink } from "./account/AccountLink";
 import { CartLink } from "./CartLink";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { MobileHeaderBar } from "./MobileHeaderBar";
@@ -29,6 +30,7 @@ export async function SiteHeader() {
       <header className="border-b border-line bg-surface">
         <MobileHeaderBar
           departments={departments}
+          account={<HeaderAccount variant="menu" />}
           end={
             <>
               <LanguageSwitch variant="short" className="text-sm" />
@@ -58,13 +60,7 @@ export async function SiteHeader() {
           <SearchForm className="min-w-[260px] flex-1" />
           <div className="flex items-center gap-1">
             <LanguageSwitch variant="long" className="text-[15px]" />
-            <Link
-              href={routes.account}
-              aria-label={t("header.account")}
-              className="flex h-11 w-11 items-center justify-center text-ink hover:text-accent"
-            >
-              <Icon name="user" />
-            </Link>
+            <HeaderAccount variant="icon" />
             <HeaderCart />
           </div>
         </div>
@@ -83,6 +79,19 @@ function HeaderCart() {
       <CartCount />
     </Suspense>
   );
+}
+
+/** Like the cart count, who is signed in streams in; until then the link is the guest one. */
+function HeaderAccount({ variant }: { variant: "icon" | "menu" }) {
+  return (
+    <Suspense fallback={<AccountLink signedIn={false} variant={variant} />}>
+      <CurrentAccount variant={variant} />
+    </Suspense>
+  );
+}
+
+async function CurrentAccount({ variant }: { variant: "icon" | "menu" }) {
+  return <AccountLink signedIn={(await getCurrentUser()) !== null} variant={variant} />;
 }
 
 async function CartCount() {

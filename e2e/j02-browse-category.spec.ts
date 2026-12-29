@@ -6,9 +6,10 @@ import { expect, test, type Page } from "@playwright/test";
 const grid = (page: Page, title = "Dresses") => page.getByRole("list", { name: title });
 const count = (page: Page) => page.getByTestId("listing-count");
 const filters = (page: Page) => page.getByRole("complementary", { name: "Filters" });
+// Checked with toHaveText, which waits: right after opening, the list may still be streaming in.
 const names = (page: Page, title?: string) =>
   // A card is <a><div photo/><span name/><span price/></a>.
-  grid(page, title).getByRole("listitem").locator("a > span:first-of-type").allTextContents();
+  grid(page, title).getByRole("listitem").locator("a > span:first-of-type");
 
 test("category shows breadcrumb, title, count and every dress, newest first", async ({ page }) => {
   await page.goto("/en/c/women/dresses");
@@ -35,7 +36,7 @@ test("size M and 500–1,000 EGP: grid, chips and count update; sold-out sizes a
   await filters(page).getByRole("button", { name: "Apply" }).click();
   await expect(page).toHaveURL(/\?size=M&min=500&max=1000$/);
   await expect(count(page)).toHaveText("2 items");
-  expect(await names(page)).toEqual(["Striped shirt dress", "Printed cotton dress"]);
+  await expect(names(page)).toHaveText(["Striped shirt dress", "Printed cotton dress"]);
 
   const chips = page.getByRole("group", { name: "Active filters" });
   await expect(chips.getByRole("button", { name: "Remove filter: Size: M" })).toBeVisible();
@@ -51,7 +52,7 @@ test("sort by price reorders the grid", async ({ page }) => {
   await page.getByLabel("Sort by").selectOption("price-asc");
   await expect(page).toHaveURL(/\?sort=price-asc$/);
   await expect(grid(page).getByRole("listitem").first()).toContainText("Striped shirt dress");
-  expect(await names(page)).toEqual([
+  await expect(names(page)).toHaveText([
     "Striped shirt dress",
     "Printed cotton dress",
     "Belted midi dress",
@@ -106,7 +107,7 @@ test("department page filters by subcategory", async ({ page }) => {
   await expect(count(page)).toHaveText("8 items");
   await filters(page).getByRole("checkbox", { name: "Trousers" }).check();
   await expect(count(page)).toHaveText("1 item");
-  expect(await names(page, "Women")).toEqual(["Wide cotton trousers"]);
+  await expect(names(page, "Women")).toHaveText(["Wide cotton trousers"]);
 });
 
 test("Arabic category page is right-to-left with Arabic labels", async ({ page }) => {

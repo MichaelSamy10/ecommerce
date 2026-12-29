@@ -13,13 +13,15 @@ type Props = {
   departments: Department[];
   /** language switch and cart, rendered on the server */
   end: ReactNode;
+  /** account link for the menu, rendered on the server */
+  account: ReactNode;
 };
 
 const iconButton =
   "flex h-11 w-11 items-center justify-center border-0 bg-transparent text-ink hover:text-accent";
 
 /** Mobile header row (S-01): menu and search at the start, logo, language and cart at the end. */
-export function MobileHeaderBar({ departments, end }: Props) {
+export function MobileHeaderBar({ departments, end, account }: Props) {
   const t = useTranslations("header");
   const [searchOpen, setSearchOpen] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
@@ -71,12 +73,12 @@ export function MobileHeaderBar({ departments, end }: Props) {
         </div>
       )}
 
-      <MenuDrawer ref={menuRef} departments={departments} />
+      <MenuDrawer ref={menuRef} departments={departments} account={account} />
     </div>
   );
 }
 
-function MenuDrawer({ ref, departments }: { ref: React.Ref<HTMLDialogElement>; departments: Department[] }) {
+function MenuDrawer({ ref, departments, account }: { ref: React.Ref<HTMLDialogElement>; departments: Department[]; account: ReactNode }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const close = (e: React.MouseEvent) => (e.currentTarget.closest("dialog") as HTMLDialogElement | null)?.close();
@@ -141,10 +143,7 @@ function MenuDrawer({ ref, departments }: { ref: React.Ref<HTMLDialogElement>; d
         </nav>
 
         <div className="flex flex-col border-t border-line px-2 py-3">
-          <Link href={routes.signIn} onClick={close} className="flex min-h-11 items-center gap-3 px-3 text-[15px] text-ink no-underline hover:text-accent">
-            <Icon name="user" size={20} />
-            {t("menu.signIn")}
-          </Link>
+          <div onClick={close}>{account}</div>
           <Link href={routes.trackOrder} onClick={close} className="flex min-h-11 items-center gap-3 px-3 text-[15px] text-ink no-underline hover:text-accent">
             <Icon name="truck" size={20} />
             {t("menu.trackOrder")}

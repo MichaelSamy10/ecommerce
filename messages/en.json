@@ -26,11 +26,11 @@
     "switchLanguage": "عربي",
     "switchLanguageShort": "عربي",
     "switchLanguageLabel": "التصفح بالعربية",
-    "newIn": "New in"
+    "newIn": "New in",
+    "createAccount": "Create account"
   },
   "menu": {
     "shopAll": "All {department}",
-    "signIn": "Sign in or create account",
     "trackOrder": "Track your order"
   },
   "search": {
@@ -355,6 +355,29 @@
     "floor": "Floor {value}",
     "apartment": "Apartment {value}"
   },
+  "signUp": {
+    "title": "Create an account",
+    "intro": "It takes less than a minute.",
+    "password": "Password",
+    "passwordRule": "At least 8 characters",
+    "passwordShort": "Use at least 8 characters",
+    "show": "Show",
+    "hide": "Hide",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "marketing": "Email me about new arrivals and offers",
+    "submit": "Create account",
+    "creating": "Creating your account…",
+    "haveAccount": "Already have an account?",
+    "signIn": "Sign in",
+    "emailTaken": "An account with this email exists.",
+    "failed": "We couldn’t create your account. Check your connection and try again.",
+    "welcome": "Welcome to Daily Wear! Your account is ready."
+  },
+  "account": {
+    "title": "My account",
+    "signOut": "Sign out"
+  },
   "email": {
     "confirmSubject": "Your Daily Wear order #{number}",
     "preview": "Order #{number} is placed. We’ll call you on {mobile} to confirm.",
@@ -388,6 +411,12 @@
     "alertPlaced": "Placed {date}",
     "paymentCard": "Paid by card.",
     "alertTotalPaid": "Total paid by card",
-    "nextPaid": "You’ve paid {total} by card, so there’s nothing to pay on delivery."
+    "nextPaid": "You’ve paid {total} by card, so there’s nothing to pay on delivery.",
+    "welcomeSubject": "Welcome to Daily Wear",
+    "welcomePreview": "Your account is ready.",
+    "welcomeHeading": "Welcome to Daily Wear",
+    "welcomeText": "Your account is ready. Your sign-in email is {email}.",
+    "welcomeButton": "Start shopping",
+    "welcomeReason": "You’re getting this email because this address was used to create an account at Daily Wear."
   }
 }

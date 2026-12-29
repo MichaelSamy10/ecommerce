@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { formatAmount } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { getOrderByToken, orderAddressLines } from "@/server/orders";
+import { getCurrentUser } from "@/server/session";
 import { RefreshWhilePending } from "@/components/store/checkout/RefreshWhilePending";
 import { StatusPage } from "@/components/store/StatusPage";
 import { Icon } from "@/components/ui/Icon";
@@ -40,6 +41,7 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
   const { order: token } = await searchParams;
   const locale = (await localeParam()) as Locale;
   const [order, t, tm] = await Promise.all([getOrderByToken(typeof token === "string" ? token : ""), getTranslations("confirmation"), getTranslations("money")]);
+  const user = await getCurrentUser();
   if (!order) return <StatusPage code="404" title={t("notFoundTitle")} text={t("notFoundText")} />;
 
   const money = (p: number) => tm("amount", { amount: formatAmount(p) });
@@ -135,18 +137,20 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
         </p>
       </section>
 
-      <section aria-labelledby="save-details" className="flex flex-col gap-2.5 rounded-card bg-accent-soft px-4 py-[18px] lg:px-6">
-        <h2 id="save-details" className="m-0 text-[15px] font-semibold text-accent-hover">
-          {t("saveTitle")}
-        </h2>
-        <p className="m-0 text-sm leading-relaxed text-ink-soft">{t("saveText")}</p>
-        <Link
-          href={routes.signUp}
-          className="inline-flex h-11 items-center self-start rounded-full bg-accent px-5 text-sm font-semibold text-white no-underline hover:bg-accent-hover hover:text-white"
-        >
-          {t("createAccount")}
-        </Link>
-      </section>
+      {!user && (
+        <section aria-labelledby="save-details" className="flex flex-col gap-2.5 rounded-card bg-accent-soft px-4 py-[18px] lg:px-6">
+          <h2 id="save-details" className="m-0 text-[15px] font-semibold text-accent-hover">
+            {t("saveTitle")}
+          </h2>
+          <p className="m-0 text-sm leading-relaxed text-ink-soft">{t("saveText")}</p>
+          <Link
+            href={{ pathname: routes.signUp, query: { order: token as string } }}
+            className="inline-flex h-11 items-center self-start rounded-full bg-accent px-5 text-sm font-semibold text-white no-underline hover:bg-accent-hover hover:text-white"
+          >
+            {t("createAccount")}
+          </Link>
+        </section>
+      )}
 
       <div className="flex flex-col gap-2 pt-5">
         <Link

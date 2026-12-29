@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
 import { loadCart, readCartToken } from "@/server/cart";
 import { getShippingZones, readDelivery } from "@/server/checkout";
+import { getCurrentUser } from "@/server/session";
 import { CheckoutFrame } from "@/components/store/checkout/CheckoutParts";
 import { DeliveryForm } from "@/components/store/checkout/DeliveryForm";
 
@@ -29,8 +30,8 @@ export default function CheckoutPage() {
 async function Delivery() {
   const locale = (await localeParam()) as Locale;
   const token = await readCartToken();
-  const [cart, zones, saved] = await Promise.all([loadCart(token), getShippingZones(), readDelivery(token)]);
+  const [cart, zones, saved, user] = await Promise.all([loadCart(token), getShippingZones(), readDelivery(token), getCurrentUser()]);
   // Checkout needs items, all of them still available (FR-011).
   if (cart.lines.length === 0 || cart.blocked) redirect({ href: routes.cart, locale });
-  return <DeliveryForm zones={zones} saved={saved} count={cart.count} subtotal={cart.subtotal} />;
+  return <DeliveryForm zones={zones} saved={saved} count={cart.count} subtotal={cart.subtotal} signedIn={user !== null} />;
 }

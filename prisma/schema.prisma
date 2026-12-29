@@ -1,7 +1,8 @@
 // Daily Wear data model (PRD "Data model").
 // Shopper-facing text is stored twice (_ar / _en). Money is stored in piastres (1 EGP = 100).
 // Entities are added journey by journey: J-01 catalog, shipping zones, settings and orders
-// (for "Best sellers"); J-04 size charts and the cart; J-06 order events and checkout details.
+// (for "Best sellers"); J-04 size charts and the cart; J-06 order events and checkout details;
+// J-07 payments; J-08 users and sessions.
 
 generator client {
   provider = "prisma-client"
@@ -160,8 +161,9 @@ model Order {
   accessToken       String?       @unique @map("access_token")
   /// One per Place order tap: a resent request finds the order already made (FR-016)
   checkoutKey       String?       @unique @map("checkout_key")
-  /// Linked to User once accounts exist (J-08)
+  /// The account it belongs to (J-08). Empty for guests, and once the account is deleted (J-16)
   userId            String?       @map("user_id")
+  user              User?         @relation(fields: [userId], references: [id], onDelete: SetNull)
   contactName       String        @map("contact_name")
   email             String
   mobile            String
@@ -190,6 +192,7 @@ model Order {
 
   @@index([status, placedAt])
   @@index([status, paymentExpiresAt])
+  @@index([userId])
   @@map("orders")
 }
 
@@ -241,11 +244,12 @@ model SizeChart {
 }
 
 /// A shopper's cart (FR-009, FR-010). Guests are known by a random token kept in a cookie for
-/// 30 days; customer carts (user_id) arrive with accounts in J-08.
+/// 30 days, also after signing up; carts kept on the account (user_id) arrive with sign-in in J-09.
 model Cart {
   id         Int        @id @default(autoincrement())
   guestToken String?    @unique @map("guest_token")
   userId     String?    @unique @map("user_id")
+  user       User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Delivery details entered at checkout (J-06), kept until the order is placed
   delivery   Json?
   createdAt  DateTime   @default(now()) @map("created_at")
@@ -309,4 +313,52 @@ model Payment {
   @@index([orderId])
   @@index([cartToken])
   @@map("payments")
+}
+
+enum UserRole {
+  customer
+  admin
+}
+
+enum UserStatus {
+  active
+  deleted
+}
+
+/// A shopper's account (J-08, FR-018). Emails are stored in lower case, so each has one account.
+model User {
+  id             String     @id @default(uuid())
+  name           String
+  email          String     @unique
+  mobile         String
+  /// Argon2id (src/lib/password.ts), never the password itself
+  passwordHash   String     @map("password_hash")
+  /// Language used at sign-up, for emails
+  language       Locale
+  /// Marketing emails only if the shopper ticked the box (NFR-006)
+  marketingOptIn Boolean    @default(false) @map("marketing_opt_in")
+  role           UserRole   @default(customer)
+  status         UserStatus @default(active)
+  createdAt      DateTime   @default(now()) @map("created_at")
+  updatedAt      DateTime   @updatedAt @map("updated_at")
+  sessions       Session[]
+  orders         Order[]
+  cart           Cart?
+
+  @@map("users")
+}
+
+/// A signed-in browser. The cookie holds a random token; only its hash is stored, so a copy of the
+/// database can't be used to sign in as someone.
+model Session {
+  id        Int      @id @default(autoincrement())
+  tokenHash String   @unique @map("token_hash")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
 }

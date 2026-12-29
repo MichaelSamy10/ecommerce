@@ -8,6 +8,7 @@ import { localeDir, routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/seo";
 import { SiteFooter } from "@/components/store/SiteFooter";
 import { SiteHeader } from "@/components/store/SiteHeader";
+import { Toaster } from "@/components/ui/Toast";
 import "../globals.css";
 
 // One font set serves both languages (both families cover Latin and Arabic).
@@ -59,6 +60,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
             {children}
           </main>
           <SiteFooter />
+          <Toaster />
         </NextIntlClientProvider>
       </body>
     </html>
