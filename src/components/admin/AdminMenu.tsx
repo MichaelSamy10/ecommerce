@@ -11,6 +11,7 @@ const item = "flex min-h-11 items-center whitespace-nowrap rounded-control px-3.
 /** The panel's sections, in menu order. */
 const LINKS = [
   { key: "dashboard", href: routes.admin.home },
+  { key: "orders", href: routes.admin.orders() },
   { key: "products", href: routes.admin.products },
   { key: "inventory", href: routes.admin.inventory },
 ] as const;

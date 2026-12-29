@@ -4,7 +4,7 @@ import { emailImageUrl } from "@/lib/email-images";
 import OrderConfirmation from "../order-confirmation";
 import OrderConfirmationArabic from "../order-confirmation-ar";
 import StoreOrderAlert from "../store-order-alert";
-import OrderUpdate from "../order-update";
+import OrderUpdate, { type OrderNews } from "../order-update";
 import PasswordReset from "../password-reset";
 import Welcome from "../welcome";
 import WelcomeArabic from "../welcome-ar";
@@ -114,6 +114,19 @@ describe("order update emails", () => {
     const ar = await renderEmail(<OrderUpdate {...OrderUpdate.PreviewProps} locale="ar" news={{ kind: "cancelled", refund: { amount: 201000, done: false } }} />);
     expect(ar.html).toContain('dir="rtl"');
     expect(ar.html).toContain("سنعيد 2,010 ج.م إلى بطاقتك");
+  });
+});
+
+describe("order steps by email (J-20)", () => {
+  const render = async (news: OrderNews, locale: "ar" | "en" = "en") => (await renderEmail(<OrderUpdate {...OrderUpdate.PreviewProps} locale={locale} news={news} />)).text;
+  it("say it is confirmed, on its way with its tracking number, and delivered", async () => {
+    expect(await render({ kind: "confirmed" })).toContain("Order #100245 is confirmed");
+    expect(await render({ kind: "shipped", tracking: "TRK-9" })).toContain("Tracking number: \u2066TRK-9\u2069");
+    const delivered = await render({ kind: "delivered", returnUntil: new Date("2027-01-12T10:00:00Z") });
+    expect(delivered).toContain("until 12 Jan 2027");
+    expect(await render({ kind: "delivered", returnUntil: null })).not.toContain("until");
+    expect(await render({ kind: "refunded", amount: 201000, to: "card" })).toContain("We’ve refunded 2,010 EGP to your card.");
+    expect(await render({ kind: "shipped", tracking: "TRK-9" }, "ar")).toContain("رقم تتبع الشحنة: \u2066TRK-9\u2069");
   });
 });
 

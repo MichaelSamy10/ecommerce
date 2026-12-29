@@ -19,6 +19,13 @@ function cairoMidnight(year: number, month: number, day: number): Date {
   return new Date(utc - offset);
 }
 
+/** "2026-12-29" from a date field → its midnight in Cairo, or `plus` days later. Null if it isn't a date. */
+export function cairoDay(text: string, plus = 0): Date | null {
+  const [, y, m, d] = (/^(20\d{2})-(\d{2})-(\d{2})$/.exec(text) ?? []).map(Number);
+  if (!y || new Date(Date.UTC(y, m - 1, d)).toISOString().slice(0, 10) !== text) return null;
+  return cairoMidnight(y, m, d + plus);
+}
+
 function cairoParts(date: Date) {
   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "Africa/Cairo", hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(date);
   const get = (type: string) => Number(parts.find((x) => x.type === type)?.value);

@@ -20,11 +20,12 @@ Two parts work together:
   - the order number;
   - the customer, with tap-to-call phone and email links, and the address;
   - each item with photo, colour, size and SKU;
-  - the total to collect, and when it was placed (Cairo time).
+  - the total to collect, and when it was placed (Cairo time);
+  - a link to the order in the admin panel (J-20).
 - **Card orders (J-07)** get both emails once Paymob confirms the payment, not when Pay now is pressed. They say "Paid by card" and "nothing to pay on delivery", and the store alert says "Total paid by card" instead of "Total to collect". A declined or expired card payment sends no email.
 - **Welcome email (J-08)** when a shopper creates an account, in the language they used, with a Start shopping button: [src/emails/welcome.tsx](../src/emails/welcome.tsx).
 - **Password reset email (J-10)** with the link to choose a new password, in the language of the page it was asked from: [src/emails/password-reset.tsx](../src/emails/password-reset.tsx). Short emails share one layout, [src/emails/_parts/Notice.tsx](../src/emails/_parts/Notice.tsx).
-- **Order updates**, one short email per change, in the language the order was made in: [src/emails/order-update.tsx](../src/emails/order-update.tsx). Cancelled (J-13), with what happens to a card payment; return requested (J-14).
+- **Order updates**, one short email per change, in the language the order was made in: [src/emails/order-update.tsx](../src/emails/order-update.tsx). Cancelled (J-13), with what happens to a card payment; return requested (J-14); confirmed, shipped with its tracking number, delivered, and refunded (J-20).
 - **Emails are sent through [Resend](https://resend.com).** The key is `RESEND_API_KEY` in `.env.local` (never committed). The terminal logs each one: `[email] order-100072 sent to m***@gmail.com (Resend id …)`, or the reason it failed. Without the key (and in the browser tests) emails are only logged. The `.emails/` folder is gone.
 - **Sender**: `Daily Wear <onboarding@resend.dev>`, Resend's test address. It only delivers to the Gmail the Resend account was made with. Once a domain is verified in Resend, set `EMAIL_FROM="Daily Wear <orders@yourdomain>"` in `.env.local` and every shopper gets their emails.
 - **Preview**: `npm run email:dev` opens http://localhost:3002 with every email (English, Arabic and the store alert) filled with sample data. Product photos load from your dev server on port 3001, so start that first.
