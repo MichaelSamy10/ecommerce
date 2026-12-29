@@ -351,7 +351,9 @@
     "paymentPending": "Payment pending",
     "paidByCard": "Paid by card",
     "cancelledHeading": "This order was cancelled",
-    "paidAfterCancel": "We received a payment for this order, but it couldn’t go ahead. We’ll refund it to your card; there’s nothing you need to do."
+    "paidAfterCancel": "We received a payment for this order, but it couldn’t go ahead. We’ll refund it to your card; there’s nothing you need to do.",
+    "refunded": "We’ve refunded <amount></amount> to your card. Your bank may take up to 14 days to show it.",
+    "refundSoon": "We’ll refund your card payment. There’s nothing you need to do."
   },
   "cartNotice": {
     "stock": "Some items are no longer available, or fewer are left. We’ve updated your cart; check it and continue."
@@ -512,7 +514,8 @@
     "title": "Order",
     "placedOn": "Placed on {date}",
     "tracking": "Courier tracking number:",
-    "help": "Questions about this order?"
+    "help": "Questions about this order?",
+    "shippedNote": "Your order is on its way, so it can’t be cancelled here any more. You can refuse the delivery, or request a return after it arrives."
   },
   "track": {
     "title": "Track your order",
@@ -524,5 +527,35 @@
     "finding": "Looking…",
     "notFound": "We couldn’t find an order with these details",
     "failed": "Something went wrong. Check your connection and try again."
+  },
+  "cancelOrder": {
+    "button": "Cancel order",
+    "title": "Cancel this order?",
+    "text": "Nothing will be delivered. This can’t be undone.",
+    "textCard": "Nothing will be delivered, and we’ll refund your card in full. This can’t be undone.",
+    "reason": "Why are you cancelling?",
+    "choose": "Choose a reason",
+    "confirm": "Cancel this order",
+    "sending": "Cancelling…",
+    "keep": "Keep my order",
+    "done": "Your order is cancelled",
+    "late": "This order can’t be cancelled any more",
+    "failed": "Something went wrong. Check your connection and try again."
+  },
+  "cancelReasons": {
+    "changed_mind": "I changed my mind",
+    "wrong_details": "I need a different size, colour or address",
+    "too_slow": "Delivery takes too long",
+    "found_better": "I found it elsewhere",
+    "other": "Another reason"
+  },
+  "orderEmail": {
+    "refundDone": "We’ve refunded {amount} to your card. Your bank may take up to 14 days to show it.",
+    "refundSoon": "We’ll refund {amount} to your card. There’s nothing you need to do.",
+    "cancelled": {
+      "subject": "Your Daily Wear order #{number} is cancelled",
+      "heading": "Your order is cancelled",
+      "text": "Order #{number} is cancelled, so nothing will be delivered."
+    }
   }
 }

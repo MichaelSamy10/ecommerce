@@ -4,6 +4,7 @@ import { emailImageUrl } from "@/lib/email-images";
 import OrderConfirmation from "../order-confirmation";
 import OrderConfirmationArabic from "../order-confirmation-ar";
 import StoreOrderAlert from "../store-order-alert";
+import OrderUpdate from "../order-update";
 import PasswordReset from "../password-reset";
 import Welcome from "../welcome";
 import WelcomeArabic from "../welcome-ar";
@@ -99,6 +100,20 @@ describe("password reset email (J-10)", () => {
     const ar = await renderEmail(<PasswordReset {...PasswordReset.PreviewProps} locale="ar" />);
     expect(ar.html).toContain('dir="rtl"');
     expect(ar.html).toContain("اختر كلمة مرور جديدة");
+  });
+});
+
+describe("order update emails", () => {
+  it("say an order is cancelled, and what happens to card money", async () => {
+    const { html, text } = await renderEmail(<OrderUpdate {...OrderUpdate.PreviewProps} />);
+    expect(html).toContain("Your order is cancelled");
+    expect(html).toContain('href="http://localhost:3001/en/order?key=preview"');
+    expect(text).toContain("We’ve refunded 2,010 EGP to your card.");
+    const cod = await renderEmail(<OrderUpdate {...OrderUpdate.PreviewProps} news={{ kind: "cancelled" }} />);
+    expect(cod.text).not.toContain("refund");
+    const ar = await renderEmail(<OrderUpdate {...OrderUpdate.PreviewProps} locale="ar" news={{ kind: "cancelled", refund: { amount: 201000, done: false } }} />);
+    expect(ar.html).toContain('dir="rtl"');
+    expect(ar.html).toContain("سنعيد 2,010 ج.م إلى بطاقتك");
   });
 });
 

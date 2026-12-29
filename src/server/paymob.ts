@@ -91,6 +91,33 @@ export async function createIntention(input: IntentionInput): Promise<Intention>
   return { intentionId: String(body.id ?? ""), gatewayOrderId: String(body.intention_order_id), checkoutUrl: url.toString() };
 }
 
+export type RefundAnswer = { outcome: "refunded" | "failed" | "unknown"; transactionId: string | null; detail: string };
+
+/**
+ * Sends money back for a card payment, all or part of it. Never throws. "failed" only when Paymob
+ * clearly refused; a timeout or a server error is "unknown", as the money may still have been sent.
+ */
+export async function refundTransaction(transactionId: string, amount: number): Promise<RefundAnswer> {
+  const c = config();
+  if (!c) return { outcome: "failed", transactionId: null, detail: "Paymob is not configured" };
+  try {
+    const res = await fetch(`${c.apiUrl}/api/acceptance/void_refund/refund`, {
+      method: "POST",
+      headers: { Authorization: `Token ${c.secretKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ transaction_id: transactionId, amount_cents: amount }),
+      signal: AbortSignal.timeout(20_000),
+    });
+    const body = (await res.json().catch(() => null)) as { id?: number; success?: boolean; pending?: boolean; detail?: unknown; message?: unknown } | null;
+    const id = body?.id ? String(body.id) : null;
+    const detail = `HTTP ${res.status} ${String(body?.detail ?? body?.message ?? "").slice(0, 200)}`.trim();
+    if (res.ok && body?.success === true) return { outcome: "refunded", transactionId: id, detail };
+    const refused = (res.ok && body?.success === false && body.pending !== true) || (res.status >= 400 && res.status < 500 && res.status !== 408);
+    return { outcome: refused ? "failed" : "unknown", transactionId: id, detail };
+  } catch (e) {
+    return { outcome: "unknown", transactionId: null, detail: e instanceof Error ? e.message : String(e) };
+  }
+}
+
 /** What a verified callback says happened. */
 export type Outcome = "paid" | "failed" | "pending";
 

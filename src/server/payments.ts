@@ -21,7 +21,8 @@ export const PAYMENT_HOLD_MINUTES = 15;
 
 type Tx = Prisma.TransactionClient;
 
-async function lockOrder(tx: Tx, orderId: number) {
+/** Locks the order's row: every change to an order starts with this. */
+export async function lockOrder(tx: Tx, orderId: number) {
   await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId} FOR UPDATE`;
   // By variant, so two changes at once take the stock rows in the same order as placing an order does.
   return tx.order.findUniqueOrThrow({ where: { id: orderId }, include: { items: { orderBy: { variantId: "asc" } } } });

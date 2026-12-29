@@ -26,13 +26,15 @@ const STEPS = ["placed", "confirmed", "shipped", "delivered"] as const;
 export function OrderTimeline({ order, dates = false }: { order: OrderSummary; dates?: boolean }) {
   const t = useTranslations("confirmation");
   const locale = useLocale() as Locale;
+  const money = useFormatPrice();
   const reached = STEPS.indexOf(order.status as (typeof STEPS)[number]);
 
   if (order.status === "cancelled") {
     return (
       <>
         <p className="m-0 font-semibold text-sale">{t("cancelled")}</p>
-        {order.paymentStatus === "paid" && <p className="m-0 text-ink-soft">{t("paidAfterCancel")}</p>}
+        {order.paymentStatus === "paid" && <p className="m-0 text-ink-soft">{t(order.cancelReason?.startsWith("payment_") || order.cancelReason === "replaced" ? "paidAfterCancel" : "refundSoon")}</p>}
+        {order.paymentStatus === "refunded" && <p className="m-0 text-ink-soft">{t.rich("refunded", { amount: () => money(order.total) })}</p>}
       </>
     );
   }
