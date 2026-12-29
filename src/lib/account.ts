@@ -45,6 +45,20 @@ export const SIGN_IN_FIELDS = Object.keys(signInSchema.shape) as SignInField[];
 export type SignInErrors = Partial<Record<SignInField, string>>;
 export const checkSignIn = (input: Record<string, unknown>) => check<SignInDetails>(signInSchema, input);
 
+/** Asking for a reset link (J-10). */
+const emailSchema = z.object({ email: signUpSchema.shape.email });
+export const checkEmail = (input: Record<string, unknown>) => check<z.infer<typeof emailSchema>>(emailSchema, input);
+
+/** A new password, typed twice (J-10). */
+const newPasswordSchema = z
+  .object({ password: signUpSchema.shape.password, confirm: z.string().min(1, "required") })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "mismatch" });
+export type NewPassword = z.infer<typeof newPasswordSchema>;
+export const checkNewPassword = (input: Record<string, unknown>) => check<NewPassword>(newPasswordSchema, input);
+
+/** The secret in a reset link. */
+export const RESET_TOKEN = /^[A-Za-z0-9_-]{43}$/;
+
 /** The secret in an order's confirmation link. */
 export const ORDER_TOKEN = /^[A-Za-z0-9_-]{32}$/;
 
@@ -57,7 +71,7 @@ export function safeNext(next: unknown): string {
   const base = "http://store.invalid";
   const url = URL.canParse(next, base) ? new URL(next, base) : null;
   if (!url || url.origin !== base || url.pathname.startsWith("//")) return routes.home;
-  if ([routes.signUp, routes.signIn].some((p) => url.pathname === p) || url.pathname.startsWith("/api/")) return routes.home;
+  if ([routes.signUp, routes.signIn, routes.forgotPassword, routes.resetPassword].some((p) => url.pathname === p) || url.pathname.startsWith("/api/")) return routes.home;
   return url.pathname + url.search;
 }
 

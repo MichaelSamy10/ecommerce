@@ -212,12 +212,12 @@ test("wrong details never say which one is wrong, and the sixth try is paused", 
   await sql(
     `UPDATE sign_in_attempts SET paused_until = paused_until - interval '16 minutes',
        tries = ARRAY(SELECT t - interval '16 minutes' FROM unnest(tries) t)
-     WHERE key = encode(sha256($1::bytea), 'hex')`,
+     WHERE key = 'sign-in:' || encode(sha256($1::bytea), 'hex')`,
     [user.email],
   );
   await signIn(page, user.email);
   await expect(header(page, "My account")).toBeVisible();
-  expect(await sql("SELECT key FROM sign_in_attempts WHERE key = encode(sha256($1::bytea), 'hex')", [user.email])).toHaveLength(0);
+  expect(await sql("SELECT key FROM sign_in_attempts WHERE key = 'sign-in:' || encode(sha256($1::bytea), 'hex')", [user.email])).toHaveLength(0);
 });
 
 test("My account asks a guest to sign in first, and Create account keeps the way back", async ({ page }) => {

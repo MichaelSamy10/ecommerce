@@ -6,14 +6,24 @@ import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { redirect } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
-import { checkSignIn, checkSignUp, ORDER_TOKEN, type SignInErrors, type SignUpErrors } from "@/lib/account";
+import {
+  checkEmail,
+  checkNewPassword,
+  checkSignIn,
+  checkSignUp,
+  ORDER_TOKEN,
+  RESET_TOKEN,
+  type NewPassword,
+  type SignInErrors,
+  type SignUpErrors,
+} from "@/lib/account";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { routes } from "@/lib/routes";
-import { sendWelcomeEmail } from "./account-emails";
-import { clearSignInTries, deleteOldSignInTries, takeSignInTry } from "./attempts";
+import { sendResetEmail, sendWelcomeEmail } from "./account-emails";
+import { clearTries, deleteOldTries, takeTry } from "./attempts";
 import { forgetGuestCart, mergeGuestCart } from "./cart";
 import { db } from "./db";
-import { createSession, deleteExpiredSessions, endSession, writeSession } from "./session";
+import { createSession, deleteExpiredSessions, endSession, hashOf, writeSession } from "./session";
 
 export type SignUpResult =
   | { status: "created" }
@@ -87,7 +97,7 @@ export async function signIn(input: Record<string, unknown>): Promise<SignInResu
   if (!checked.ok) return { status: "invalid", errors: checked.errors };
   const { email, password } = checked.value;
 
-  const minutes = await takeSignInTry(email);
+  const minutes = await takeTry("sign-in", email);
   if (minutes !== null) return { status: "paused", minutes };
   const user = await db.user.findUnique({ where: { email }, select: { id: true, passwordHash: true, status: true } });
   const right = await verifyPassword(password, user?.passwordHash ?? (await (decoy ??= hashPassword("no such account"))));
@@ -97,11 +107,61 @@ export async function signIn(input: Record<string, unknown>): Promise<SignInResu
     const merged = await mergeGuestCart(tx, user.id);
     return { merged, token: await createSession(tx, user.id) };
   });
-  await clearSignInTries(email);
+  await clearTries("sign-in", email);
   await writeSession(token);
   await forgetGuestCart();
-  after(() => Promise.all([deleteExpiredSessions(), deleteOldSignInTries()]).catch(() => {}));
+  after(() => Promise.all([deleteExpiredSessions(), deleteOldTries()]).catch(() => {}));
   return { status: "signedIn", merged };
+}
+
+export type AskResetResult = { status: "sent" } | { status: "invalid"; errors: { email?: string } };
+
+/**
+ * Emails a link to choose a new password (J-10, FR-019). The answer is the same whether or not the
+ * email has an account; everything that depends on it happens after responding, so timing doesn't
+ * tell either.
+ */
+export async function askReset(input: Record<string, unknown>): Promise<AskResetResult> {
+  const checked = checkEmail(input);
+  if (!checked.ok) return { status: "invalid", errors: checked.errors };
+  const locale = z.enum(routing.locales).parse(input.locale);
+  after(async () => {
+    // Nobody can flood an inbox: at most 5 links in 15 minutes.
+    if ((await takeTry("reset", checked.value.email)) === null) await sendResetEmail(checked.value.email, locale);
+  });
+  return { status: "sent" };
+}
+
+export type ResetResult =
+  | { status: "changed" }
+  | { status: "invalid"; errors: Partial<Record<keyof NewPassword, string>> }
+  /** the link is too old, was used, or never existed */
+  | { status: "expired" };
+
+/** Saves a new password from a reset link, signs this browser in and every other one out (FR-019). */
+export async function resetPassword(input: Record<string, unknown>): Promise<ResetResult> {
+  const checked = checkNewPassword(input);
+  if (!checked.ok) return { status: "invalid", errors: checked.errors };
+  const link = { tokenHash: hashOf(z.string().regex(RESET_TOKEN).parse(input.token)), expiresAt: { gt: new Date() } };
+  if (!(await db.passwordReset.findFirst({ where: link }))) return { status: "expired" };
+  const passwordHash = await hashPassword(checked.value.password);
+
+  const done = await db.$transaction(async (tx) => {
+    const reset = await tx.passwordReset.findFirst({ where: link, include: { user: { select: { id: true, email: true, status: true } } } });
+    // Deleting the link is what uses it up: of two requests at once, only one gets past here.
+    if (!reset || reset.user.status !== "active" || (await tx.passwordReset.deleteMany({ where: link })).count === 0) return null;
+    const { id, email } = reset.user;
+    await tx.user.update({ where: { id }, data: { passwordHash } });
+    await tx.passwordReset.deleteMany({ where: { userId: id } });
+    await tx.session.deleteMany({ where: { userId: id } });
+    await mergeGuestCart(tx, id);
+    return { email, token: await createSession(tx, id) };
+  });
+  if (!done) return { status: "expired" };
+  await clearTries("sign-in", done.email);
+  await writeSession(done.token);
+  await forgetGuestCart();
+  return { status: "changed" };
 }
 
 /** Signs out and opens the home page. The cart stays on the account, for the next sign-in. */

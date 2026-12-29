@@ -9,7 +9,8 @@ import { db } from "./db";
 export const SESSION_COOKIE = "dw_session";
 const SESSION_DAYS = 30;
 
-const hashOf = (token: string) => createHash("sha256").update(token).digest("hex");
+/** Tokens are stored only as a hash. */
+export const hashOf = (token: string) => createHash("sha256").update(token).digest("hex");
 
 async function readToken(): Promise<string | null> {
   const value = (await cookies()).get(SESSION_COOKIE)?.value;

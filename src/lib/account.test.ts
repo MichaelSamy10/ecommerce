@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterSignUp, checkSignIn, checkSignUp, safeNext } from "./account";
+import { afterSignUp, checkNewPassword, checkSignIn, checkSignUp, safeNext } from "./account";
 import { hashPassword, verifyPassword } from "./password";
 
 const good = { name: "Mariam Ahmed", email: " Mariam@Example.com ", mobile: "٠١٠ ١٢٣٤ ٥٦٧٨", password: "a good one" };
@@ -34,6 +34,14 @@ describe("sign-in details (J-09)", () => {
       value: { email: "mariam@example.com", password: "abc" },
     });
     expect(checkSignIn({ email: "", password: "" })).toEqual({ ok: false, errors: { email: "required", password: "required" } });
+  });
+});
+
+describe("a new password (J-10)", () => {
+  it("must follow the rule and be typed the same twice", () => {
+    expect(checkNewPassword({ password: "a good one", confirm: "a good one" }).ok).toBe(true);
+    expect(checkNewPassword({ password: "a good one", confirm: "a good two" })).toEqual({ ok: false, errors: { confirm: "mismatch" } });
+    expect(checkNewPassword({ password: "short", confirm: "short" })).toEqual({ ok: false, errors: { password: "password" } });
   });
 });
 

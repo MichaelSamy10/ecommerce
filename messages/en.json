@@ -283,7 +283,9 @@
       "mobile": "Enter an 11-digit mobile number starting with 01",
       "email": "Enter an email address like name@example.com",
       "tooLong": "This is too long",
-      "noDelivery": "We don’t deliver here yet"
+      "noDelivery": "We don’t deliver here yet",
+      "password": "Use at least 8 characters",
+      "mismatch": "The passwords don’t match"
     },
     "deliverTo": "Deliver to",
     "edit": "Edit",
@@ -431,6 +433,34 @@
     "welcomeHeading": "Welcome to Daily Wear",
     "welcomeText": "Your account is ready. Your sign-in email is {email}.",
     "welcomeButton": "Start shopping",
-    "welcomeReason": "You’re getting this email because this address was used to create an account at Daily Wear."
+    "welcomeReason": "You’re getting this email because this address was used to create an account at Daily Wear.",
+    "resetSubject": "Choose a new Daily Wear password",
+    "resetPreview": "Your link works for 1 hour.",
+    "resetHeading": "Choose a new password",
+    "resetText": "Use the button below to choose a new password. The link works once, for 1 hour.",
+    "resetIgnore": "Didn’t ask for this? Ignore this email. Your password stays the same.",
+    "resetButton": "Choose a new password",
+    "resetReason": "You’re getting this email because someone asked to reset the password of this Daily Wear account."
+  },
+  "reset": {
+    "forgotTitle": "Forgot your password?",
+    "forgotIntro": "Enter your email and we’ll send you a link to choose a new one.",
+    "send": "Send link",
+    "sending": "Sending…",
+    "sendAgain": "Send again",
+    "sent": "If this email has an account, we’ve sent a link",
+    "sentHint": "It works for 1 hour. If you don’t see it, check your spam folder.",
+    "failed": "Something went wrong. Check your connection and try again.",
+    "backToSignIn": "Back to sign in",
+    "title": "Choose a new password",
+    "intro": "You’ll be signed in here, and signed out everywhere else.",
+    "newPassword": "New password",
+    "confirm": "Type it again",
+    "save": "Save password",
+    "saving": "Saving…",
+    "changed": "Your password is changed",
+    "expired": "This link has expired",
+    "expiredText": "Reset links work once, for 1 hour. We can send you a new one.",
+    "sendNew": "Send a new link"
   }
 }
