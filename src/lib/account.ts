@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { deliverySchema } from "./checkout";
+import { checkFields, deliverySchema } from "./checkout";
 import { routes } from "./routes";
 
 /** Sign-up rules (FR-018), shared by the form and the server. Name, email and mobile as at checkout. */
@@ -18,21 +18,8 @@ export type SignUpField = keyof SignUpDetails;
 export const SIGN_UP_FIELDS = Object.keys(signUpSchema.shape) as SignUpField[];
 export type SignUpErrors = Partial<Record<SignUpField, string>>;
 
-type Checked<T> = { ok: true; value: T } | { ok: false; errors: Partial<Record<keyof T, string>> };
-
-function check<T>(schema: z.ZodType<T>, input: Record<string, unknown>): Checked<T> {
-  const result = schema.safeParse(input);
-  if (result.success) return { ok: true, value: result.data };
-  const errors: Partial<Record<keyof T, string>> = {};
-  for (const issue of result.error.issues) {
-    const field = issue.path[0] as keyof T;
-    if (!errors[field]) errors[field] = issue.code === "too_big" ? "tooLong" : issue.message;
-  }
-  return { ok: false, errors };
-}
-
 /** Returns the clean values, or one error code per field. */
-export const checkSignUp = (input: Record<string, unknown>) => check<SignUpDetails>(signUpSchema, input);
+export const checkSignUp = (input: Record<string, unknown>) => checkFields<SignUpDetails>(signUpSchema, input);
 
 /** Sign-in (J-09). The password's length isn't checked: a short one is simply not the right one. */
 const signInSchema = z.object({
@@ -43,18 +30,30 @@ export type SignInDetails = z.infer<typeof signInSchema>;
 export type SignInField = keyof SignInDetails;
 export const SIGN_IN_FIELDS = Object.keys(signInSchema.shape) as SignInField[];
 export type SignInErrors = Partial<Record<SignInField, string>>;
-export const checkSignIn = (input: Record<string, unknown>) => check<SignInDetails>(signInSchema, input);
+export const checkSignIn = (input: Record<string, unknown>) => checkFields<SignInDetails>(signInSchema, input);
 
 /** Asking for a reset link (J-10). */
 const emailSchema = z.object({ email: signUpSchema.shape.email });
-export const checkEmail = (input: Record<string, unknown>) => check<z.infer<typeof emailSchema>>(emailSchema, input);
+export const checkEmail = (input: Record<string, unknown>) => checkFields<z.infer<typeof emailSchema>>(emailSchema, input);
 
 /** A new password, typed twice (J-10). */
 const newPasswordSchema = z
   .object({ password: signUpSchema.shape.password, confirm: z.string().min(1, "required") })
   .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "mismatch" });
 export type NewPassword = z.infer<typeof newPasswordSchema>;
-export const checkNewPassword = (input: Record<string, unknown>) => check<NewPassword>(newPasswordSchema, input);
+export const checkNewPassword = (input: Record<string, unknown>) => checkFields<NewPassword>(newPasswordSchema, input);
+
+/** My account → Profile (J-11). The email can't be changed. */
+export const profileSchema = signUpSchema.pick({ name: true, mobile: true });
+
+/** Changing the password while signed in (J-11): the current one is needed too. */
+export const checkPasswordChange = (input: Record<string, unknown>) => {
+  const next = checkNewPassword(input);
+  const current = typeof input.current === "string" && input.current ? undefined : "required";
+  return next.ok && !current
+    ? { ok: true as const, value: { ...next.value, current: String(input.current) } }
+    : { ok: false as const, errors: { ...(next.ok ? {} : next.errors), ...(current && { current }) } };
+};
 
 /** The secret in a reset link. */
 export const RESET_TOKEN = /^[A-Za-z0-9_-]{43}$/;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterSignUp, checkNewPassword, checkSignIn, checkSignUp, safeNext } from "./account";
+import { afterSignUp, checkNewPassword, checkPasswordChange, checkSignIn, checkSignUp, safeNext } from "./account";
 import { hashPassword, verifyPassword } from "./password";
 
 const good = { name: "Mariam Ahmed", email: " Mariam@Example.com ", mobile: "٠١٠ ١٢٣٤ ٥٦٧٨", password: "a good one" };
@@ -42,6 +42,13 @@ describe("a new password (J-10)", () => {
     expect(checkNewPassword({ password: "a good one", confirm: "a good one" }).ok).toBe(true);
     expect(checkNewPassword({ password: "a good one", confirm: "a good two" })).toEqual({ ok: false, errors: { confirm: "mismatch" } });
     expect(checkNewPassword({ password: "short", confirm: "short" })).toEqual({ ok: false, errors: { password: "password" } });
+  });
+});
+
+describe("changing the password (J-11)", () => {
+  it("needs the current one as well", () => {
+    expect(checkPasswordChange({ current: "", password: "a good one", confirm: "a good one" })).toEqual({ ok: false, errors: { current: "required" } });
+    expect(checkPasswordChange({ current: "old one", password: "a good one", confirm: "a good one" }).ok).toBe(true);
   });
 });
 

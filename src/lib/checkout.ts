@@ -38,17 +38,30 @@ export type DeliveryDetails = z.infer<typeof deliverySchema>;
 export type DeliveryField = keyof DeliveryDetails;
 export const DELIVERY_FIELDS = Object.keys(deliverySchema.shape) as DeliveryField[];
 
+/** A saved address follows the same rules (J-11), without the email. */
+export const addressSchema = deliverySchema.omit({ email: true });
+export type AddressDetails = z.infer<typeof addressSchema>;
+export type AddressField = keyof AddressDetails;
+export const ADDRESS_FIELDS = Object.keys(addressSchema.shape) as AddressField[];
+
 export type FieldErrors = Partial<Record<DeliveryField, string>>;
 
 /** Checks the details; returns the clean values, or one error code per field. */
 export function checkDelivery(
   input: Record<string, unknown>,
 ): { ok: true; value: DeliveryDetails } | { ok: false; errors: FieldErrors } {
-  const result = deliverySchema.safeParse(input);
+  return checkFields(deliverySchema, input);
+}
+
+export type Checked<T> = { ok: true; value: T } | { ok: false; errors: Partial<Record<keyof T, string>> };
+
+/** Checks a form against its rules; one error code per field, translated in checkout.errors. */
+export function checkFields<T>(schema: z.ZodType<T>, input: Record<string, unknown>): Checked<T> {
+  const result = schema.safeParse(input);
   if (result.success) return { ok: true, value: result.data };
-  const errors: FieldErrors = {};
+  const errors: Partial<Record<keyof T, string>> = {};
   for (const issue of result.error.issues) {
-    const field = issue.path[0] as DeliveryField;
+    const field = issue.path[0] as keyof T;
     if (!errors[field]) errors[field] = issue.code === "too_big" ? "tooLong" : issue.message;
   }
   return { ok: false, errors };

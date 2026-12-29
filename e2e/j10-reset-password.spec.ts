@@ -61,7 +61,7 @@ test("the link sets a new password, signs in here and signs out other browsers",
 
   await expect(page).toHaveURL(/\/en\/account$/);
   await expect(toast(page)).toHaveText("Your password is changed");
-  await expect(page.getByRole("main")).toContainText(user.email);
+  await expect(input(page, "Email")).toHaveValue(user.email);
   await page2.goto("/en");
   await expect(header(page2, "Sign in")).toBeVisible();
 

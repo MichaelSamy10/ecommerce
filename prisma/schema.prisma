@@ -124,14 +124,15 @@ model ProductImage {
 }
 
 model ShippingZone {
-  id            Int     @id @default(autoincrement())
-  code          String  @unique
-  governorateAr String  @map("governorate_ar")
-  governorateEn String  @map("governorate_en")
+  id            Int       @id @default(autoincrement())
+  code          String    @unique
+  governorateAr String    @map("governorate_ar")
+  governorateEn String    @map("governorate_en")
   fee           Int
-  isActive      Boolean @default(true) @map("is_active")
-  sortOrder     Int     @default(0) @map("sort_order")
+  isActive      Boolean   @default(true) @map("is_active")
+  sortOrder     Int       @default(0) @map("sort_order")
   orders        Order[]
+  addresses     Address[]
 
   @@map("shipping_zones")
 }
@@ -345,10 +346,33 @@ model User {
   updatedAt      DateTime        @updatedAt @map("updated_at")
   sessions       Session[]
   passwordResets PasswordReset[]
+  addresses      Address[]
   orders         Order[]
   cart           Cart?
 
   @@map("users")
+}
+
+/// A delivery address saved on an account (J-11, FR-020). One of them is the default.
+model Address {
+  id            Int          @id @default(autoincrement())
+  userId        String       @map("user_id")
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipientName String       @map("recipient_name")
+  mobile        String
+  governorateId Int          @map("governorate_id")
+  governorate   ShippingZone @relation(fields: [governorateId], references: [id])
+  city          String       @map("city_area")
+  street        String
+  building      String
+  floor         String       @default("")
+  apartment     String       @default("")
+  notes         String       @default("")
+  isDefault     Boolean      @default(false) @map("is_default")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("addresses")
 }
 
 /// Recent sign-in tries for one email (FR-018): paused for 15 minutes after 5 failures

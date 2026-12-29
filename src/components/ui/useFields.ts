@@ -11,7 +11,7 @@ export function useFields<F extends string>(names: readonly F[]) {
   const t = useTranslations("checkout.errors");
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Partial<Record<F, string>>>({});
-  const input = (f: F) => formRef.current?.querySelector<HTMLInputElement>(`[name="${f}"]`) ?? null;
+  const input = (f: F) => formRef.current?.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(`[name="${f}"]`) ?? null;
 
   return {
     formRef,

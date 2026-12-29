@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
 import { loadCart, readCartToken, readyForCheckout } from "@/server/cart";
 import { getShippingZones, readDelivery } from "@/server/checkout";
+import { getAddresses } from "@/server/addresses";
 import { getCurrentUser } from "@/server/session";
 import { CheckoutFrame } from "@/components/store/checkout/CheckoutParts";
 import { DeliveryForm } from "@/components/store/checkout/DeliveryForm";
@@ -30,7 +31,13 @@ export default function CheckoutPage() {
 async function Delivery() {
   const locale = (await localeParam()) as Locale;
   const token = await readCartToken();
-  const [cart, zones, saved, user] = await Promise.all([loadCart(token, { save: false }), getShippingZones(), readDelivery(token), getCurrentUser()]);
+  const user = await getCurrentUser();
+  const [cart, zones, saved, addresses] = await Promise.all([
+    loadCart(token, { save: false }),
+    getShippingZones(),
+    readDelivery(token),
+    user ? getAddresses(user.id, locale) : [],
+  ]);
   if (!readyForCheckout(cart)) redirect({ href: routes.cart, locale });
-  return <DeliveryForm zones={zones} saved={saved} count={cart.count} subtotal={cart.subtotal} signedIn={user !== null} />;
+  return <DeliveryForm zones={zones} saved={saved} count={cart.count} subtotal={cart.subtotal} customer={user && { name: user.name, mobile: user.mobile, email: user.email }} addresses={addresses} />;
 }
