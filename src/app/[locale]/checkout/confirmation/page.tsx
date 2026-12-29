@@ -4,11 +4,11 @@ import { locale as localeParam } from "next/root-params";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { formatAmount } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { getOrderByToken, orderAddressLines } from "@/server/orders";
 import { getCurrentUser } from "@/server/session";
 import { RefreshWhilePending } from "@/components/store/checkout/RefreshWhilePending";
+import { OrderAddress, OrderCard, OrderTimeline, OrderTotals } from "@/components/store/order/OrderParts";
 import { StatusPage } from "@/components/store/StatusPage";
 import { Icon } from "@/components/ui/Icon";
 
@@ -34,18 +34,13 @@ export default function ConfirmationPage({ searchParams }: PageProps<"/[locale]/
 /** Keeps a phone number or email left to right inside an Arabic sentence. */
 const ltr = (value: string) => `\u2066${value}\u2069`;
 
-const STEPS = ["placed", "confirmed", "shipped", "delivered"] as const;
-const card = "flex flex-col gap-2.5 rounded-card bg-surface px-4 py-[18px] text-sm lg:px-6";
-
 async function Confirmation({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { order: token } = await searchParams;
   const locale = (await localeParam()) as Locale;
-  const [order, t, tm] = await Promise.all([getOrderByToken(typeof token === "string" ? token : ""), getTranslations("confirmation"), getTranslations("money")]);
+  const [order, t] = await Promise.all([getOrderByToken(typeof token === "string" ? token : ""), getTranslations("confirmation")]);
   const user = await getCurrentUser();
   if (!order) return <StatusPage code="404" title={t("notFoundTitle")} text={t("notFoundText")} />;
 
-  const money = (p: number) => tm("amount", { amount: formatAmount(p) });
-  const reached = STEPS.indexOf(order.status as (typeof STEPS)[number]);
   const confirming = order.status === "payment_pending";
   const cancelled = order.status === "cancelled";
 
@@ -76,66 +71,15 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
         )}
       </section>
 
-      <section aria-labelledby="order-status" className={card}>
-        <h2 id="order-status" className="m-0 text-[15px] font-semibold">
-          {t("status")}
-        </h2>
-        {cancelled ? (
-          <>
-            <p className="m-0 font-semibold text-sale">{t("cancelled")}</p>
-            {order.paymentStatus === "paid" && <p className="m-0 text-ink-soft">{t("paidAfterCancel")}</p>}
-          </>
-        ) : confirming ? (
-          <p className="m-0 font-semibold text-accent">{t("paymentPending")}</p>
-        ) : (
-          <ol className="m-0 grid list-none grid-cols-4 gap-1 p-0 text-center text-xs">
-            {STEPS.map((s, i) => (
-              <li key={s} className="flex flex-col items-center gap-1.5" aria-current={i === reached ? "step" : undefined}>
-                <span className={`h-1 w-full rounded-sm ${i <= reached ? "bg-accent" : "bg-field"}`} />
-                <span className={i <= reached ? "font-semibold text-accent" : "text-muted"}>{t(s)}</span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-
-      <section aria-labelledby="order-summary" className={card}>
-        <h2 id="order-summary" className="m-0 mb-0.5 text-[15px] font-semibold">
-          {t("summary")}
-        </h2>
-        {order.items.map((i, k) => (
-          <div key={k} className="flex justify-between gap-4">
-            <span className="text-muted">
-              {t("itemLine", { name: i.name[locale], colour: i.colour[locale], size: i.size })}
-              {i.quantity > 1 && <> {t("quantity", { quantity: i.quantity })}</>}
-            </span>
-            <span className="whitespace-nowrap">{money(i.unitPrice * i.quantity)}</span>
-          </div>
-        ))}
-        <div className="flex justify-between gap-4">
-          <span className="text-muted">{t("delivery", { governorate: order.address.governorate[locale] })}</span>
-          <span className="whitespace-nowrap">{money(order.shippingFee)}</span>
-        </div>
-        <div className="flex justify-between gap-4 border-t border-line pt-2.5 text-base font-semibold">
-          <span>{order.paymentMethod === "cod" ? t("totalCod") : order.paymentStatus === "paid" && !cancelled ? t("paidByCard") : t("totalCard")}</span>
-          <span className="whitespace-nowrap">{money(order.total)}</span>
-        </div>
-      </section>
-
-      <section aria-labelledby="order-address" className={card}>
-        <h2 id="order-address" className="m-0 text-[15px] font-semibold">
-          {t("deliverTo")}
-        </h2>
-        <p className="m-0 leading-[1.7] text-ink-soft">
-          {order.contactName} · <span dir="ltr">{order.mobile}</span>
-          {orderAddressLines(order.address, locale).map((line) => (
-            <span key={line}>
-              <br />
-              {line}
-            </span>
-          ))}
-        </p>
-      </section>
+      <OrderCard id="order-status" title={t("status")}>
+        <OrderTimeline order={order} />
+      </OrderCard>
+      <OrderCard id="order-summary" title={t("summary")}>
+        <OrderTotals order={order} />
+      </OrderCard>
+      <OrderCard id="order-address" title={t("deliverTo")}>
+        <OrderAddress order={order} lines={orderAddressLines(order.address, locale)} />
+      </OrderCard>
 
       {!user && (
         <section aria-labelledby="save-details" className="flex flex-col gap-2.5 rounded-card bg-accent-soft px-4 py-[18px] lg:px-6">
@@ -154,7 +98,7 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
 
       <div className="flex flex-col gap-2 pt-5">
         <Link
-          href={routes.trackOrder}
+          href={routes.order(token as string)}
           className="flex h-[52px] items-center justify-center rounded-control bg-ink text-base font-semibold text-white no-underline hover:bg-ink-soft hover:text-white"
         >
           {t("trackOrder")}

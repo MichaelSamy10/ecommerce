@@ -4,7 +4,7 @@ import { countTry, PAUSE_MINUTES } from "@/lib/attempts";
 import { db } from "./db";
 
 /** What is being tried. Each has its own count. */
-type Kind = "sign-in" | "reset" | "password";
+type Kind = "sign-in" | "reset" | "password" | "track-number" | "track-mobile";
 
 // For sign-in, kept per email whether or not it has an account, so the pause doesn't reveal which
 // emails do. Only a hash is stored: people sometimes type something else in the email field.

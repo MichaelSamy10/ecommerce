@@ -33,9 +33,15 @@ export function orderAddressLines(a: AddressSnapshot, locale: Locale): string[] 
   return [[a.governorate[locale], a.city].join(sep), place.join(sep), a.notes].filter(Boolean);
 }
 
+export type OrderStatus = "payment_pending" | "placed" | "confirmed" | "shipped" | "delivered" | "cancelled";
+
 export type OrderSummary = {
   number: number;
-  status: string;
+  status: OrderStatus;
+  createdAt: Date;
+  /** when each status was reached */
+  reachedAt: Partial<Record<OrderStatus, Date>>;
+  trackingNumber: string | null;
   contactName: string;
   mobile: string;
   email: string;
@@ -49,8 +55,42 @@ export type OrderSummary = {
   paymentExpiresAt: Date | null;
   /** a card payment still unconfirmed 2 minutes after the order was made */
   slowConfirming: boolean;
-  items: { name: Localized; colour: Localized; size: string; quantity: number; unitPrice: number }[];
+  items: { name: Localized; colour: Localized; size: string; quantity: number; unitPrice: number; image: string | null }[];
 };
+
+/** Each item's photo in its colour, as in the cart. */
+export async function itemPhotos(items: { productId: number | null; colourEn: string }[]): Promise<(string | null)[]> {
+  const ids = items.flatMap((i) => (i.productId ? [i.productId] : []));
+  const images = ids.length ? await db.productImage.findMany({ where: { productId: { in: ids } }, orderBy: { sortOrder: "asc" } }) : [];
+  return items.map((i) => {
+    const own = images.filter((img) => img.productId === i.productId);
+    return (own.find((img) => img.colourEn === i.colourEn) ?? own[0])?.url ?? null;
+  });
+}
+
+export type OrderCard = { number: number; token: string; status: OrderStatus; createdAt: Date; total: number; count: number; photos: string[] };
+
+/** A customer's orders, newest first (S-19, FR-022). */
+export async function getOrdersOf(userId: string): Promise<OrderCard[]> {
+  await expireStalePayments();
+  const orders = await db.order.findMany({
+    where: { userId, accessToken: { not: null } },
+    include: { items: { orderBy: { id: "asc" } } },
+    orderBy: { id: "desc" },
+    take: 100,
+  });
+  const photos = await itemPhotos(orders.flatMap((o) => o.items));
+  let at = 0;
+  return orders.map((o) => ({
+    number: o.number,
+    token: o.accessToken!,
+    status: o.status,
+    createdAt: o.createdAt,
+    total: o.total,
+    count: o.items.reduce((n, i) => n + i.quantity, 0),
+    photos: photos.slice(at, (at += o.items.length)).filter((p) => p !== null),
+  }));
+}
 
 /**
  * The order behind a confirmation link. Null for an unknown token. A card order whose 15 minutes
@@ -58,14 +98,18 @@ export type OrderSummary = {
  */
 export async function getOrderByToken(accessToken: string): Promise<OrderSummary | null> {
   if (!/^[A-Za-z0-9_-]{32}$/.test(accessToken)) return null;
-  const find = () => db.order.findUnique({ where: { accessToken }, include: { items: { orderBy: { id: "asc" } } } });
+  const find = () => db.order.findUnique({ where: { accessToken }, include: { items: { orderBy: { id: "asc" } }, events: { orderBy: { id: "asc" } } } });
   let o = await find();
   if (!o) return null;
   if (o.status === "payment_pending" && o.paymentExpiresAt && o.paymentExpiresAt < new Date()) {
     await expireStalePayments();
     o = (await find()) ?? o;
   }
+  const photos = await itemPhotos(o.items);
   return {
+    createdAt: o.createdAt,
+    reachedAt: Object.fromEntries(o.events.filter((e) => e.fromStatus !== e.toStatus).map((e) => [e.toStatus, e.createdAt])),
+    trackingNumber: o.courierTrackingNo,
     paymentStatus: o.paymentStatus,
     paymentExpiresAt: o.paymentExpiresAt,
     slowConfirming: o.status === "payment_pending" && Date.now() - o.createdAt.getTime() > 2 * 60_000,
@@ -79,7 +123,8 @@ export async function getOrderByToken(accessToken: string): Promise<OrderSummary
     shippingFee: o.shippingFee,
     total: o.total,
     paymentMethod: o.paymentMethod,
-    items: o.items.map((i) => ({
+    items: o.items.map((i, k) => ({
+      image: photos[k],
       name: { ar: i.productNameAr, en: i.productNameEn },
       colour: { ar: i.colourAr, en: i.colourEn },
       size: i.size,

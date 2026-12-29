@@ -21,6 +21,9 @@ export const routes = {
   forgotPassword: "/forgot-password",
   resetPassword: "/reset-password",
   trackOrder: "/track",
+  /** one order, opened with its secret: from Track order, My orders, the confirmation page or an email */
+  order: (token: string) => `/order?key=${token}`,
+  orders: "/account/orders",
   returnsPolicy: "/returns-policy",
   privacyPolicy: "/privacy",
 } as const;

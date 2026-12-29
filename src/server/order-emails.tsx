@@ -12,7 +12,7 @@ import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import { db } from "./db";
 import { sendEmail } from "./email";
-import { orderAddressLines, type AddressSnapshot } from "./orders";
+import { itemPhotos, orderAddressLines, type AddressSnapshot } from "./orders";
 
 const messages = { ar, en } as const;
 
@@ -31,13 +31,7 @@ export async function sendOrderEmails(orderId: number): Promise<void> {
     const address = order.addressSnapshot as AddressSnapshot;
 
     // Each item's photo in its colour, as in the cart.
-    const productIds = order.items.flatMap((i) => (i.productId ? [i.productId] : []));
-    const images = await db.productImage.findMany({ where: { productId: { in: productIds } }, orderBy: { sortOrder: "asc" } });
-    const imageFor = (productId: number | null, colourEn: string) => {
-      const forProduct = images.filter((img) => img.productId === productId);
-      const img = forProduct.find((i) => i.colourEn === colourEn) ?? forProduct[0];
-      return img ? emailImageUrl(img.url, siteUrl) : null;
-    };
+    const photos = (await itemPhotos(order.items)).map((url) => url && emailImageUrl(url, siteUrl));
 
     const confirmation = (
       <OrderConfirmation
@@ -46,20 +40,20 @@ export async function sendOrderEmails(orderId: number): Promise<void> {
         number={order.number}
         name={order.contactName}
         mobile={order.mobile}
-        items={order.items.map((i) => ({
+        items={order.items.map((i, k) => ({
           name: locale === "ar" ? i.productNameAr : i.productNameEn,
           colour: locale === "ar" ? i.colourAr : i.colourEn,
           size: i.size,
           quantity: i.quantity,
           lineTotal: i.unitPrice * i.quantity,
-          image: imageFor(i.productId, i.colourEn),
+          image: photos[k],
         }))}
         subtotal={order.subtotal}
         shippingFee={order.shippingFee}
         total={order.total}
         governorate={address.governorate[locale]}
         addressLines={orderAddressLines(address, locale)}
-        orderUrl={new URL(`/${locale}${routes.orderConfirmation(order.accessToken ?? "")}`, siteUrl).toString()}
+        orderUrl={new URL(`/${locale}${routes.order(order.accessToken ?? "")}`, siteUrl).toString()}
         storePhone={settings?.phone ?? null}
         paymentMethod={order.paymentMethod}
       />
@@ -86,14 +80,14 @@ export async function sendOrderEmails(orderId: number): Promise<void> {
         email={order.email}
         governorate={address.governorate.en}
         addressLines={orderAddressLines(address, "en")}
-        items={order.items.map((i) => ({
+        items={order.items.map((i, k) => ({
           name: i.productNameEn,
           colour: i.colourEn,
           size: i.size,
           sku: i.sku,
           quantity: i.quantity,
           lineTotal: i.unitPrice * i.quantity,
-          image: imageFor(i.productId, i.colourEn),
+          image: photos[k],
         }))}
         shippingFee={order.shippingFee}
         total={order.total}
