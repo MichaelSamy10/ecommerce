@@ -15,6 +15,7 @@ export function AccountMenu() {
   const links = [
     { href: routes.account, label: t("profile") },
     { href: routes.addresses, label: t("addresses") },
+    { href: routes.orders, label: t("orders") },
   ];
   return (
     <nav aria-label={t("title")} className="flex gap-1 overflow-x-auto max-lg:-mx-4 max-lg:px-4 lg:w-[220px] lg:flex-none lg:flex-col">

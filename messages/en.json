@@ -286,7 +286,8 @@
       "noDelivery": "We don’t deliver here yet",
       "password": "Use at least 8 characters",
       "mismatch": "The passwords don’t match",
-      "wrongPassword": "This isn’t your current password"
+      "wrongPassword": "This isn’t your current password",
+      "orderNumber": "Enter the number from your confirmation email, like 100245"
     },
     "deliverTo": "Deliver to",
     "edit": "Edit",
@@ -405,7 +406,11 @@
     "saved": "Saved",
     "failed": "We couldn’t save this. Check your connection and try again.",
     "changePassword": "Change password",
-    "currentPassword": "Current password"
+    "currentPassword": "Current password",
+    "orders": "Orders",
+    "noOrders": "No orders yet",
+    "startShopping": "Start shopping",
+    "itemCount": "{count, plural, one {# item} other {# items}}"
   },
   "email": {
     "confirmSubject": "Your Daily Wear order #{number}",
@@ -501,5 +506,23 @@
     "full": "You have the most addresses we can keep. Delete one first.",
     "failed": "Something went wrong. Check your connection and try again.",
     "separator": ", "
+  },
+  "order": {
+    "metaTitle": "Your order",
+    "title": "Order",
+    "placedOn": "Placed on {date}",
+    "tracking": "Courier tracking number:",
+    "help": "Questions about this order?"
+  },
+  "track": {
+    "title": "Track your order",
+    "intro": "Enter your order number and the mobile number you ordered with.",
+    "number": "Order number",
+    "numberHint": "It’s in your confirmation email",
+    "mobileHint": "The one you gave at checkout",
+    "find": "Find order",
+    "finding": "Looking…",
+    "notFound": "We couldn’t find an order with these details",
+    "failed": "Something went wrong. Check your connection and try again."
   }
 }
