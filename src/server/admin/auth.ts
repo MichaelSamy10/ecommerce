@@ -8,10 +8,10 @@ export async function getAdmin(): Promise<CurrentUser | null> {
 }
 
 /** What an admin action answers. `error` is a code from the messages' admin.errors. */
-export type AdminResult<T = object> = ({ ok: true } & T) | { ok: false; error: string };
+export type AdminResult<T = object> = ({ ok: true } & T) | { ok: false; error: string; /** error codes by field, for forms */ errors?: Record<string, string> };
 
 /** For every admin action: runs it only for an admin. A page can stay open after its session ends. */
-export async function asAdmin<T = object>(run: (admin: CurrentUser) => Promise<AdminResult<T>>): Promise<AdminResult<T>> {
+export async function asAdmin<R extends AdminResult<unknown>>(run: (admin: CurrentUser) => Promise<R>): Promise<R | { ok: false; error: string }> {
   const admin = await getAdmin();
   return admin ? run(admin) : { ok: false, error: "signedOut" };
 }

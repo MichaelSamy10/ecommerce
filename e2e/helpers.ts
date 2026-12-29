@@ -115,3 +115,18 @@ export async function signIn(page: Page, email: string, next = "/", password = P
   await button(page, "Sign in").click();
   await expect(page.getByRole("heading", { level: 1, name: "Sign in" }).filter({ visible: true })).toHaveCount(0);
 }
+
+/** A product made straight in the database: one colour (Teal), sizes S and M with 4 each, one photo. The test deletes it by its name. */
+export async function newProduct(name: string, status = "published") {
+  const slug = name.toLowerCase().replaceAll(" ", "-");
+  const [{ id }] = await sql(
+    `INSERT INTO products (category_id, slug, name_en, name_ar, price, status, published_at, updated_at)
+     SELECT c.id, $1, $2, 'منتج تجربة', 50000, $3::"ProductStatus", CASE WHEN $3 = 'published' THEN now() END, now() FROM categories c WHERE c.slug = 'tops' LIMIT 1 RETURNING id`,
+    [slug, name, status],
+  );
+  await sql("INSERT INTO product_images (product_id, url, alt_en, alt_ar) VALUES ($1, '/images/products/kids-tee-teal.svg', 'x', 'x')", [id]);
+  for (const [i, size] of ["S", "M"].entries()) {
+    await sql("INSERT INTO variants (product_id, colour_ar, colour_en, colour_hex, size, size_order, sku, stock_on_hand) VALUES ($1, 'أزرق', 'Teal', '#0e5a52', $2, $3, $4, 4)", [id, size, i, `${slug}-${size}`.toUpperCase()]);
+  }
+  return { id: id as number, slug };
+}
