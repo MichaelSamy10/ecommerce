@@ -4,6 +4,7 @@ import { emailImageUrl } from "@/lib/email-images";
 import OrderConfirmation from "../order-confirmation";
 import OrderConfirmationArabic from "../order-confirmation-ar";
 import StoreOrderAlert from "../store-order-alert";
+import PasswordReset from "../password-reset";
 import Welcome from "../welcome";
 import WelcomeArabic from "../welcome-ar";
 
@@ -87,6 +88,17 @@ describe("emailImageUrl", () => {
   });
   it("keeps other images as they are", () => {
     expect(emailImageUrl("/uploads/dress.jpg", new URL("https://dailywear.example"))).toBe("https://dailywear.example/uploads/dress.jpg");
+  });
+});
+
+describe("password reset email (J-10)", () => {
+  it("has the link and how long it works, in both languages", async () => {
+    const { html, text } = await renderEmail(<PasswordReset {...PasswordReset.PreviewProps} />);
+    expect(html).toContain('href="http://localhost:3001/en/reset-password?token=preview"');
+    expect(text).toContain("The link works once, for 1 hour.");
+    const ar = await renderEmail(<PasswordReset {...PasswordReset.PreviewProps} locale="ar" />);
+    expect(ar.html).toContain('dir="rtl"');
+    expect(ar.html).toContain("اختر كلمة مرور جديدة");
   });
 });
 

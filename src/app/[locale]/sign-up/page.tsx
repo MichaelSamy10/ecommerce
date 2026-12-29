@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { afterSignUp } from "@/lib/account";
 import { getOrderByToken } from "@/server/orders";
 import { getCurrentUser } from "@/server/session";
+import { AccountFrame } from "@/components/store/account/AccountFrame";
 import { SignUpForm } from "@/components/store/account/SignUpForm";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -22,15 +23,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function SignUpPage({ searchParams }: PageProps<"/[locale]/sign-up">) {
   const t = await getTranslations("signUp");
   return (
-    <div className="mx-auto flex max-w-[480px] flex-col gap-5 px-4 pb-12 pt-6 lg:pb-16 lg:pt-10">
-      <div className="flex flex-col gap-1.5">
-        <h1 className="m-0 font-heading text-2xl font-semibold lg:text-[28px]">{t("title")}</h1>
-        <p className="m-0 text-[15px] text-muted">{t("intro")}</p>
-      </div>
+    <AccountFrame title={t("title")} intro={t("intro")}>
       <Suspense fallback={<div className="h-[560px] animate-pulse rounded-card bg-surface" />}>
         <Form searchParams={searchParams} />
       </Suspense>
-    </div>
+    </AccountFrame>
   );
 }
 

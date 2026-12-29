@@ -329,32 +329,32 @@ enum UserStatus {
 
 /// A shopper's account (J-08, FR-018). Emails are stored in lower case, so each has one account.
 model User {
-  id             String     @id @default(uuid())
+  id             String          @id @default(uuid())
   name           String
-  email          String     @unique
+  email          String          @unique
   mobile         String
   /// Argon2id (src/lib/password.ts), never the password itself
-  passwordHash   String     @map("password_hash")
+  passwordHash   String          @map("password_hash")
   /// Language used at sign-up, for emails
   language       Locale
   /// Marketing emails only if the shopper ticked the box (NFR-006)
-  marketingOptIn Boolean    @default(false) @map("marketing_opt_in")
-  role           UserRole   @default(customer)
-  status         UserStatus @default(active)
-  createdAt      DateTime   @default(now()) @map("created_at")
-  updatedAt      DateTime   @updatedAt @map("updated_at")
+  marketingOptIn Boolean         @default(false) @map("marketing_opt_in")
+  role           UserRole        @default(customer)
+  status         UserStatus      @default(active)
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
   sessions       Session[]
+  passwordResets PasswordReset[]
   orders         Order[]
   cart           Cart?
 
   @@map("users")
 }
 
-/// A signed-in browser. The cookie holds a random token; only its hash is stored, so a copy of the
-/// database can't be used to sign in as someone.
 /// Recent sign-in tries for one email (FR-018): paused for 15 minutes after 5 failures
+/// (J-09). The same limit covers other forms that must not be tried over and over (J-10, J-12).
 model SignInAttempts {
-  /// SHA-256 of the email
+  /// What is tried and a SHA-256 of who tries, e.g. "sign-in:<hash of the email>"
   key         String     @id
   tries       DateTime[]
   pausedUntil DateTime?  @map("paused_until")
@@ -363,6 +363,20 @@ model SignInAttempts {
   @@map("sign_in_attempts")
 }
 
+/// A link to choose a new password (J-10, FR-019): valid for 1 hour, once. Only a hash of its token
+/// is stored.
+model PasswordReset {
+  tokenHash String   @id @map("token_hash")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at")
+
+  @@index([userId])
+  @@map("password_resets")
+}
+
+/// A signed-in browser. The cookie holds a random token; only its hash is stored, so a copy of the
+/// database can't be used to sign in as someone.
 model Session {
   id        Int      @id @default(autoincrement())
   tokenHash String   @unique @map("token_hash")
