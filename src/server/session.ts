@@ -8,6 +8,8 @@ import { db } from "./db";
 /** A signed-in browser holds a random token in this cookie, for 30 days (J-08). */
 export const SESSION_COOKIE = "dw_session";
 const SESSION_DAYS = 30;
+/** An admin who hasn't opened anything for this long is signed out (FR-027). */
+const ADMIN_IDLE_MS = 8 * 60 * 60 * 1000;
 
 /** Tokens are stored only as a hash. */
 export const hashOf = (token: string) => createHash("sha256").update(token).digest("hex");
@@ -17,7 +19,7 @@ async function readToken(): Promise<string | null> {
   return value && /^[A-Za-z0-9_-]{43}$/.test(value) ? value : null;
 }
 
-export type CurrentUser = { id: string; name: string; email: string; mobile: string; marketingOptIn: boolean };
+export type CurrentUser = { id: string; name: string; email: string; mobile: string; marketingOptIn: boolean; role: "customer" | "admin" };
 
 /**
  * The signed-in customer, or null for a guest. Reads the cookie, so use it inside <Suspense>.
@@ -28,11 +30,16 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!token) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: hashOf(token) },
-    select: { expiresAt: true, user: { select: { id: true, name: true, email: true, mobile: true, marketingOptIn: true, status: true } } },
+    select: { id: true, expiresAt: true, lastSeenAt: true, user: { select: { id: true, name: true, email: true, mobile: true, marketingOptIn: true, status: true, role: true } } },
   });
   if (!session || session.expiresAt < new Date() || session.user.status !== "active") return null;
-  const { id, name, email, mobile, marketingOptIn } = session.user;
-  return { id, name, email, mobile, marketingOptIn };
+  const { id, name, email, mobile, marketingOptIn, role } = session.user;
+  if (role === "admin") {
+    const idle = Date.now() - session.lastSeenAt.getTime();
+    if (idle > ADMIN_IDLE_MS) return null;
+    if (idle > 60_000) await db.session.updateMany({ where: { id: session.id }, data: { lastSeenAt: new Date() } });
+  }
+  return { id, name, email, mobile, marketingOptIn, role };
 });
 
 /** Records a new session; give the returned token to `writeSession` once it is saved. */

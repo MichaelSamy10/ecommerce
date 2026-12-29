@@ -55,7 +55,7 @@ The seed now creates 6 size charts and clears carts on every re-run.
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/p/[slug]/page.tsx](../../src/app/[locale]/p/[slug]/page.tsx) | Product route: data, metadata, breadcrumb, structured data, and the "no longer available" page |
+| [src/app/[locale]/(store)/p/[slug]/page.tsx](../../src/app/[locale]/(store)/p/[slug]/page.tsx) | Product route: data, metadata, breadcrumb, structured data, and the "no longer available" page |
 | [src/server/product.ts](../../src/server/product.ts) | `getProduct(slug)` returns the product, its photos, colours, sizes, stock per variant and size chart, in both languages, cached for a minute at most |
 | [src/server/cart.ts](../../src/server/cart.ts) | Cart cookie (read, create, refresh for 30 days) and `getCartCount()` for the header |
 | [src/server/cart-actions.ts](../../src/server/cart-actions.ts) | `addToCart(variantId, quantity)` server action: rechecks the product and stock, adds only what's left, then refreshes the header count |

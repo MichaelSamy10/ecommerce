@@ -17,9 +17,9 @@ Place an order, then use Track your order in the footer with its number and your
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/track/page.tsx](../../src/app/[locale]/track/page.tsx), [TrackForm.tsx](../../src/components/store/order/TrackForm.tsx) | Track order |
-| [src/app/[locale]/account/orders/page.tsx](../../src/app/[locale]/account/orders/page.tsx) | My orders |
-| [src/app/[locale]/order/page.tsx](../../src/app/[locale]/order/page.tsx) | The order page |
+| [src/app/[locale]/(store)/track/page.tsx](../../src/app/[locale]/(store)/track/page.tsx), [TrackForm.tsx](../../src/components/store/order/TrackForm.tsx) | Track order |
+| [src/app/[locale]/(store)/account/orders/page.tsx](../../src/app/[locale]/(store)/account/orders/page.tsx) | My orders |
+| [src/app/[locale]/(store)/order/page.tsx](../../src/app/[locale]/(store)/order/page.tsx) | The order page |
 | [src/components/store/order/OrderParts.tsx](../../src/components/store/order/OrderParts.tsx) | Steps, totals, address and status label, shared with the confirmation page |
 | [src/server/track-actions.ts](../../src/server/track-actions.ts), [src/lib/track.ts](../../src/lib/track.ts), [src/lib/dates.ts](../../src/lib/dates.ts) | Finding an order; dates in Cairo time with Western digits |
 | [e2e/j12-track-order.spec.ts](../../e2e/j12-track-order.spec.ts) | Tests |

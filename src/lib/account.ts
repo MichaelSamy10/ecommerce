@@ -74,6 +74,12 @@ export function safeNext(next: unknown): string {
   return url.pathname + url.search;
 }
 
+/** After an admin signs in: the page of the panel they came from, else the dashboard. */
+export function safeAdminNext(next: unknown): string {
+  const path = safeNext(next);
+  return /^\/admin(\/|\?|$)/.test(path) && !path.startsWith(routes.admin.signIn) ? path : routes.admin.home;
+}
+
 /** After signing up from the confirmation page (`?order=`), back to that order; otherwise `next`. */
 export function afterSignUp(order: unknown, next: unknown): string {
   return typeof order === "string" && ORDER_TOKEN.test(order) ? routes.orderConfirmation(order) : safeNext(next);

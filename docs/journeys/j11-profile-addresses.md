@@ -18,9 +18,9 @@ Sign in, open My account → Addresses, add two addresses, then check out: the d
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/account/layout.tsx](../../src/app/[locale]/account/layout.tsx), [AccountMenu.tsx](../../src/components/store/account/AccountMenu.tsx) | The account pages' frame and menu |
+| [src/app/[locale]/(store)/account/layout.tsx](../../src/app/[locale]/(store)/account/layout.tsx), [AccountMenu.tsx](../../src/components/store/account/AccountMenu.tsx) | The account pages' frame and menu |
 | [ProfileForm.tsx](../../src/components/store/account/ProfileForm.tsx), [PasswordForm.tsx](../../src/components/store/account/PasswordForm.tsx) | The two forms on Profile |
-| [src/app/[locale]/account/addresses/page.tsx](../../src/app/[locale]/account/addresses/page.tsx), [AddressBook.tsx](../../src/components/store/account/AddressBook.tsx), [AddressForm.tsx](../../src/components/store/account/AddressForm.tsx) | Saved addresses |
+| [src/app/[locale]/(store)/account/addresses/page.tsx](../../src/app/[locale]/(store)/account/addresses/page.tsx), [AddressBook.tsx](../../src/components/store/account/AddressBook.tsx), [AddressForm.tsx](../../src/components/store/account/AddressForm.tsx) | Saved addresses |
 | [src/server/profile-actions.ts](../../src/server/profile-actions.ts), [src/server/addresses.ts](../../src/server/addresses.ts), [src/server/account-page.ts](../../src/server/account-page.ts) | Saving, reading, and sending guests to Sign in |
 | [src/components/ui/Dialog.tsx](../../src/components/ui/Dialog.tsx), [Select.tsx](../../src/components/ui/Select.tsx) | A modal window and a dropdown, for any page |
 | [prisma/migrations/20261230010000_addresses/](../../prisma/migrations/20261230010000_addresses/migration.sql) | The `addresses` table |

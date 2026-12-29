@@ -11,7 +11,7 @@ import { showToast } from "@/components/ui/Toast";
 import { useFields } from "@/components/ui/useFields";
 import { PasswordField } from "./PasswordField";
 
-/** Choose a new password from the emailed link (S-16, J-10). Afterwards the shopper is signed in. */
+/** Choose a new password from the emailed link (S-16, J-10). Afterwards the shopper, or the admin, is signed in. */
 export function ResetPasswordForm({ token }: { token: string }) {
   const t = useTranslations("reset");
   const ts = useTranslations("signUp");
@@ -33,7 +33,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         if (result.status === "expired") return router.refresh(); // the page says so
         empty("password", "confirm");
         showToast(t("changed"));
-        router.replace(routes.account);
+        router.replace(result.admin ? routes.admin.home : routes.account);
       } catch {
         setFailed(true);
       }

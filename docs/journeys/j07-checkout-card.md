@@ -78,8 +78,8 @@ Without Paymob keys, you'll see card greyed out as "not available". That shows t
 |---|---|
 | [src/server/checkout-actions.ts](../../src/server/checkout-actions.ts) | `placeOrder` takes card: Payment pending, cart kept, opens Paymob; reuses a waiting payment; cancels it if Paymob can't be reached |
 | [src/components/store/checkout/PlaceOrderButton.tsx](../../src/components/store/checkout/PlaceOrderButton.tsx) | Place order / Pay now, the new messages, works again after Back |
-| [src/app/[locale]/checkout/review/page.tsx](../../src/app/[locale]/checkout/review/page.tsx) | Card option, "Payment didn't go through" banner |
-| [src/app/[locale]/checkout/confirmation/page.tsx](../../src/app/[locale]/checkout/confirmation/page.tsx) | "Confirming your payment", "Paid by card", paid-after-expiry note |
+| [src/app/[locale]/(store)/checkout/review/page.tsx](../../src/app/[locale]/(store)/checkout/review/page.tsx) | Card option, "Payment didn't go through" banner |
+| [src/app/[locale]/(store)/checkout/confirmation/page.tsx](../../src/app/[locale]/(store)/checkout/confirmation/page.tsx) | "Confirming your payment", "Paid by card", paid-after-expiry note |
 | [src/server/orders.ts](../../src/server/orders.ts) | Payment status on the order; an expired card order is cancelled when its page is opened |
 | [src/emails/order-confirmation.tsx](../../src/emails/order-confirmation.tsx), [store-order-alert.tsx](../../src/emails/store-order-alert.tsx) | "Paid by card" wording for card orders |
 | [prisma/schema.prisma](../../prisma/schema.prisma) | `Payment` model, `Order.paymentExpiresAt` |

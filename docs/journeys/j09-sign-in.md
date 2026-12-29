@@ -25,7 +25,7 @@ Apply the two new migrations and restart your dev server first (`npx.cmd prisma 
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/sign-in/page.tsx](../../src/app/[locale]/sign-in/page.tsx) | The sign-in page |
+| [src/app/[locale]/(store)/sign-in/page.tsx](../../src/app/[locale]/(store)/sign-in/page.tsx) | The sign-in page |
 | [src/components/store/account/SignInForm.tsx](../../src/components/store/account/SignInForm.tsx) | The form |
 | [src/components/store/account/PasswordField.tsx](../../src/components/store/account/PasswordField.tsx) | A password with Show / Hide, moved out of the sign-up form so both use it |
 | [src/lib/attempts.ts](../../src/lib/attempts.ts), [src/server/attempts.ts](../../src/server/attempts.ts) | The "5 tries, then 15 minutes" rule, and where it is kept |

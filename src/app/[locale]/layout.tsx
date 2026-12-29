@@ -6,8 +6,6 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { localeDir, routing } from "@/i18n/routing";
 import { siteUrl } from "@/lib/seo";
-import { SiteFooter } from "@/components/store/SiteFooter";
-import { SiteHeader } from "@/components/store/SiteHeader";
 import { Toaster } from "@/components/ui/Toast";
 import "../globals.css";
 
@@ -55,11 +53,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
           >
             {t("skipToContent")}
           </a>
-          <SiteHeader />
-          <main id="main" className="flex-1">
-            {children}
-          </main>
-          <SiteFooter />
+          {children}
           <Toaster />
         </NextIntlClientProvider>
       </body>

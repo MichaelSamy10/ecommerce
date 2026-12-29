@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterSignUp, checkNewPassword, checkPasswordChange, checkSignIn, checkSignUp, safeNext } from "./account";
+import { afterSignUp, checkNewPassword, checkPasswordChange, checkSignIn, checkSignUp, safeNext, safeAdminNext } from "./account";
 import { hashPassword, verifyPassword } from "./password";
 
 const good = { name: "Mariam Ahmed", email: " Mariam@Example.com ", mobile: "٠١٠ ١٢٣٤ ٥٦٧٨", password: "a good one" };
@@ -82,5 +82,15 @@ describe("password hashing (NFR-004)", () => {
 
   it("gives the same password a different hash each time", async () => {
     expect(await hashPassword("a good one")).not.toBe(await hashPassword("a good one"));
+  });
+});
+
+describe("safeAdminNext (J-17)", () => {
+  it("only opens pages of the panel", () => {
+    expect(safeAdminNext("/admin/orders?status=placed")).toBe("/admin/orders?status=placed");
+    expect(safeAdminNext("/admin")).toBe("/admin");
+    for (const next of ["/admin/sign-in", "/administrator", "/cart", "https://evil.example/admin", "//evil.example/admin", undefined]) {
+      expect(safeAdminNext(next)).toBe("/admin");
+    }
   });
 });

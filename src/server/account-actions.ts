@@ -91,17 +91,38 @@ export type SignInResult =
 // Checked when the email has no account, so the answer takes as long as for one that has.
 let decoy: Promise<string> | undefined;
 
-/** Signs this browser in (J-09, FR-018) and merges its guest cart with the saved one (FR-010). */
-export async function signIn(input: Record<string, unknown>): Promise<SignInResult> {
+type Refused = Exclude<SignInResult, { status: "signedIn" }>;
+
+/** Checks an email and password, with the pause after 5 failures. Store and admin share it. */
+async function checkCredentials(input: Record<string, unknown>): Promise<{ user: { id: string; role: "customer" | "admin" }; email: string } | Refused> {
   const checked = checkSignIn(input);
   if (!checked.ok) return { status: "invalid", errors: checked.errors };
   const { email, password } = checked.value;
 
   const minutes = await takeTry("sign-in", email);
   if (minutes !== null) return { status: "paused", minutes };
-  const user = await db.user.findUnique({ where: { email }, select: { id: true, passwordHash: true, status: true } });
+  const user = await db.user.findUnique({ where: { email }, select: { id: true, passwordHash: true, status: true, role: true } });
   const right = await verifyPassword(password, user?.passwordHash ?? (await (decoy ??= hashPassword("no such account"))));
   if (!user || !right || user.status !== "active") return { status: "wrong" };
+  return { user, email };
+}
+
+/** Admin sign in (J-17, FR-027). A customer's account gets the same answer as a wrong password. */
+export async function adminSignIn(input: Record<string, unknown>): Promise<{ status: "signedIn" } | Refused> {
+  const found = await checkCredentials(input);
+  if ("status" in found) return found;
+  if (found.user.role !== "admin") return { status: "wrong" };
+  const token = await db.$transaction((tx) => createSession(tx, found.user.id));
+  await clearTries("sign-in", found.email);
+  await writeSession(token);
+  return { status: "signedIn" };
+}
+
+/** Signs this browser in (J-09, FR-018) and merges its guest cart with the saved one (FR-010). */
+export async function signIn(input: Record<string, unknown>): Promise<SignInResult> {
+  const found = await checkCredentials(input);
+  if ("status" in found) return found;
+  const { user, email } = found;
 
   const { token, merged } = await db.$transaction(async (tx) => {
     const merged = await mergeGuestCart(tx, user.id);
@@ -133,7 +154,7 @@ export async function askReset(input: Record<string, unknown>): Promise<AskReset
 }
 
 export type ResetResult =
-  | { status: "changed" }
+  | { status: "changed"; admin: boolean }
   | { status: "invalid"; errors: Partial<Record<keyof NewPassword, string>> }
   /** the link is too old, was used, or never existed */
   | { status: "expired" };
@@ -147,26 +168,26 @@ export async function resetPassword(input: Record<string, unknown>): Promise<Res
   const passwordHash = await hashPassword(checked.value.password);
 
   const done = await db.$transaction(async (tx) => {
-    const reset = await tx.passwordReset.findFirst({ where: link, include: { user: { select: { id: true, email: true, status: true } } } });
+    const reset = await tx.passwordReset.findFirst({ where: link, include: { user: { select: { id: true, email: true, status: true, role: true } } } });
     // Deleting the link is what uses it up: of two requests at once, only one gets past here.
     if (!reset || reset.user.status !== "active" || (await tx.passwordReset.deleteMany({ where: link })).count === 0) return null;
-    const { id, email } = reset.user;
+    const { id, email, role } = reset.user;
     await tx.user.update({ where: { id }, data: { passwordHash } });
     await tx.passwordReset.deleteMany({ where: { userId: id } });
     await tx.session.deleteMany({ where: { userId: id } });
     await mergeGuestCart(tx, id);
-    return { email, token: await createSession(tx, id) };
+    return { email, admin: role === "admin", token: await createSession(tx, id) };
   });
   if (!done) return { status: "expired" };
   await clearTries("sign-in", done.email);
   await writeSession(done.token);
   await forgetGuestCart();
-  return { status: "changed" };
+  return { status: "changed", admin: done.admin };
 }
 
-/** Signs out and opens the home page. The cart stays on the account, for the next sign-in. */
+/** Signs out and opens the home page, or the admin sign-in from the panel. The cart stays on the account. */
 export async function signOut(form: FormData): Promise<void> {
   await endSession();
   const locale = String(form.get("locale"));
-  redirect({ href: routes.home, locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale });
+  redirect({ href: form.get("from") === "admin" ? routes.admin.signIn : routes.home, locale: hasLocale(routing.locales, locale) ? locale : routing.defaultLocale });
 }

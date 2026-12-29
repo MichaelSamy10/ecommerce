@@ -35,7 +35,7 @@ If 3001 doesn't respond, use 3000: Daily Wear is on 3001 only while your other p
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/search/page.tsx](../../src/app/[locale]/search/page.tsx) | Search route: reads `q`, shows the hint when it's too short, otherwise the results |
+| [src/app/[locale]/(store)/search/page.tsx](../../src/app/[locale]/(store)/search/page.tsx) | Search route: reads `q`, shows the hint when it's too short, otherwise the results |
 | [src/lib/search.ts](../../src/lib/search.ts) | Search rules shared by the page, the API and the database query: tidy the term, minimum 2 characters, split into words, fold Arabic spellings, word-start matching |
 | [src/lib/search.test.ts](../../src/lib/search.test.ts) | Unit tests for those rules |
 | [src/components/store/listing/NoSearchResults.tsx](../../src/components/store/listing/NoSearchResults.tsx) | The no-results block: term, tips, department links |
