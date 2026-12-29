@@ -376,6 +376,8 @@ async function main() {
       });
     }
   }
+  // New orders continue after the sample ones.
+  await prisma.$executeRaw`SELECT setval('order_number_seq', ${number - 1})`;
 
   console.log(`Seeded ${products.length} products, ${Object.keys(sizeCharts).length} size charts, ${governorates.length} governorates, ${number - 100001} sample orders.`);
 }

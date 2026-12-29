@@ -1,7 +1,7 @@
 // Daily Wear data model (PRD "Data model").
 // Shopper-facing text is stored twice (_ar / _en). Money is stored in piastres (1 EGP = 100).
 // Entities are added journey by journey: J-01 catalog, shipping zones, settings and orders
-// (for "Best sellers"); J-04 size charts and the cart.
+// (for "Best sellers"); J-04 size charts and the cart; J-06 order events and checkout details.
 
 generator client {
   provider = "prisma-client"
@@ -154,7 +154,12 @@ model StoreSettings {
 
 model Order {
   id                Int           @id @default(autoincrement())
-  number            Int           @unique
+  /// Shown to shoppers, e.g. 100245. Taken from a sequence so numbers never repeat (FR-016).
+  number            Int           @unique @default(dbgenerated("nextval('order_number_seq'::regclass)"))
+  /// Secret for the confirmation link (J-06); order lookup by number + mobile comes in J-12
+  accessToken       String?       @unique @map("access_token")
+  /// One per Place order tap: a resent request finds the order already made (FR-016)
+  checkoutKey       String?       @unique @map("checkout_key")
   /// Linked to User once accounts exist (J-08)
   userId            String?       @map("user_id")
   contactName       String        @map("contact_name")
@@ -178,9 +183,26 @@ model Order {
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         DateTime      @updatedAt @map("updated_at")
   items             OrderItem[]
+  events            OrderEvent[]
 
   @@index([status, placedAt])
   @@map("orders")
+}
+
+/// Status history of an order: who moved it, from what, to what (admin views it in J-20).
+model OrderEvent {
+  id         Int          @id @default(autoincrement())
+  orderId    Int          @map("order_id")
+  order      Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  fromStatus OrderStatus? @map("from_status")
+  toStatus   OrderStatus  @map("to_status")
+  /// "customer", "system" or an admin user id
+  actor      String
+  note       String?
+  createdAt  DateTime     @default(now()) @map("created_at")
+
+  @@index([orderId])
+  @@map("order_events")
 }
 
 /// Product, colour, size and price are copied at order time so later edits never change past orders.
@@ -220,6 +242,8 @@ model Cart {
   id         Int        @id @default(autoincrement())
   guestToken String?    @unique @map("guest_token")
   userId     String?    @unique @map("user_id")
+  /// Delivery details entered at checkout (J-06), kept until the order is placed
+  delivery   Json?
   createdAt  DateTime   @default(now()) @map("created_at")
   updatedAt  DateTime   @updatedAt @map("updated_at")
   items      CartItem[]
