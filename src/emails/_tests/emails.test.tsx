@@ -1,0 +1,70 @@
+import { describe, expect, it } from "vitest";
+import { renderEmail } from "../_parts/render";
+import { emailImageUrl } from "@/lib/email-images";
+import OrderConfirmation from "../order-confirmation";
+import OrderConfirmationArabic from "../order-confirmation-ar";
+import StoreOrderAlert from "../store-order-alert";
+
+// The emails render with their preview data (the same data `npm run email:dev` shows).
+
+describe("order confirmation email", () => {
+  it("lists the order in English, with the button to the order page", async () => {
+    const { html } = await renderEmail(<OrderConfirmation {...OrderConfirmation.PreviewProps} />);
+    expect(html).toContain('lang="en"');
+    expect(html).toContain('dir="ltr"');
+    expect(html).toContain("Thank you, we’ve got your order");
+    expect(html).toContain("#<!-- -->100031");
+    expect(html).toContain("Wide-sleeve linen dress");
+    expect(html).toContain("Beige · Size M · Qty 1");
+    expect(html).toContain("2,010 EGP");
+    expect(html).toContain("/images/email/products/linen-dress-beige.png");
+    expect(html).toContain('href="http://localhost:3001/en/checkout/confirmation?order=preview"');
+  });
+
+  it("reads RTL in Arabic, with numbers kept LTR", async () => {
+    const { html } = await renderEmail(<OrderConfirmationArabic {...OrderConfirmationArabic.PreviewProps} />);
+    expect(html).toContain('lang="ar"');
+    expect(html).toContain('dir="rtl"');
+    expect(html).toContain("شكرًا لك، وصلنا طلبك");
+    expect(html).toContain("2,010 ج.م");
+    expect(html).toContain("\u206601012345678\u2069");
+    expect(html).toContain("text-align:right");
+  });
+
+  it("has a plain-text version", async () => {
+    const { text } = await renderEmail(<OrderConfirmation {...OrderConfirmation.PreviewProps} />);
+    expect(text).toContain("Thank you, we’ve got your order");
+    expect(text).toContain("Wide-sleeve linen dress");
+    expect(text).toContain("12 Tahrir St, Building 4, Floor 3");
+    expect(text).not.toContain("<");
+    expect(text).not.toContain(".png");
+  });
+
+  it("escapes what the shopper typed", async () => {
+    const { html } = await renderEmail(<OrderConfirmation {...OrderConfirmation.PreviewProps} name={'<img src=x onerror="alert(1)">'} />);
+    expect(html).not.toContain("<img src=x");
+    expect(html).toContain("&lt;img src=x");
+  });
+});
+
+describe("store order alert", () => {
+  it("is in English with the customer, SKUs and the total to collect", async () => {
+    const { html } = await renderEmail(<StoreOrderAlert {...StoreOrderAlert.PreviewProps} />);
+    expect(html).toContain("New order #100031");
+    expect(html).toContain('href="tel:01012345678"');
+    expect(html).toContain("SKU DW-LD-BEI-M");
+    expect(html).toContain("Total to collect");
+    expect(html).toContain("Placed 29 Dec 2026, 12:15");
+  });
+});
+
+describe("emailImageUrl", () => {
+  it("points SVG product images to their PNG copies, as full addresses", () => {
+    expect(emailImageUrl("/images/products/kids-tee-yellow.svg", "https://dailywear.example")).toBe(
+      "https://dailywear.example/images/email/products/kids-tee-yellow.png",
+    );
+  });
+  it("keeps other images as they are", () => {
+    expect(emailImageUrl("/uploads/dress.jpg", new URL("https://dailywear.example"))).toBe("https://dailywear.example/uploads/dress.jpg");
+  });
+});
