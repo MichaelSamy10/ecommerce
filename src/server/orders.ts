@@ -4,6 +4,7 @@ import type { Locale } from "@/i18n/routing";
 import { returnWindow, type ReturnReason, type ReturnWindow } from "@/lib/returns";
 import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
+import type { Prisma } from "@/generated/prisma/client";
 import type { Localized } from "./catalog";
 import { db } from "./db";
 import { expireStalePayments } from "./payments";
@@ -72,7 +73,7 @@ export type OrderSummary = {
   paymentExpiresAt: Date | null;
   /** a card payment still unconfirmed 2 minutes after the order was made */
   slowConfirming: boolean;
-  items: { id: number; name: Localized; colour: Localized; size: string; quantity: number; unitPrice: number; image: string | null; finalSale: boolean; returned: number }[];
+  items: { id: number; name: Localized; colour: Localized; size: string; sku: string; quantity: number; unitPrice: number; image: string | null; finalSale: boolean; returned: number }[];
   /** null before delivery */
   returnWindow: ReturnWindow | null;
   returns: OrderReturn[];
@@ -112,13 +113,17 @@ export async function getOrdersOf(userId: string): Promise<OrderCard[]> {
   }));
 }
 
-/**
- * The order behind a confirmation link. Null for an unknown token. A card order whose 15 minutes
- * have run out is cancelled first, so the page never says "Confirming" for an order that expired.
- */
+/** The order behind a confirmation link. Null for an unknown token. */
 export async function getOrderByToken(accessToken: string): Promise<OrderSummary | null> {
-  if (!/^[A-Za-z0-9_-]{32}$/.test(accessToken)) return null;
-  const find = () => db.order.findUnique({ where: { accessToken }, include: { items: { orderBy: { id: "asc" } }, events: { orderBy: { id: "asc" } }, returns: { orderBy: { id: "desc" }, include: { items: true } } } });
+  return /^[A-Za-z0-9_-]{32}$/.test(accessToken) ? loadOrder({ accessToken }) : null;
+}
+
+/**
+ * One order with everything its pages show; the caller checks who may see it. A card order whose 15
+ * minutes have run out is cancelled first, so the page never says "Confirming" for an expired one.
+ */
+export async function loadOrder(where: Prisma.OrderWhereUniqueInput): Promise<OrderSummary | null> {
+  const find = () => db.order.findUnique({ where, include: { items: { orderBy: { id: "asc" } }, events: { orderBy: { id: "asc" } }, returns: { orderBy: { id: "desc" }, include: { items: true } } } });
   let o = await find();
   if (!o) return null;
   if (o.status === "payment_pending" && o.paymentExpiresAt && o.paymentExpiresAt < new Date()) {
@@ -132,6 +137,7 @@ export async function getOrderByToken(accessToken: string): Promise<OrderSummary
     name: { ar: i.productNameAr, en: i.productNameEn },
     colour: { ar: i.colourAr, en: i.colourEn },
     size: i.size,
+    sku: i.sku,
     quantity: i.quantity,
     unitPrice: i.unitPrice,
     finalSale: i.isFinalSale,

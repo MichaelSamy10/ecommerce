@@ -23,6 +23,13 @@ const chargedOf = (p: PaymentRow) => {
   return typeof raw?.amount_cents === "number" && raw.amount_cents > 0 ? raw.amount_cents : p.amount;
 };
 
+/** While Paymob is being asked. A refund still open after that had no answer (e.g. the server stopped). */
+const ASKING_MS = 5 * 60_000;
+
+/** A refund sent without a clear answer: the money may or may not be on its way. */
+export const isUnclear = (p: PaymentRow & { createdAt: Date }) =>
+  p.type === "refund" && p.status === "pending" && (p.rawResponse !== null || Date.now() - p.createdAt.getTime() > ASKING_MS);
+
 /** Card money of an order: taken, given back, and refunds sent without a clear answer yet. */
 export function cardMoney(payments: PaymentRow[]) {
   const sum = (type: string, status: string, of: (p: PaymentRow) => number) =>
@@ -33,12 +40,18 @@ export function cardMoney(payments: PaymentRow[]) {
   return { charged, refunded, unclear, left: charged - refunded - unclear };
 }
 
+type RefundOptions = {
+  amount?: number;
+  /** an admin already refunded it in the Paymob dashboard: only written down */
+  byHand?: boolean;
+};
+
 /**
  * Sends card money back through Paymob (FR-023, FR-031): the given amount, or everything left. The
  * refund is written down before Paymob is called, with the order locked, so two at once can never
  * send more than was paid.
  */
-export async function refundCard(orderId: number, actor: string, amount?: number): Promise<RefundResult> {
+export async function refundCard(orderId: number, actor: string, { amount, byHand = false }: RefundOptions = {}): Promise<RefundResult> {
   const started = await db.$transaction(async (tx) => {
     const order = await lockOrder(tx, orderId);
     const payments = await tx.payment.findMany({ where: { orderId }, orderBy: { id: "desc" } });
@@ -51,16 +64,29 @@ export async function refundCard(orderId: number, actor: string, amount?: number
   });
   if (!started) return "none";
 
-  const answer = await refundTransaction(started.transactionId, started.amount);
+  const answer = byHand ? ({ outcome: "refunded", transactionId: null, detail: "refunded in the Paymob dashboard" } as const) : await refundTransaction(started.transactionId, started.amount);
   await settle(started.id, orderId, answer.outcome, actor, answer.transactionId, answer.detail);
   if (answer.outcome !== "refunded") console.error(`[payments] order ${started.number}: refund ${answer.outcome}: ${answer.detail}`);
   return answer.outcome;
 }
 
-/** Writes down how a refund ended, on the payment, the order and its history. */
+/**
+ * Ends a refund that had no clear answer, with what an admin saw in the Paymob dashboard (J-20).
+ * Null if it has ended already.
+ */
+export async function settleUnclearRefund(refundId: number, refunded: boolean, actor: string): Promise<{ orderId: number; amount: number } | null> {
+  const refund = await db.payment.findUnique({ where: { id: refundId } });
+  if (!refund || !isUnclear(refund)) return null;
+  const done = await settle(refund.id, refund.orderId, refunded ? "refunded" : "failed", actor, null, "checked in the Paymob dashboard");
+  return done ? { orderId: refund.orderId, amount: refund.amount } : null;
+}
+
+/** Writes down how a refund ended, on the payment, the order and its history. False if that was done already. */
 async function settle(refundId: number, orderId: number, outcome: "refunded" | "failed" | "unknown", actor: string, transactionId: string | null, detail: string) {
-  await db.$transaction(async (tx) => {
+  return db.$transaction(async (tx) => {
     const order = await lockOrder(tx, orderId);
+    const { status } = await tx.payment.findUniqueOrThrow({ where: { id: refundId }, select: { status: true } });
+    if (status !== "pending") return false;
     const refund = await tx.payment.update({
       where: { id: refundId },
       data: {
@@ -83,5 +109,6 @@ async function settle(refundId: number, orderId: number, outcome: "refunded" | "
         events: { create: { fromStatus: order.status, toStatus: order.status, actor, note } },
       },
     });
+    return true;
   });
 }

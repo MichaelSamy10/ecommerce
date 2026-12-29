@@ -1,6 +1,7 @@
 import { createTranslator } from "next-intl";
 import { Column, Heading, Hr, Img, Row, Section, Text } from "react-email";
 import { formatAmount, type Piastres } from "@/lib/money";
+import { routes } from "@/lib/routes";
 import en from "../../messages/en.json";
 import { colors, fonts, SectionTitle, Shell } from "./_parts/Shell";
 
@@ -34,6 +35,11 @@ export default function StoreOrderAlert(props: StoreOrderAlertProps) {
         {t("alertHeading", { number })}
       </Heading>
       <Text style={{ margin: "6px 0 0", fontSize: 14, lineHeight: "22px", color: colors.muted }}>{t("alertIntro")}</Text>
+      <Text style={{ margin: "6px 0 0", fontSize: 14, lineHeight: "22px" }}>
+        <a href={new URL(`/en${routes.admin.order(number)}`, siteUrl).toString()} style={{ color: colors.accent, fontWeight: 600 }}>
+          {t("alertOpen")}
+        </a>
+      </Text>
 
       <Section style={{ marginTop: 20, backgroundColor: colors.accentSoft, borderRadius: 12, padding: "16px 20px" }}>
         <SectionTitle align="left">{t("alertCustomer")}</SectionTitle>
