@@ -296,14 +296,21 @@
     "codOverLimit": "Cash on delivery is available for orders up to {limit}.",
     "card": "Card",
     "cardText": "You’ll go to a secure payment page. We never store your card details.",
-    "cardSoon": "Card payments are coming soon.",
     "terms": "By placing your order you agree to the <link>terms and returns policy</link>.",
     "placeOrder": "Place order",
     "placing": "Placing your order…",
     "noPayment": "There’s no way to pay for this order yet. Lower the total to {limit} or less to pay cash on delivery.",
     "changed": "Prices or the delivery fee changed. Check the new total and place your order again.",
     "placeError": "We couldn’t place your order. Nothing was charged. Check your connection and try again.",
-    "retry": "Retry"
+    "retry": "Retry",
+    "cardUnavailable": "Card payments aren’t available right now.",
+    "payNow": "Pay now",
+    "redirecting": "Opening the secure payment page…",
+    "paymentFailed": "Payment didn’t go through. You were not charged.",
+    "paymentFailedRetry": "Your cart is saved. Try again, or choose cash on delivery.",
+    "paymentFailedRetryCardOnly": "Your cart is saved. Try again with the same or another card.",
+    "gatewayError": "We couldn’t open the payment page. Nothing was charged. Try again in a moment.",
+    "codOff": "Cash on delivery isn’t available right now."
   },
   "confirmation": {
     "metaTitle": "Order confirmed",
@@ -330,7 +337,14 @@
     "trackOrder": "Track order",
     "continueShopping": "Continue shopping",
     "notFoundTitle": "We couldn’t find this order",
-    "notFoundText": "The link may be incomplete. Check the link in your confirmation email, or track your order with its number and your mobile."
+    "notFoundText": "The link may be incomplete. Check the link in your confirmation email, or track your order with its number and your mobile.",
+    "pendingHeading": "Confirming your payment",
+    "pendingText": "This usually takes a few seconds. You can keep this page open; it updates by itself.",
+    "pendingSlow": "This is taking longer than usual. If your card was charged, your order is safe: we’ll email you as soon as the payment is confirmed.",
+    "paymentPending": "Payment pending",
+    "paidByCard": "Paid by card",
+    "cancelledHeading": "This order was cancelled",
+    "paidAfterCancel": "We received a payment for this order, but it couldn’t go ahead. We’ll refund it to your card; there’s nothing you need to do."
   },
   "cartNotice": {
     "stock": "Some items are no longer available, or fewer are left. We’ve updated your cart; check it and continue."
@@ -371,6 +385,9 @@
     "alertItems": "Items",
     "alertSku": "SKU {sku}",
     "alertTotal": "Total to collect",
-    "alertPlaced": "Placed {date}"
+    "alertPlaced": "Placed {date}",
+    "paymentCard": "Paid by card.",
+    "alertTotalPaid": "Total paid by card",
+    "nextPaid": "You’ve paid {total} by card, so there’s nothing to pay on delivery."
   }
 }

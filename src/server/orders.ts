@@ -5,6 +5,7 @@ import ar from "../../messages/ar.json";
 import en from "../../messages/en.json";
 import type { Localized } from "./catalog";
 import { db } from "./db";
+import { expireStalePayments } from "./payments";
 
 /** The delivery address as copied onto the order, so later edits never change it (PRD data model). */
 export type AddressSnapshot = {
@@ -43,15 +44,31 @@ export type OrderSummary = {
   shippingFee: number;
   total: number;
   paymentMethod: "cod" | "card";
+  paymentStatus: string;
+  /** card orders waiting for the gateway: when the 15 minutes run out (FR-017) */
+  paymentExpiresAt: Date | null;
+  /** a card payment still unconfirmed 2 minutes after the order was made */
+  slowConfirming: boolean;
   items: { name: Localized; colour: Localized; size: string; quantity: number; unitPrice: number }[];
 };
 
-/** The order behind a confirmation link. Null for an unknown token. */
+/**
+ * The order behind a confirmation link. Null for an unknown token. A card order whose 15 minutes
+ * have run out is cancelled first, so the page never says "Confirming" for an order that expired.
+ */
 export async function getOrderByToken(accessToken: string): Promise<OrderSummary | null> {
   if (!/^[A-Za-z0-9_-]{32}$/.test(accessToken)) return null;
-  const o = await db.order.findUnique({ where: { accessToken }, include: { items: { orderBy: { id: "asc" } } } });
+  const find = () => db.order.findUnique({ where: { accessToken }, include: { items: { orderBy: { id: "asc" } } } });
+  let o = await find();
   if (!o) return null;
+  if (o.status === "payment_pending" && o.paymentExpiresAt && o.paymentExpiresAt < new Date()) {
+    await expireStalePayments();
+    o = (await find()) ?? o;
+  }
   return {
+    paymentStatus: o.paymentStatus,
+    paymentExpiresAt: o.paymentExpiresAt,
+    slowConfirming: o.status === "payment_pending" && Date.now() - o.createdAt.getTime() > 2 * 60_000,
     number: o.number,
     status: o.status,
     contactName: o.contactName,

@@ -117,7 +117,9 @@ test("a guest places a cash on delivery order and sees its number", async ({ pag
   await expect(main).toContainText("12 Tahrir St, Building 4, Floor 3");
   await expect(main).toContainText("Khaki · S · ×1");
   await expect(page.getByRole("radio", { name: /Cash on delivery/ })).toBeChecked();
-  await expect(page.getByRole("radio", { name: /Card/ })).toBeDisabled();
+  // Card is offered too (J-07); cash on delivery stays the default choice.
+  await expect(page.getByRole("radio", { name: /Card/ })).toBeEnabled();
+  await expect(page.getByRole("radio", { name: /Card/ })).not.toBeChecked();
   await expect(total(page)).toHaveText("1,010 EGP");
 
   await placeOrder(page).click();
