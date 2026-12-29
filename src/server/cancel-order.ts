@@ -3,7 +3,7 @@ import type { OrderStatus } from "./orders";
 import { db } from "./db";
 import { sendOrderUpdate } from "./order-update-email";
 import { lockOrder } from "./payments";
-import { refundCard, type RefundResult } from "./refunds";
+import { cardMoney, refundCard, type RefundResult } from "./refunds";
 
 type Cancel = {
   orderId: number;
@@ -42,4 +42,8 @@ export async function cancelOrder({ orderId, reason, actor, note, from }: Cancel
 }
 
 /** The cancellation email. Call it with `after()`, once the refund is settled. */
-export const sendCancelled = (orderId: number) => sendOrderUpdate(orderId, "cancelled");
+export async function sendCancelled(orderId: number): Promise<void> {
+  const order = await db.order.findUnique({ where: { id: orderId }, select: { paymentStatus: true, payments: true } });
+  const charged = order ? cardMoney(order.payments).charged : 0;
+  await sendOrderUpdate(orderId, { kind: "cancelled", ...(charged > 0 && { refund: { amount: charged, done: order?.paymentStatus === "refunded" } }) });
+}

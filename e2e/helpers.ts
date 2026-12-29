@@ -57,7 +57,7 @@ export async function newOrder(o: OrderOptions = {}): Promise<TestOrder> {
   const mobile = `010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
   const email = user?.email ?? `guest-${token.slice(0, 8).toLowerCase()}@example.com`;
   const [v] = await sql(
-    `SELECT v.*, p.price, p.name_en, p.name_ar FROM variants v JOIN products p ON p.id = v.product_id WHERE p.slug = $1 AND v.size = $2 ORDER BY v.colour_order LIMIT 1`,
+    `SELECT v.*, p.is_final_sale, p.price, p.name_en, p.name_ar FROM variants v JOIN products p ON p.id = v.product_id WHERE p.slug = $1 AND v.size = $2 ORDER BY v.colour_order LIMIT 1`,
     [slug, size],
   );
   const address = {
@@ -73,9 +73,9 @@ export async function newOrder(o: OrderOptions = {}): Promise<TestOrder> {
       STEPS.indexOf(status) >= 2 ? "TRK-1" : null, status === "delivered" ? new Date(Date.now() - deliveredDaysAgo * 86_400_000).toISOString() : null],
   );
   await sql(
-    `INSERT INTO order_items (order_id, variant_id, product_id, product_name_ar, product_name_en, colour_ar, colour_en, size, sku, unit_price, quantity)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
-    [id, v.id, v.product_id, v.name_ar, v.name_en, v.colour_ar, v.colour_en, v.size, v.sku, v.price, quantity],
+    `INSERT INTO order_items (order_id, variant_id, product_id, product_name_ar, product_name_en, colour_ar, colour_en, size, sku, unit_price, quantity, is_final_sale)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    [id, v.id, v.product_id, v.name_ar, v.name_en, v.colour_ar, v.colour_en, v.size, v.sku, v.price, quantity, v.is_final_sale],
   );
   const paid = gatewayRef + token;
   if (payment === "card") {

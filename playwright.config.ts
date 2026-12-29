@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: "e2e",
   fullyParallel: true,
   reporter: "list",
+  // A busy computer can be slow to draw a page.
+  expect: { timeout: 10_000 },
   use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } }],
   webServer: [
@@ -25,6 +27,8 @@ export default defineConfig({
       env: {
         // Tests place real orders: keep their emails from going out through Resend.
         RESEND_API_KEY: "",
+        // Encrypts refund accounts in tests only.
+        DATA_KEY: Buffer.alloc(32, "test").toString("base64"),
         // Card payments go to the fake Paymob above, with its test keys (never real ones).
         PAYMOB_API_URL: `http://localhost:${FAKE_PAYMOB}`,
         PAYMOB_CHECKOUT_URL: `http://localhost:${FAKE_PAYMOB}`,

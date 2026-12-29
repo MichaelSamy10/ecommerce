@@ -23,6 +23,7 @@ export const routes = {
   trackOrder: "/track",
   /** one order, opened with its secret: from Track order, My orders, the confirmation page or an email */
   order: (token: string) => `/order?key=${token}`,
+  returnItems: (token: string) => `/order/return?key=${token}`,
   orders: "/account/orders",
   returnsPolicy: "/returns-policy",
   privacyPolicy: "/privacy",
