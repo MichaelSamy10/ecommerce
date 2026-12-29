@@ -43,8 +43,8 @@ function transaction(intention, result) {
   };
 }
 
-async function notify(intention, result) {
-  const obj = transaction(intention, result);
+async function notify(intention, result, amount = intention.body.amount) {
+  const obj = { ...transaction(intention, result), amount_cents: amount };
   const url = new URL(intention.body.notification_url);
   url.searchParams.set("hmac", hmacOf(obj));
   const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ type: "TRANSACTION", obj }) });
@@ -122,10 +122,10 @@ createServer(async (req, res) => {
 
     // For tests: Paymob confirms a payment later, with only the server callback.
     if (req.method === "POST" && url.pathname === "/test/notify") {
-      const { reference, result } = JSON.parse(await readBody(req));
+      const { reference, result, amount } = JSON.parse(await readBody(req));
       const intention = [...intentions.values()].find((i) => i.body.special_reference === reference);
       if (!intention) return send(res, 404, { error: "unknown reference" });
-      return send(res, 200, await notify(intention, result));
+      return send(res, 200, await notify(intention, result, amount));
     }
 
     send(res, 404, { error: "not found" });

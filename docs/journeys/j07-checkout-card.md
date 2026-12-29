@@ -12,16 +12,17 @@ Branch `journey/j07-checkout-card` · PRD: J-07, S-09, S-10, S-11, FR-015, FR-01
   - Before leaving, the order is made as **Payment pending**, with its units held, so no one else can buy them while the shopper pays.
   - **The cart is kept** until the payment goes through.
 - **Coming back from Paymob**:
-  - **Paid** → the confirmation page, now with "Paid by card". The order is **Placed** and **Paid**, and the cart is emptied. The confirmation email and the store alert go out now (not before), saying it is paid and there's nothing to collect.
+  - **Paid** → the confirmation page, now with "Paid by card". The order is **Placed** and **Paid**, and its items leave the cart. Anything added to the cart while paying stays. The confirmation email and the store alert go out now (not before), saying it is paid and there's nothing to collect.
   - **Declined or cancelled** → back to Payment and review with "**Payment didn't go through. You were not charged.** Your cart is saved. Try again, or choose cash on delivery." Card stays chosen. The failed order is cancelled and its units are free again.
   - **Not confirmed yet** → the confirmation page says "**Confirming your payment**", checks again every 5 seconds, and changes to "Thank you" as soon as Paymob confirms. After 2 minutes it adds a reassuring note.
 - **15-minute limit** (FR-017): a card order Paymob hasn't confirmed within 15 minutes is cancelled and its units released. Paymob's own payment page expires at the same time.
-- **Every result is checked.** Paymob sends the result twice: to our server, and with the shopper's browser. Each carries a signature (HMAC-SHA512 with the store's secret). Anything without a valid signature is ignored, and a payment for a different amount than the order never counts as paid (FR-015, NFR-005).
+- **Every result is checked.** Paymob sends the result twice: to our server, and with the shopper's browser. Each carries a signature (HMAC-SHA512 with the store's secret). Anything without a valid signature is ignored (FR-015, NFR-005). The signature doesn't cover our own reference, so the result must also carry the Paymob order id saved when that payment started. Otherwise one paid link could be reused to mark another order paid.
 - **One payment per checkout:**
   - Results can arrive in any order, or twice: each is applied once.
   - Going **Back** from Paymob and tapping Pay now again reopens the same payment, as long as the cart, total and address are the same. Switching to cash on delivery cancels the waiting card order first, so its units aren't held twice.
 - **A new `Payment` table** records each card payment: our reference, Paymob's ids, the amount and the result. Of the card, only its type and last 4 digits are kept.
-- **Edge case handled:** if Paymob confirms a payment after the order already expired, the order keeps its Cancelled status but is marked Paid. A note says "refund needed", and the shopper sees that a refund is on its way. Refunds themselves come with J-13 and J-20.
+- **Declined, then accepted on the same Paymob page:** the order is placed after all, if its units are still free and the shopper hasn't ordered another way from that cart.
+- **Money taken for an order that can't go ahead** (paid after it expired, paid after switching to cash on delivery, or a wrong amount): the order stays Cancelled but is marked Paid. A note says "refund needed", and the confirmation page says the order was cancelled and a refund is on its way. Refunds themselves come with J-13 and J-20; until then the store makes them in the Paymob dashboard.
 
 ## Setting up Paymob (needed before card works on your PC)
 
@@ -69,7 +70,7 @@ Without Paymob keys, you'll see card greyed out as "not available". That shows t
 | [src/components/store/checkout/RefreshWhilePending.tsx](../../src/components/store/checkout/RefreshWhilePending.tsx) | Re-checks the confirmation page every 5 seconds while a payment is confirming |
 | [prisma/migrations/20261229160000_card_payments/](../../prisma/migrations/20261229160000_card_payments/migration.sql) | The `payments` table and `orders.payment_expires_at` |
 | [e2e/fake-paymob.mjs](../../e2e/fake-paymob.mjs) | A stand-in for Paymob, used only by the tests, with Pay / Decline buttons and signed callbacks |
-| [e2e/j07-checkout-card.spec.ts](../../e2e/j07-checkout-card.spec.ts) | 7 browser tests (see Checks) |
+| [e2e/j07-checkout-card.spec.ts](../../e2e/j07-checkout-card.spec.ts) | 12 browser tests (see Checks) |
 
 ## Changed
 
@@ -93,11 +94,13 @@ Without Paymob keys, you'll see card greyed out as "not available". That shows t
 - **Refunds are not in this journey.** They come with cancelling (J-13), processing orders (J-20) and returns (J-21).
 - **Paymob's addresses** default to `https://accept.paymob.com` (API) and `https://eg.checkout.paymob.com` (payment page). Both can be changed with `PAYMOB_API_URL` and `PAYMOB_CHECKOUT_URL`. The API address came from a third-party example, because Paymob's own page didn't show it, so check it with your first test payment.
 - **Wallets and instalments** that Paymob also offers are out of scope (PRD non-goals). Only the card integration is used.
+- **Check with the first Paymob test payment** that Paymob sends the same order id when the payment starts (`intention_order_id`) and in its result (`order.id`). The tests use a fake Paymob that does. If the real ids differed, payments would stay on "Confirming your payment" and expire.
+- **The store isn't emailed when a refund is needed.** It is noted on the order and in the server log only.
 - **Going live** needs, before deploying: the database migration applied to the online database, and the four Paymob keys added to Vercel as secrets (see [deployment.md](../deployment.md)). Use test keys first, live keys when the store is ready.
 
 ## Checks
 
-`npm.cmd run lint` · `npm.cmd run typecheck` · `npm.cmd test` (41 unit tests) · `npm.cmd run test:e2e` (56 browser tests: 8 J-01, 10 J-02, 7 J-03, 10 J-04, 8 J-05, 6 J-06, 7 J-07). All pass. The J-07 tests also pass three times in a row (21 of 21).
+`npm.cmd run lint` · `npm.cmd run typecheck` · `npm.cmd test` (41 unit tests) · `npm.cmd run test:e2e` (61 browser tests: 8 J-01, 10 J-02, 7 J-03, 10 J-04, 8 J-05, 6 J-06, 12 J-07). All pass.
 
 The J-07 tests use a fake Paymob, never the real one, and cover:
 
@@ -107,6 +110,10 @@ The J-07 tests use a fake Paymob, never the real one, and cover:
 - "Confirming your payment" turning into "Thank you" when Paymob confirms later;
 - Back from the payment page reopening the same payment, and an unpaid order expiring after 15 minutes;
 - Paymob unreachable: the order undone, nothing charged;
-- forged callbacks without a valid signature being ignored.
+- forged callbacks without a valid signature being ignored;
+- a real paid link reused on another order: ignored;
+- a card declined and then accepted: the order placed, or marked for refund if the shopper already chose cash on delivery;
+- a wrong amount: never placed, marked for refund, and the shopper told;
+- items added while paying staying in the cart, and an old return link leaving a newer cart alone.
 
-The tests buy the pleated chiffon dress and the belted midi dress, and remove their orders afterwards.
+The tests buy the pleated chiffon dress, the belted midi dress and the wide cotton trousers, and remove their orders afterwards.

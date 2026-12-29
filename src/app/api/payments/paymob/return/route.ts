@@ -2,7 +2,8 @@ import { revalidateTag } from "next/cache";
 import { after, NextResponse, type NextRequest } from "next/server";
 import { getCallbackString, verify } from "@/lib/paymob-hmac";
 import { routes } from "@/lib/routes";
-import { CART_COOKIE } from "@/server/cart";
+import { CART_COOKIE, readCartToken } from "@/server/cart";
+import { db } from "@/server/db";
 import { sendOrderEmails } from "@/server/order-emails";
 import { applyPaymentResult } from "@/server/payments";
 import { hmacSecret, outcomeOf } from "@/server/paymob";
@@ -43,12 +44,14 @@ export async function GET(request: NextRequest) {
   if (!result) return to(routes.cart);
 
   if (result.newlyPaid) after(() => sendOrderEmails(result.orderId));
+  if (result.status === "cancelled") revalidateTag("products", "max");
   if (result.status === "cancelled" && !result.paid) {
-    revalidateTag("products", "max");
     return to(`/${result.language}${routes.checkoutReview}?payment=failed`);
   }
 
   const res = to(`/${result.language}${routes.orderConfirmation(result.accessToken)}`);
-  if (result.status === "placed") res.cookies.delete(CART_COOKIE);
+  // Forget the cart only if it is gone: it may hold items added while paying, or be a newer one.
+  const token = await readCartToken();
+  if (token && !(await db.cart.findUnique({ where: { guestToken: token }, select: { id: true } }))) res.cookies.delete(CART_COOKIE);
   return res;
 }

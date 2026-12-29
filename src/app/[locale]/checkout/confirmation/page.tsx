@@ -45,18 +45,19 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
   const money = (p: number) => tm("amount", { amount: formatAmount(p) });
   const reached = STEPS.indexOf(order.status as (typeof STEPS)[number]);
   const confirming = order.status === "payment_pending";
+  const cancelled = order.status === "cancelled";
 
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-3 px-4 pb-12 pt-8 lg:pb-16 lg:pt-12">
       {confirming && order.paymentExpiresAt && <RefreshWhilePending until={order.paymentExpiresAt.getTime() + 60_000} />}
       <section className="flex flex-col items-center gap-2.5 pb-4 text-center" aria-live="polite">
         <span
-          className={`flex h-16 w-16 items-center justify-center rounded-full ${confirming ? "bg-accent-soft text-accent" : "bg-accent text-white"}`}
+          className={`flex h-16 w-16 items-center justify-center rounded-full ${confirming || cancelled ? "bg-accent-soft text-accent" : "bg-accent text-white"}`}
         >
-          <Icon name={confirming ? "refresh" : "check"} size={32} className={confirming ? "animate-spin [animation-duration:2s]" : undefined} />
+          <Icon name={confirming ? "refresh" : cancelled ? "close" : "check"} size={32} className={confirming ? "animate-spin [animation-duration:2s]" : undefined} />
         </span>
         <h1 className="m-0 mt-1.5 font-heading text-2xl font-semibold lg:text-[28px]" data-testid="confirmation-heading">
-          {confirming ? t("pendingHeading") : t("heading")}
+          {confirming ? t("pendingHeading") : cancelled ? t("cancelledHeading") : t("heading")}
         </h1>
         <p className="m-0 text-[15px] text-ink-soft">
           {t("orderNumber")}{" "}
@@ -66,7 +67,7 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
         </p>
         {confirming ? (
           <p className="m-0 text-sm leading-[1.7] text-muted">{order.slowConfirming ? t("pendingSlow") : t("pendingText")}</p>
-        ) : (
+        ) : cancelled ? null : (
           <p className="m-0 text-sm leading-[1.7] text-muted">
             {t("callYou", { mobile: ltr(order.mobile) })} {t("emailSent", { email: ltr(order.email) })}
           </p>
@@ -77,7 +78,7 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
         <h2 id="order-status" className="m-0 text-[15px] font-semibold">
           {t("status")}
         </h2>
-        {order.status === "cancelled" ? (
+        {cancelled ? (
           <>
             <p className="m-0 font-semibold text-sale">{t("cancelled")}</p>
             {order.paymentStatus === "paid" && <p className="m-0 text-ink-soft">{t("paidAfterCancel")}</p>}
@@ -114,7 +115,7 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
           <span className="whitespace-nowrap">{money(order.shippingFee)}</span>
         </div>
         <div className="flex justify-between gap-4 border-t border-line pt-2.5 text-base font-semibold">
-          <span>{order.paymentMethod === "cod" ? t("totalCod") : order.paymentStatus === "paid" ? t("paidByCard") : t("totalCard")}</span>
+          <span>{order.paymentMethod === "cod" ? t("totalCod") : order.paymentStatus === "paid" && !cancelled ? t("paidByCard") : t("totalCard")}</span>
           <span className="whitespace-nowrap">{money(order.total)}</span>
         </div>
       </section>

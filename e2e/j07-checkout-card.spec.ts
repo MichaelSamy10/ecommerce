@@ -273,3 +273,89 @@ test("a paid result can't be reused to pay for another order", async ({ page, br
   await request.post(`${FAKE_PAYMOB}/test/notify`, { data: { reference, result: "paid" } });
   expect((await ordersFor(email))[0]).toMatchObject({ status: "placed", payment_status: "paid" });
 });
+
+test("a card declined and then accepted on the same payment page places the order", async ({ page, request }) => {
+  const email = newEmail("retry");
+  const before = await reserved("belted-midi-dress", "XS");
+  await toReview(page, { slug: "belted-midi-dress", size: "XS", email });
+  await payByCard(page);
+  const [{ id, access_token }] = await ordersFor(email);
+  const [{ reference }] = await paymentsFor(id);
+  const notify = (result: string) => request.post(`${FAKE_PAYMOB}/test/notify`, { data: { reference, result } });
+
+  await notify("failed");
+  expect((await ordersFor(email))[0]).toMatchObject({ status: "cancelled", payment_status: "failed" });
+  expect(await reserved("belted-midi-dress", "XS")).toBe(before);
+
+  await notify("paid");
+  expect((await ordersFor(email))[0]).toMatchObject({ status: "placed", payment_status: "paid" });
+  expect(await reserved("belted-midi-dress", "XS")).toBe(before + 1);
+  await page.goto(`/en/checkout/confirmation?order=${access_token}`);
+  await expect(heading(page)).toHaveText("Thank you, we’ve got your order");
+});
+
+test("a declined card accepted after switching to cash on delivery is refunded, not ordered twice", async ({ page, request }) => {
+  const email = newEmail("retry-cod");
+  const before = await reserved("belted-midi-dress", "XL");
+  await toReview(page, { slug: "belted-midi-dress", size: "XL", email });
+  await payByCard(page);
+  const [{ id, access_token }] = await ordersFor(email);
+  const [{ reference }] = await paymentsFor(id);
+  await page.getByRole("link", { name: "Decline" }).click();
+  await page.getByRole("radio", { name: /Cash on delivery/ }).check();
+  await page.getByRole("button", { name: "Place order" }).click();
+  await expect(heading(page)).toHaveText("Thank you, we’ve got your order");
+
+  await request.post(`${FAKE_PAYMOB}/test/notify`, { data: { reference, result: "paid" } });
+  expect((await ordersFor(email)).map((o) => [o.status, o.payment_status])).toEqual([
+    ["cancelled", "paid"],
+    ["placed", "pending"],
+  ]);
+  expect(await reserved("belted-midi-dress", "XL")).toBe(before + 1);
+  await page.goto(`/en/checkout/confirmation?order=${access_token}`);
+  await expect(heading(page)).toHaveText("This order was cancelled");
+  await expect(page.getByText(/We’ll refund it to your card/)).toBeVisible();
+});
+
+test("a payment of the wrong amount never places the order, and the shopper is told of the refund", async ({ page, request }) => {
+  const email = newEmail("amount");
+  const before = await reserved("wide-cotton-trousers", "XS");
+  await toReview(page, { slug: "wide-cotton-trousers", size: "XS", email });
+  await payByCard(page);
+  const [{ id, access_token }] = await ordersFor(email);
+  const [{ reference }] = await paymentsFor(id);
+  await request.post(`${FAKE_PAYMOB}/test/notify`, { data: { reference, result: "paid", amount: 100 } });
+
+  expect((await ordersFor(email))[0]).toMatchObject({ status: "cancelled", payment_status: "paid" });
+  expect(await reserved("wide-cotton-trousers", "XS")).toBe(before);
+  const events = await sql("SELECT note FROM order_events WHERE order_id = $1 ORDER BY id DESC LIMIT 1", [id]);
+  expect(events[0].note).toMatch(/100 piastres instead of \d+ · refund needed/);
+  await page.goto(`/en/checkout/confirmation?order=${access_token}`);
+  await expect(page.getByText(/We’ll refund it to your card/)).toBeVisible();
+});
+
+test("items added while paying stay in the cart, and an old return link leaves a newer cart alone", async ({ page, context }) => {
+  let returnLink = "";
+  page.on("request", (r) => {
+    if (r.url().includes("/api/payments/paymob/return")) returnLink = r.url();
+  });
+  await toReview(page, { slug: "belted-midi-dress", size: "S", email: newEmail("added") });
+  await payByCard(page);
+
+  // In another tab, one more of the same size and a different size go into the cart.
+  const tab = await context.newPage();
+  for (const size of ["S", "L"]) {
+    await tab.goto("/en/p/belted-midi-dress");
+    await tab.getByRole("group", { name: "Size" }).getByRole("button", { name: size, exact: true }).click();
+    await tab.getByRole("button", { name: "Add to cart" }).click();
+    await expect(tab.getByRole("status").filter({ hasText: /Added to cart/ })).toBeVisible();
+  }
+  await page.getByRole("link", { name: "Pay", exact: true }).click();
+  await expect(heading(page)).toHaveText("Thank you, we’ve got your order");
+
+  const cartLink = page.getByRole("banner").getByRole("link", { name: /^Cart/ }).last();
+  await expect(cartLink).toHaveAccessibleName("Cart, 2 items");
+  await page.goto(returnLink);
+  await expect(heading(page)).toHaveText("Thank you, we’ve got your order");
+  await expect(cartLink).toHaveAccessibleName("Cart, 2 items");
+});

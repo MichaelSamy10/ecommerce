@@ -343,7 +343,8 @@
     "pendingSlow": "This is taking longer than usual. If your card was charged, your order is safe: we’ll email you as soon as the payment is confirmed.",
     "paymentPending": "Payment pending",
     "paidByCard": "Paid by card",
-    "paidAfterCancel": "We received your payment after this order had expired. We’ll refund it to your card; there’s nothing you need to do."
+    "cancelledHeading": "This order was cancelled",
+    "paidAfterCancel": "We received a payment for this order, but it couldn’t go ahead. We’ll refund it to your card; there’s nothing you need to do."
   },
   "cartNotice": {
     "stock": "Some items are no longer available, or fewer are left. We’ve updated your cart; check it and continue."
