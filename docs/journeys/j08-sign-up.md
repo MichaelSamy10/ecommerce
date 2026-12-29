@@ -28,8 +28,8 @@ Restart your dev server first: this branch adds a database migration and a new P
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/sign-up/page.tsx](../../src/app/[locale]/sign-up/page.tsx) | The sign-up page |
-| [src/app/[locale]/account/page.tsx](../../src/app/[locale]/account/page.tsx) | My account, first version |
+| [src/app/[locale]/(store)/sign-up/page.tsx](../../src/app/[locale]/(store)/sign-up/page.tsx) | The sign-up page |
+| [src/app/[locale]/(store)/account/page.tsx](../../src/app/[locale]/(store)/account/page.tsx) | My account, first version |
 | [src/components/store/account/SignUpForm.tsx](../../src/components/store/account/SignUpForm.tsx) | The form |
 | [src/components/store/account/AccountLink.tsx](../../src/components/store/account/AccountLink.tsx) | The account icon and menu line; remembers the page to return to |
 | [src/components/ui/Field.tsx](../../src/components/ui/Field.tsx) | A labelled text field with hint and error, moved out of the delivery form so both use it |

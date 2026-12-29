@@ -36,7 +36,8 @@ async function Reset({ searchParams }: { searchParams: Promise<Record<string, st
     );
   }
   // The link was just used here: the shopper is signed in and on the way to their account.
-  if (await getCurrentUser()) redirect({ href: routes.account, locale: (await localeParam()) as Locale });
+  const user = await getCurrentUser();
+  if (user) redirect({ href: user.role === "admin" ? routes.admin.home : routes.account, locale: (await localeParam()) as Locale });
   return (
     <AccountFrame title={t("expired")} intro={t("expiredText")}>
       <Link

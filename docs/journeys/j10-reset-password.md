@@ -18,8 +18,8 @@ Branch `journey/j10-reset-password` · PRD: J-10, S-15, S-16, S-25, FR-019, FR-0
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/forgot-password/page.tsx](../../src/app/[locale]/forgot-password/page.tsx), [ForgotPasswordForm.tsx](../../src/components/store/account/ForgotPasswordForm.tsx) | Asking for a link |
-| [src/app/[locale]/reset-password/page.tsx](../../src/app/[locale]/reset-password/page.tsx), [ResetPasswordForm.tsx](../../src/components/store/account/ResetPasswordForm.tsx) | Choosing the new password |
+| [src/app/[locale]/(store)/forgot-password/page.tsx](../../src/app/[locale]/(store)/forgot-password/page.tsx), [ForgotPasswordForm.tsx](../../src/components/store/account/ForgotPasswordForm.tsx) | Asking for a link |
+| [src/app/[locale]/(store)/reset-password/page.tsx](../../src/app/[locale]/(store)/reset-password/page.tsx), [ResetPasswordForm.tsx](../../src/components/store/account/ResetPasswordForm.tsx) | Choosing the new password |
 | [src/emails/password-reset.tsx](../../src/emails/password-reset.tsx), [src/emails/_parts/Notice.tsx](../../src/emails/_parts/Notice.tsx) | The email, and the short-email layout it shares with the welcome email |
 | [src/components/ui/useFields.ts](../../src/components/ui/useFields.ts), [SubmitButton.tsx](../../src/components/ui/SubmitButton.tsx), [AccountFrame.tsx](../../src/components/store/account/AccountFrame.tsx) | Shared form pieces |
 | [prisma/migrations/20261230000000_password_resets/](../../prisma/migrations/20261230000000_password_resets/migration.sql) | The `password_resets` table |

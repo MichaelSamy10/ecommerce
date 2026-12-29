@@ -625,5 +625,53 @@
     "done": "Return requested",
     "closed": "These items can’t be returned any more",
     "failed": "Something went wrong. Check your connection and try again."
+  },
+  "admin": {
+    "title": "Store admin",
+    "viewStore": "View store",
+    "signOut": "Sign out",
+    "menu": {
+      "dashboard": "Dashboard"
+    },
+    "signIn": {
+      "title": "Admin sign in",
+      "denied": "This account can’t open the admin panel. Sign in with an admin account."
+    },
+    "dashboard": {
+      "title": "Dashboard",
+      "counts": "To do and sales",
+      "toConfirm": "To confirm",
+      "toShip": "To ship",
+      "returns": "Returns to review",
+      "lowStock": "Low stock items",
+      "salesToday": "Sales today",
+      "salesMonth": "Sales this month",
+      "latest": "Latest orders",
+      "noOrders": "No orders yet",
+      "failed": "Couldn’t load"
+    },
+    "orders": {
+      "title": "Orders",
+      "number": "Order",
+      "date": "Date",
+      "customer": "Customer",
+      "governorate": "Governorate",
+      "payment": "Payment",
+      "total": "Total",
+      "status": "Status",
+      "cod": "Cash",
+      "card": "Card",
+      "paymentStatus": {
+        "pending": "Not paid yet",
+        "paid": "Paid",
+        "refunded": "Refunded",
+        "partially_refunded": "Partly refunded",
+        "failed": "Payment failed"
+      }
+    },
+    "errors": {
+      "signedOut": "You were signed out. Sign in again.",
+      "failed": "Something went wrong. Check your connection and try again."
+    }
   }
 }

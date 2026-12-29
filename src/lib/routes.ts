@@ -25,6 +25,15 @@ export const routes = {
   order: (token: string) => `/order?key=${token}`,
   returnItems: (token: string) => `/order/return?key=${token}`,
   orders: "/account/orders",
+  /** the admin panel (J-17) */
+  admin: {
+    home: "/admin",
+    signIn: "/admin/sign-in",
+    orders: (status?: string) => (status ? `/admin/orders?status=${status}` : "/admin/orders"),
+    order: (number: number) => `/admin/orders/${number}`,
+    returns: (status?: string) => (status ? `/admin/returns?status=${status}` : "/admin/returns"),
+    lowStock: "/admin/inventory?stock=low",
+  },
   returnsPolicy: "/returns-policy",
   privacyPolicy: "/privacy",
 } as const;

@@ -17,7 +17,7 @@ It needs a delivered order. Until the admin panel can mark one (J-20), use one o
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/order/return/page.tsx](../../src/app/[locale]/order/return/page.tsx), [ReturnForm.tsx](../../src/components/store/order/ReturnForm.tsx) | The form |
+| [src/app/[locale]/(store)/order/return/page.tsx](../../src/app/[locale]/(store)/order/return/page.tsx), [ReturnForm.tsx](../../src/components/store/order/ReturnForm.tsx) | The form |
 | [src/components/store/order/OrderReturns.tsx](../../src/components/store/order/OrderReturns.tsx) | Returns on the order page |
 | [src/lib/returns.ts](../../src/lib/returns.ts), [src/server/return-actions.ts](../../src/server/return-actions.ts), [returns.ts](../../src/server/returns.ts) | The rules, and saving a request |
 | [src/lib/shrink-photo.ts](../../src/lib/shrink-photo.ts), [src/server/photos.ts](../../src/server/photos.ts) | Photos made smaller in the browser, then checked and saved as WebP |

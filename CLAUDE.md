@@ -18,6 +18,7 @@ Bilingual web store for one Egyptian clothing shop (English default, Arabic RTL)
 ## Decisions since the handoff
 
 - **English is the default language** (overrides PRD A8 and the brief). URLs `/en/...` and `/ar/...`.
+- **J-16 (delete an account) is not built**: the user dropped it, with FR-021 and its dialog on S-17.
 - Hover effects ease in (short transition), never a sharp change.
 - "Daily Wear" is never translated. Every UI string lives in `messages/en.json` and `messages/ar.json`.
 - Logical CSS only (`ms-`, `pe-`, `start-`, `text-start`); `npm run lint` enforces it. Numbers, phones and emails stay LTR inside Arabic text.

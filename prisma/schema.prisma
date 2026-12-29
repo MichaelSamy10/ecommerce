@@ -412,6 +412,8 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime @map("expires_at")
   createdAt DateTime @default(now()) @map("created_at")
+  /// Kept up to date for admins only: they are signed out after 8 hours without a visit (FR-027)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
 
   @@index([userId])
   @@index([expiresAt])
