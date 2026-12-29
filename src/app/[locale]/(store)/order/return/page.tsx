@@ -9,6 +9,7 @@ import { routes } from "@/lib/routes";
 import { getOrderByToken } from "@/server/orders";
 import { ReturnForm } from "@/components/store/order/ReturnForm";
 import { StatusPage } from "@/components/store/StatusPage";
+import { Fresh } from "@/components/ui/Fresh";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("returnForm");
@@ -39,6 +40,7 @@ async function Return({ searchParams }: { searchParams: Promise<Record<string, s
         <h1 className="m-0 font-heading text-2xl font-semibold lg:text-[28px]">{t("title")}</h1>
         <p className="m-0 text-sm text-muted">{t("intro", { number: order.number })}</p>
       </div>
+      <Fresh>
       <ReturnForm
         token={token}
         card={order.paymentMethod === "card"}
@@ -51,6 +53,7 @@ async function Return({ searchParams }: { searchParams: Promise<Record<string, s
           finalSale: i.finalSale,
         }))}
       />
+      </Fresh>
     </div>
   );
 }

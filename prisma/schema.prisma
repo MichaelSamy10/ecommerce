@@ -79,7 +79,10 @@ model Product {
   productType    String?        @map("product_type")
   isFinalSale    Boolean        @default(false) @map("is_final_sale")
   status         ProductStatus  @default(draft)
+  /// For products on the store, the day they were first published: "New in" sorts by it (J-18)
   createdAt      DateTime       @default(now()) @map("created_at")
+  /// First time on the store. From then on its address (slug) doesn't change
+  publishedAt    DateTime?      @map("published_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
   variants       Variant[]
   images         ProductImage[]
@@ -162,7 +165,7 @@ model Order {
   accessToken       String?         @unique @map("access_token")
   /// One per Place order tap: a resent request finds the order already made (FR-016)
   checkoutKey       String?         @unique @map("checkout_key")
-  /// The account it belongs to (J-08). Empty for guests, and once the account is deleted (J-16)
+  /// The account it belongs to (J-08). Empty for guests
   userId            String?         @map("user_id")
   user              User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
   contactName       String          @map("contact_name")
@@ -406,12 +409,12 @@ model PasswordReset {
 /// A signed-in browser. The cookie holds a random token; only its hash is stored, so a copy of the
 /// database can't be used to sign in as someone.
 model Session {
-  id        Int      @id @default(autoincrement())
-  tokenHash String   @unique @map("token_hash")
-  userId    String   @map("user_id")
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  expiresAt DateTime @map("expires_at")
-  createdAt DateTime @default(now()) @map("created_at")
+  id         Int      @id @default(autoincrement())
+  tokenHash  String   @unique @map("token_hash")
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
   /// Kept up to date for admins only: they are signed out after 8 hours without a visit (FR-027)
   lastSeenAt DateTime @default(now()) @map("last_seen_at")
 

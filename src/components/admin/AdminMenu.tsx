@@ -11,6 +11,7 @@ const item = "flex min-h-11 items-center whitespace-nowrap rounded-control px-3.
 /** The panel's sections, in menu order. */
 const LINKS = [
   { key: "dashboard", href: routes.admin.home },
+  { key: "products", href: routes.admin.products },
 ] as const;
 
 /** The admin menu (S-27): a side column on desktop, a row that scrolls on phones. */

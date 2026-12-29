@@ -312,6 +312,7 @@ async function main() {
     const created = await prisma.product.create({
       data: {
         slug: p.slug,
+        publishedAt: new Date(),
         categoryId: categoryIds.get(p.category)!,
         nameAr: p.nameAr, nameEn: p.nameEn,
         descriptionAr: p.descriptionAr, descriptionEn: p.descriptionEn,
