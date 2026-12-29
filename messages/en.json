@@ -285,7 +285,8 @@
       "tooLong": "This is too long",
       "noDelivery": "We don’t deliver here yet",
       "password": "Use at least 8 characters",
-      "mismatch": "The passwords don’t match"
+      "mismatch": "The passwords don’t match",
+      "wrongPassword": "This isn’t your current password"
     },
     "deliverTo": "Deliver to",
     "edit": "Edit",
@@ -312,7 +313,10 @@
     "paymentFailedRetry": "Your cart is saved. Try again, or choose cash on delivery.",
     "paymentFailedRetryCardOnly": "Your cart is saved. Try again with the same or another card.",
     "gatewayError": "We couldn’t open the payment page. Nothing was charged. Try again in a moment.",
-    "codOff": "Cash on delivery isn’t available right now."
+    "codOff": "Cash on delivery isn’t available right now.",
+    "savedAddresses": "Your addresses",
+    "otherAddress": "Another address",
+    "lineSeparator": ", "
   },
   "confirmation": {
     "metaTitle": "Order confirmed",
@@ -392,7 +396,16 @@
   },
   "account": {
     "title": "My account",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "profile": "Profile",
+    "addresses": "Addresses",
+    "emailFixed": "You sign in with this email. It can’t be changed.",
+    "marketing": "Email me about new arrivals and offers",
+    "save": "Save",
+    "saved": "Saved",
+    "failed": "We couldn’t save this. Check your connection and try again.",
+    "changePassword": "Change password",
+    "currentPassword": "Current password"
   },
   "email": {
     "confirmSubject": "Your Daily Wear order #{number}",
@@ -462,5 +475,31 @@
     "expired": "This link has expired",
     "expiredText": "Reset links work once, for 1 hour. We can send you a new one.",
     "sendNew": "Send a new link"
+  },
+  "dialog": {
+    "close": "Close"
+  },
+  "addresses": {
+    "list": "Saved addresses",
+    "empty": "No saved addresses",
+    "add": "Add address",
+    "edit": "Edit",
+    "editFor": "Edit the address of {name}",
+    "editTitle": "Edit address",
+    "delete": "Delete",
+    "deleteFor": "Delete the address of {name}",
+    "deleteTitle": "Delete this address?",
+    "deleteConfirm": "Delete address",
+    "cancel": "Cancel",
+    "deleted": "Address deleted",
+    "default": "Default",
+    "setDefault": "Set as default",
+    "makeDefault": "Use as my default address",
+    "defaultSaved": "Default address changed",
+    "save": "Save address",
+    "saved": "Address saved",
+    "full": "You have the most addresses we can keep. Delete one first.",
+    "failed": "Something went wrong. Check your connection and try again.",
+    "separator": ", "
   }
 }

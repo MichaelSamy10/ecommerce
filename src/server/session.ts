@@ -17,7 +17,7 @@ async function readToken(): Promise<string | null> {
   return value && /^[A-Za-z0-9_-]{43}$/.test(value) ? value : null;
 }
 
-export type CurrentUser = { id: string; name: string; email: string; mobile: string };
+export type CurrentUser = { id: string; name: string; email: string; mobile: string; marketingOptIn: boolean };
 
 /**
  * The signed-in customer, or null for a guest. Reads the cookie, so use it inside <Suspense>.
@@ -28,11 +28,11 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   if (!token) return null;
   const session = await db.session.findUnique({
     where: { tokenHash: hashOf(token) },
-    select: { expiresAt: true, user: { select: { id: true, name: true, email: true, mobile: true, status: true } } },
+    select: { expiresAt: true, user: { select: { id: true, name: true, email: true, mobile: true, marketingOptIn: true, status: true } } },
   });
   if (!session || session.expiresAt < new Date() || session.user.status !== "active") return null;
-  const { id, name, email, mobile } = session.user;
-  return { id, name, email, mobile };
+  const { id, name, email, mobile, marketingOptIn } = session.user;
+  return { id, name, email, mobile, marketingOptIn };
 });
 
 /** Records a new session; give the returned token to `writeSession` once it is saved. */
@@ -58,6 +58,12 @@ export async function endSession(): Promise<void> {
   const token = await readToken();
   if (token) await db.session.deleteMany({ where: { tokenHash: hashOf(token) } });
   (await cookies()).delete(SESSION_COOKIE);
+}
+
+/** Signs the customer out everywhere except in this browser. */
+export async function endOtherSessions(userId: string): Promise<void> {
+  const token = await readToken();
+  await db.session.deleteMany({ where: { userId, ...(token && { tokenHash: { not: hashOf(token) } }) } });
 }
 
 export async function deleteExpiredSessions(): Promise<void> {

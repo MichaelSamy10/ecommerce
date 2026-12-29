@@ -15,6 +15,7 @@ export const routes = {
   checkoutReview: "/checkout/review",
   orderConfirmation: (token: string) => `/checkout/confirmation?order=${token}`,
   account: "/account",
+  addresses: "/account/addresses",
   signIn: "/sign-in",
   signUp: "/sign-up",
   forgotPassword: "/forgot-password",

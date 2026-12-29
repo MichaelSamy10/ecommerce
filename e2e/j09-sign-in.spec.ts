@@ -227,7 +227,7 @@ test("My account asks a guest to sign in first, and Create account keeps the way
   const create = page.getByRole("main").getByRole("link", { name: "Create account" });
   expect(new URL((await create.getAttribute("href"))!, "http://x").searchParams.get("next")).toBe("/account");
   await signIn(page, user.email);
-  await expect(page.getByRole("main")).toContainText(user.email);
+  await expect(input(page, "Email")).toHaveValue(user.email);
 });
 
 test("an email and password filled in before the page is ready are kept", async ({ page }) => {

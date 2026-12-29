@@ -98,7 +98,7 @@ test("signing up from the header returns to the same page, signed in, with the c
 
   // The account page shows the details; signing out ends the session. The cart stays on the account (J-09).
   await page.getByRole("banner").getByRole("link", { name: "My account" }).click();
-  await expect(page.getByRole("main")).toContainText(email);
+  await expect(input(page, "Email")).toHaveValue(email);
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByRole("banner").getByRole("link", { name: "Sign in" })).toBeVisible();
   await expect(page.getByRole("banner").getByRole("link", { name: "Cart", exact: true })).toBeVisible();
