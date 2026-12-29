@@ -47,6 +47,5 @@ next-env.d.ts
 
 /src/generated/prisma
 
-# design handoff (PRD + .dc.html mockups): local reference only, not part of the app
+# design mockups (.dc.html): local reference only, not part of the app
 /handoff/
-/Documents/

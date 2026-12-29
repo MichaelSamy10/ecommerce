@@ -1,6 +1,6 @@
 # Daily Wear
 
-Bilingual (English default, Arabic RTL) web store. The spec and design mockups (`handoff/`: `CLAUDE.md`, `docs/PRD.md`, `design/*.dc.html`) are a local reference only and are not in git; the site itself is the Next.js app in `src/`.
+Bilingual (English default, Arabic RTL) web store. The product spec is [docs/PRD.md](docs/PRD.md) and the original design brief is [docs/design-brief.md](docs/design-brief.md). The design mockups (`handoff/design/*.dc.html`) are a local reference only and are not in git; the site itself is the Next.js app in `src/`.
 
 What each journey added (pages, components, decisions): [docs/journeys/](docs/journeys/). Live site and how to deploy: [docs/deployment.md](docs/deployment.md).
 

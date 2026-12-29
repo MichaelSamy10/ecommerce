@@ -2,7 +2,6 @@
 .env*
 !.env.example
 /handoff/
-/Documents/
 /test-results/
 /playwright-report/
 /.next/
