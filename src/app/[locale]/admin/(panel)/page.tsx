@@ -36,10 +36,11 @@ async function Dashboard() {
   const tiles = [
     { label: t("toConfirm"), load: countToConfirm, href: routes.admin.orders("placed") },
     { label: t("toShip"), load: countToShip, href: routes.admin.orders("confirmed") },
-    { label: t("returns"), load: countReturnsToReview, href: routes.admin.returns("requested") },
+    // A number only: the page to handle returns (J-21) isn't built.
+    { label: t("returns"), load: countReturnsToReview },
     { label: t("lowStock"), load: countLowStock, href: routes.admin.lowStock },
-    { label: t("salesToday"), load: () => salesSince(cairoDayStart(now)).then(money) },
-    { label: t("salesMonth"), load: () => salesSince(cairoMonthStart(now)).then(money) },
+    { label: t("salesToday"), load: () => salesSince(cairoDayStart(now)).then(money), wide: true },
+    { label: t("salesMonth"), load: () => salesSince(cairoMonthStart(now)).then(money), wide: true },
   ];
   return (
     <>
@@ -47,7 +48,7 @@ async function Dashboard() {
         {tiles.map((tile) => (
           // Each loads by itself: one that fails doesn't take the others along (FR-034).
           <Suspense key={tile.label} fallback={<TileFallback label={tile.label} />}>
-            <Tile {...tile} wide={!tile.href} />
+            <Tile {...tile} />
           </Suspense>
         ))}
       </ul>

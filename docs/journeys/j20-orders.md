@@ -33,6 +33,7 @@ Place a cash order in the store, sign in at `/en/admin`, open To confirm on the 
 - **Orders waiting for a card payment** can't be cancelled by hand: they are cancelled by themselves after 15 minutes.
 - **A tracking number** can't be changed after Mark shipped. Add a note with the right one.
 - **Automatic lines in the history**, such as refunds, are in English in both languages.
+- **Returns can't be handled in the panel:** customers can ask for one (J-14) and the dashboard counts them, but the page to approve and refund them (J-21) isn't built. Settings (J-22) and customers (J-23) aren't either.
 - **Refunds were tested with a stand-in for Paymob**, not the real one yet.
 
 ## Checks

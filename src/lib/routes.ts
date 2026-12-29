@@ -32,7 +32,6 @@ export const routes = {
     orders: (status?: string) => (status ? `/admin/orders?status=${status}` : "/admin/orders"),
     order: (number: number) => `/admin/orders/${number}`,
     slip: (number: number) => `/admin/orders/${number}/slip`,
-    returns: (status?: string) => (status ? `/admin/returns?status=${status}` : "/admin/returns"),
     products: "/admin/products",
     newProduct: "/admin/products/new",
     product: (id: number) => `/admin/products/${id}`,
