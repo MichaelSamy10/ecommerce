@@ -632,7 +632,8 @@
     "signOut": "Sign out",
     "menu": {
       "dashboard": "Dashboard",
-      "products": "Products"
+      "products": "Products",
+      "inventory": "Inventory"
     },
     "signIn": {
       "title": "Admin sign in",
@@ -680,7 +681,9 @@
       "again": "Someone saved at the same moment. Try again.",
       "unfinished": "This product isn’t finished. Open it to see what’s missing.",
       "published": "Unpublish this product first",
-      "reserved": "Some of its items are in open orders. Finish those first."
+      "reserved": "Some of its items are in open orders. Finish those first.",
+      "stock": "Enter a whole number, 0 or more",
+      "stockChanged": "This stock changed meanwhile. Check the new number"
     },
     "search": "Search",
     "pages": "Pages",
@@ -815,6 +818,29 @@
       "stock": "Enter a whole number, 0 or more",
       "stockChanged": "The stock changed meanwhile. Reload the page",
       "reserved": "A removed colour or size is in open orders. Finish those first"
+    },
+    "inventory": {
+      "list": "Stock",
+      "searchLabel": "Search by name or SKU",
+      "show": "Show",
+      "all": "All items",
+      "low": "Low stock",
+      "out": "Out of stock",
+      "none": "No products yet",
+      "noMatch": "No items match",
+      "wellStocked": "All items are well stocked",
+      "product": "Product",
+      "colour": "Colour",
+      "size": "Size",
+      "sku": "SKU",
+      "onHand": "In stock",
+      "reserved": "Reserved",
+      "available": "Available",
+      "draft": "Draft",
+      "stockOf": "Stock of {name}",
+      "saveStock": "Save stock of {name}",
+      "save": "Save",
+      "saved": "Stock saved"
     }
   }
 }

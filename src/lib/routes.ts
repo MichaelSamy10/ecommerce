@@ -35,6 +35,7 @@ export const routes = {
     products: "/admin/products",
     newProduct: "/admin/products/new",
     product: (id: number) => `/admin/products/${id}`,
+    inventory: "/admin/inventory",
     lowStock: "/admin/inventory?stock=low",
   },
   returnsPolicy: "/returns-policy",
