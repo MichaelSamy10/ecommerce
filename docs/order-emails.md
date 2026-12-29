@@ -16,7 +16,8 @@ Branch `feature/order-emails` · PRD: FR-025, S-25
   - the customer, with tap-to-call phone and email links, and the address;
   - each item with photo, colour, size and SKU;
   - the total to collect, and when it was placed (Cairo time).
-- **No more `.emails/` folder.** Until an email service is connected, each email is only logged in the server terminal, e.g. `[email] order-100064 to j***@example.com (not sent: no email service yet)`.
+- **Emails are sent through [Resend](https://resend.com).** The key is `RESEND_API_KEY` in `.env.local` (never committed). The terminal logs each one: `[email] order-100072 sent to m***@gmail.com (Resend id …)`, or the reason it failed. Without the key (and in the browser tests) emails are only logged. The `.emails/` folder is gone.
+- **Sender**: `Daily Wear <onboarding@resend.dev>`, Resend's test address. It only delivers to the Gmail the Resend account was made with. Once a domain is verified in Resend, set `EMAIL_FROM="Daily Wear <orders@yourdomain>"` in `.env.local` and every shopper gets their emails.
 - **Preview**: `npm run email:dev` opens http://localhost:3002 with every email (English, Arabic and the store alert) filled with sample data. Product photos load from your dev server on port 3001, so start that first.
 - **Photos in emails**: Gmail and Outlook don't show SVG images, and the sample product images are SVG. So the emails use PNG copies in `public/images/email/products/`, made by `npm run email:images`. Run it again if you add SVG product images.
 
@@ -49,24 +50,33 @@ Folders starting with `_` are not listed in the preview.
 | File | Change |
 |---|---|
 | [src/server/order-emails.tsx](../src/server/order-emails.tsx) | Fills the templates from the order (renamed from `.ts`) |
-| [src/server/email.ts](../src/server/email.ts) | Logs the email instead of writing files. Connecting an email service changes only this file |
+| [src/server/email.ts](../src/server/email.ts) | Sends through Resend (one send per order email, even on retries); only logs without a key |
+| [playwright.config.ts](../playwright.config.ts) | Browser tests run without the Resend key, so their orders send nothing |
 | `messages/*.json` | The `email` section has the new texts in both languages |
-| `package.json` | `react-email` and `@react-email/ui` (preview, development only); `email:dev` and `email:images` scripts |
+| `package.json` | `react-email`, `resend`, and `@react-email/ui` (preview, development only); `email:dev` and `email:images` scripts |
 | [vitest.config.ts](../vitest.config.ts) | Also runs `.test.tsx` files |
 | [e2e/j06-checkout-cod.spec.ts](../e2e/j06-checkout-cod.spec.ts) | No longer looks for the email file |
 | `.gitignore` | `.emails/` removed |
 
 ## Decisions and known limits
 
-- **Nothing is actually sent yet.** Connecting an email service needs an account (see below). There is no retry for failed emails yet either.
+- **Only your own Gmail receives emails** until a domain is verified in Resend. There is no retry for failed emails yet.
+- **Vercel**: this folder is linked to the Vercel project `ecommerce` (`.vercel/`, not committed). It is not connected to GitHub and nothing is deployed. The Resend account was made at resend.com directly, because Resend's Vercel setup needs a real domain.
 - **Photos and links need a public web address.** They use `SITE_URL` from `.env`, which is `localhost` on your PC, so in a real inbox they only work once the site is online.
 - **Fonts**: the site's fonts (Alexandria, IBM Plex Sans Arabic) load in Apple Mail and on iPhone. Gmail and Outlook use a similar system font instead.
 - **Left and right in emails**: mail apps don't understand the logical CSS the site uses, so emails pick left or right alignment from the language. This is the only place in the code that does.
 - **Security audit**: `npm audit` lists `domutils`, used by `react-email` to make the plain-text copy. The problem is slowness on deeply nested HTML. Our emails are our own fixed templates, and anything a shopper types is escaped, so it can't be triggered. The patched version needs a newer `htmlparser2` that `react-email` doesn't support yet.
 
-## Next step: actually sending
+## Changing the design
 
-To send real emails we need an email service account. The plan is to install the Vercel command-line tool, sign in with your Vercel account, and choose a service from the Vercel Marketplace. If you already have an email service you'd like to use, tell me instead.
+1. Run `npm.cmd run dev` (for the photos) and `npm.cmd run email:dev`, then open http://localhost:3002.
+2. Edit the file for what you want to change:
+   - colours, fonts, the Daily Wear header, the footer: [src/emails/_parts/Shell.tsx](../src/emails/_parts/Shell.tsx) (`colors` and `fonts` at the top);
+   - the confirmation's layout: [src/emails/order-confirmation.tsx](../src/emails/order-confirmation.tsx);
+   - the store alert: [src/emails/store-order-alert.tsx](../src/emails/store-order-alert.tsx);
+   - the words, in both languages: the `email` section of `messages/en.json` and `messages/ar.json`.
+3. Save and check the preview (restart `email:dev` if it doesn't change). Check the Arabic one too.
+4. Run `npm.cmd test`: the email tests catch a broken template.
 
 ## Checks
 
