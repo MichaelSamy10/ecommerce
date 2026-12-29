@@ -31,11 +31,13 @@ export async function newUser(name: string, role: "customer" | "admin" = "custom
 }
 export const removeUser = (user: { id: string }) => sql("DELETE FROM users WHERE id = $1", [user.id]);
 
-export type TestOrder = { id: number; number: number; token: string; mobile: string; email: string; variantId: number };
+export type TestOrder = { id: number; number: number; token: string; mobile: string; email: string; variantId: number; total: number; gatewayRef: string };
 type OrderOptions = {
   user?: TestUser;
   status?: "placed" | "confirmed" | "shipped" | "delivered";
   payment?: "cod" | "card";
+  /** Paymob's transaction id for a card order: "refuse-once-…" and "down-…" make refunds fail */
+  gatewayRef?: string;
   /** the striped shirt dress in M is used by no other tests */
   slug?: string;
   size?: string;
@@ -50,7 +52,7 @@ const STEPS = ["placed", "confirmed", "shipped", "delivered"];
  * it ships, off the shelf afterwards. `removeOrder` gives the stock back.
  */
 export async function newOrder(o: OrderOptions = {}): Promise<TestOrder> {
-  const { user, status = "placed", payment = "cod", slug = "striped-shirt-dress", size = "M", quantity = 1, deliveredDaysAgo = 1 } = o;
+  const { user, status = "placed", payment = "cod", slug = "striped-shirt-dress", size = "M", quantity = 1, deliveredDaysAgo = 1, gatewayRef = "" } = o;
   const token = randomBytes(24).toString("base64url");
   const mobile = `010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
   const email = user?.email ?? `guest-${token.slice(0, 8).toLowerCase()}@example.com`;
@@ -75,11 +77,15 @@ export async function newOrder(o: OrderOptions = {}): Promise<TestOrder> {
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)`,
     [id, v.id, v.product_id, v.name_ar, v.name_en, v.colour_ar, v.colour_en, v.size, v.sku, v.price, quantity],
   );
+  const paid = gatewayRef + token;
+  if (payment === "card") {
+    await sql(`INSERT INTO payments (order_id, type, status, amount, reference, gateway_ref, updated_at) VALUES ($1, 'charge', 'succeeded', $2, $3, $4, now())`, [id, subtotal + 6000, `test-${token}`, paid]);
+  }
   for (let i = 0; i <= STEPS.indexOf(status); i++) {
     await sql(`INSERT INTO order_events (order_id, from_status, to_status, actor) VALUES ($1, $2::"OrderStatus", $3::"OrderStatus", 'system')`, [id, STEPS[i - 1] ?? null, STEPS[i]]);
   }
   await sql(`UPDATE variants SET ${STEPS.indexOf(status) >= 2 ? "stock_on_hand = stock_on_hand - $2" : "stock_reserved = stock_reserved + $2"} WHERE id = $1`, [v.id, quantity]);
-  return { id, number, token, mobile, email, variantId: v.id };
+  return { id, number, token, mobile, email, variantId: v.id, total: subtotal + 6000, gatewayRef: paid };
 }
 
 export async function removeOrder(order: TestOrder) {

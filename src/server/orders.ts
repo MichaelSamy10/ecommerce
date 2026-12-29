@@ -51,6 +51,8 @@ export type OrderSummary = {
   total: number;
   paymentMethod: "cod" | "card";
   paymentStatus: string;
+  /** a code: from lib/cancel, or payment_failed, payment_expired, replaced */
+  cancelReason: string | null;
   /** card orders waiting for the gateway: when the 15 minutes run out (FR-017) */
   paymentExpiresAt: Date | null;
   /** a card payment still unconfirmed 2 minutes after the order was made */
@@ -111,6 +113,7 @@ export async function getOrderByToken(accessToken: string): Promise<OrderSummary
     reachedAt: Object.fromEntries(o.events.filter((e) => e.fromStatus !== e.toStatus).map((e) => [e.toStatus, e.createdAt])),
     trackingNumber: o.courierTrackingNo,
     paymentStatus: o.paymentStatus,
+    cancelReason: o.cancelReason,
     paymentExpiresAt: o.paymentExpiresAt,
     slowConfirming: o.status === "payment_pending" && Date.now() - o.createdAt.getTime() > 2 * 60_000,
     number: o.number,

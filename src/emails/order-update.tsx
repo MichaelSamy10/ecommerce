@@ -1,0 +1,50 @@
+import { createTranslator } from "next-intl";
+import type { Locale } from "@/i18n/routing";
+import { formatAmount } from "@/lib/money";
+import ar from "../../messages/ar.json";
+import en from "../../messages/en.json";
+import { Notice } from "./_parts/Notice";
+
+/** What happened to the order, with what the shopper needs to know about it. */
+export type OrderNews = { kind: "cancelled"; /** card money: given back, or still to be */ refund?: { amount: number; done: boolean } };
+
+export type OrderUpdateProps = {
+  locale: Locale;
+  siteUrl: string;
+  number: number;
+  name: string;
+  orderUrl: string;
+  storePhone: string | null;
+  news: OrderNews;
+};
+
+const translator = (locale: Locale) => createTranslator({ locale, messages: locale === "ar" ? ar : en });
+
+export const orderUpdateSubject = (locale: Locale, news: OrderNews, number: number) => translator(locale)(`orderEmail.${news.kind}.subject`, { number });
+
+/** A short email about one order: cancelled (J-13), and later its next steps (S-25). */
+export default function OrderUpdate({ locale, siteUrl, number, name, orderUrl, storePhone, news }: OrderUpdateProps) {
+  const t = translator(locale);
+  const money = (amount: number) => t("money.amount", { amount: formatAmount(amount) });
+  const text = [t(`orderEmail.${news.kind}.text`, { number })];
+  if (news.kind === "cancelled" && news.refund) text.push(t(news.refund.done ? "orderEmail.refundDone" : "orderEmail.refundSoon", { amount: money(news.refund.amount) }));
+  return (
+    <Notice
+      {...{ locale, siteUrl, storePhone, name, text }}
+      preview={text[0]}
+      heading={t(`orderEmail.${news.kind}.heading`)}
+      button={{ label: t("email.viewOrder"), href: orderUrl }}
+      reason={t("email.footerReason")}
+    />
+  );
+}
+
+OrderUpdate.PreviewProps = {
+  locale: "en",
+  siteUrl: "http://localhost:3001",
+  number: 100245,
+  name: "Mariam Ahmed",
+  orderUrl: "http://localhost:3001/en/order?key=preview",
+  storePhone: null,
+  news: { kind: "cancelled", refund: { amount: 201000, done: true } },
+} satisfies OrderUpdateProps as OrderUpdateProps;

@@ -9,6 +9,7 @@ const PORT = Number(process.env.FAKE_PAYMOB_PORT ?? 3199);
 const SECRET_KEY = "test-secret-key";
 const HMAC_SECRET = "test-hmac-secret";
 const intentions = new Map(); // client_secret → intention
+const refunds = new Map(); // transaction id → amounts asked back
 let nextId = 900000;
 
 const ORDER = [
@@ -91,6 +92,20 @@ createServer(async (req, res) => {
       intentions.set(clientSecret, intention);
       return send(res, 201, { id: intention.id, intention_order_id: intention.orderId, client_secret: clientSecret, special_reference: body.special_reference });
     }
+
+    // Refund, as POST https://accept.paymob.com/api/acceptance/void_refund/refund. A transaction
+    // named "refuse-once-…" is refused the first time, and "down-…" gets no clear answer.
+    if (req.method === "POST" && url.pathname === "/api/acceptance/void_refund/refund") {
+      if (req.headers.authorization !== `Token ${SECRET_KEY}`) return send(res, 401, { detail: "Invalid token" });
+      const { transaction_id: id, amount_cents: amount } = JSON.parse(await readBody(req));
+      const tries = (refunds.get(id) ?? []).concat(amount);
+      refunds.set(id, tries);
+      if (String(id).startsWith("down-")) return send(res, 503, { detail: "down" });
+      if (String(id).startsWith("refuse-once-") && tries.length === 1) return send(res, 400, { message: "Insufficient balance" });
+      return send(res, 201, { id: nextId++, success: true, pending: false, amount_cents: amount, is_refund: true });
+    }
+    // For tests: the amounts asked back for one transaction.
+    if (req.method === "GET" && url.pathname === "/test/refunds") return send(res, 200, refunds.get(url.searchParams.get("id")) ?? []);
 
     // The hosted payment page: https://eg.checkout.paymob.com/?publicKey=…&clientSecret=…
     if (req.method === "GET" && url.pathname === "/") {

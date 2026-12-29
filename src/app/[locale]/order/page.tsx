@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/dates";
 import { getOrderByToken, orderAddressLines } from "@/server/orders";
 import { getPublicStoreInfo } from "@/server/settings";
 import { RefreshWhilePending } from "@/components/store/checkout/RefreshWhilePending";
+import { CancelOrder } from "@/components/store/order/CancelOrder";
 import { OrderAddress, OrderCard, OrderTimeline, OrderTotals } from "@/components/store/order/OrderParts";
 import { StatusPage } from "@/components/store/StatusPage";
 
@@ -56,6 +57,7 @@ async function Order({ searchParams }: { searchParams: Promise<Record<string, st
             </span>
           </p>
         )}
+        {order.status === "shipped" && <p className="m-0 leading-relaxed text-ink-soft">{t("shippedNote")}</p>}
       </OrderCard>
       <OrderCard id="order-summary" title={tc("summary")}>
         <OrderTotals order={order} photos />
@@ -63,6 +65,7 @@ async function Order({ searchParams }: { searchParams: Promise<Record<string, st
       <OrderCard id="order-address" title={tc("deliverTo")}>
         <OrderAddress order={order} lines={orderAddressLines(order.address, locale)} />
       </OrderCard>
+      {(order.status === "placed" || order.status === "confirmed") && <CancelOrder token={key as string} paidByCard={order.paymentStatus === "paid"} />}
       {(store.phone || store.email) && (
         <OrderCard id="order-help" title={t("help")}>
           <p className="m-0 flex flex-wrap gap-x-5 gap-y-1">
