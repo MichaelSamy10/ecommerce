@@ -1,0 +1,9 @@
+# Not uploaded when deploying with the Vercel CLI
+.env*
+!.env.example
+/handoff/
+/test-results/
+/playwright-report/
+/.next/
+/node_modules/
+/src/generated/

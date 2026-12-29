@@ -1,5 +1,7 @@
 # J-06 · Checkout with cash on delivery
 
+> **Changed since:** emails are no longer saved to a `.emails/` folder. They are React Email templates now, previewed with `npm run email:dev`, and only logged until an email service is connected. See [order-emails.md](../order-emails.md).
+
 Branch `journey/j06-checkout-cod` · PRD: J-06, S-08, S-09, S-11, FR-011 to FR-014, FR-016, FR-025
 
 ## What's new

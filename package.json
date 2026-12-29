@@ -11,6 +11,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "next build && playwright test",
+    "email:dev": "email dev --dir src/emails --port 3002",
+    "email:images": "node scripts/email-images.mjs",
     "postinstall": "prisma generate",
     "db:start": "pg_ctl -D %LOCALAPPDATA%\\DailyWear\\pgdata -l %LOCALAPPDATA%\\DailyWear\\postgres.log start",
     "db:stop": "pg_ctl -D %LOCALAPPDATA%\\DailyWear\\pgdata stop",
@@ -26,11 +28,14 @@
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "react-email": "^6.11.23",
+    "resend": "^6.51.2",
     "server-only": "^0.0.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
+    "@react-email/ui": "^6.11.23",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",
     "@types/pg": "^8.23.1",

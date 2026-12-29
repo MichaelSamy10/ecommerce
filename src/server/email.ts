@@ -1,31 +1,34 @@
 import "server-only";
-import { mkdir, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { Resend } from "resend";
 
 export type Email = { to: string; subject: string; html: string; text: string; tag: string };
 
+// Resend's shared test address works without a domain, but only delivers to the address the Resend
+// account was made with. Set EMAIL_FROM (e.g. "Daily Wear <orders@yourdomain>") once a domain is
+// verified in Resend, and every shopper gets their emails.
+const from = process.env.EMAIL_FROM ?? "Daily Wear <onboarding@resend.dev>";
+const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
+
 /**
- * Sends a transactional email (S-25). There is no email service yet, so each email is written to
- * the .emails folder (one .html and one .txt file) and logged. Connecting a provider later only
- * changes this function. It never throws: a failed email must not affect the order (NFR-010).
+ * Sends a transactional email (S-25) through Resend. Without RESEND_API_KEY (e.g. in tests) the
+ * email is only logged. The tag doubles as Resend's idempotency key, so a retry can't send the same
+ * email twice. It never throws: a failed email must not affect the order (NFR-010).
  */
 export async function sendEmail(email: Email): Promise<void> {
+  if (!resend) {
+    console.info(`[email] ${email.tag} to ${mask(email.to)} (not sent: RESEND_API_KEY is not set) · ${email.subject}`);
+    return;
+  }
   try {
-    const dir = path.join(process.cwd(), ".emails");
-    await mkdir(dir, { recursive: true });
-    const stamp = new Date().toISOString().replace(/[:.]/g, "-");
-    const base = path.join(dir, `${stamp}-${email.tag}`);
-    await writeFile(`${base}.html`, email.html, "utf8");
-    await writeFile(`${base}.txt`, `To: ${email.to}\nSubject: ${email.subject}\n\n${email.text}`, "utf8");
-    console.info(`[email] ${email.tag} to ${mask(email.to)} saved to ${base}.html`);
+    const { data, error } = await resend.emails.send(
+      { from, to: email.to, subject: email.subject, html: email.html, text: email.text },
+      { idempotencyKey: email.tag },
+    );
+    if (error) console.error(`[email] ${email.tag} to ${mask(email.to)} failed: ${error.name}: ${error.message}`);
+    else console.info(`[email] ${email.tag} sent to ${mask(email.to)} (Resend id ${data?.id})`);
   } catch (e) {
     console.error(`[email] could not send ${email.tag} to ${mask(email.to)}`, e);
   }
-}
-
-/** Escapes text for HTML email bodies. */
-export function esc(value: string): string {
-  return value.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
 /** Logs show "m***@example.com", not the shopper's full address. */

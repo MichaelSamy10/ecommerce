@@ -13,6 +13,8 @@ export default defineConfig({
     command: `npx next start -p ${PORT}`,
     url: `http://localhost:${PORT}/en`,
     reuseExistingServer: !process.env.CI,
+    // Tests place real orders: keep their emails from going out through Resend.
+    env: { RESEND_API_KEY: "" },
     timeout: 60_000,
   },
 });
