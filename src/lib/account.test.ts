@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { afterSignUp, checkSignUp, safeNext } from "./account";
+import { afterSignUp, checkSignIn, checkSignUp, safeNext } from "./account";
 import { hashPassword, verifyPassword } from "./password";
 
 const good = { name: "Mariam Ahmed", email: " Mariam@Example.com ", mobile: "٠١٠ ١٢٣٤ ٥٦٧٨", password: "a good one" };
@@ -24,6 +24,16 @@ describe("sign-up details (FR-018)", () => {
       ok: false,
       errors: { name: "required", email: "required", mobile: "required", password: "required" },
     });
+  });
+});
+
+describe("sign-in details (J-09)", () => {
+  it("cleans the email as at sign-up, and says nothing about a short password", () => {
+    expect(checkSignIn({ email: " Mariam@Example.com ", password: "abc" })).toEqual({
+      ok: true,
+      value: { email: "mariam@example.com", password: "abc" },
+    });
+    expect(checkSignIn({ email: "", password: "" })).toEqual({ ok: false, errors: { email: "required", password: "required" } });
   });
 });
 

@@ -17,6 +17,7 @@ export const routes = {
   account: "/account",
   signIn: "/sign-in",
   signUp: "/sign-up",
+  forgotPassword: "/forgot-password",
   trackOrder: "/track",
   returnsPolicy: "/returns-policy",
   privacyPolicy: "/privacy",

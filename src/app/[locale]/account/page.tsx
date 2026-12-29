@@ -29,7 +29,7 @@ export default async function AccountPage() {
 async function Details() {
   const locale = (await localeParam()) as Locale;
   const [user, t, tc] = await Promise.all([getCurrentUser(), getTranslations("account"), getTranslations("checkout")]);
-  if (!user) redirect({ href: { pathname: routes.signUp, query: { next: routes.account } }, locale });
+  if (!user) redirect({ href: { pathname: routes.signIn, query: { next: routes.account } }, locale });
   const rows = [
     { label: tc("name"), value: user.name },
     { label: tc("email"), value: <span dir="ltr">{user.email}</span> },

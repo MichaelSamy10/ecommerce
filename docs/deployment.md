@@ -34,7 +34,7 @@ It is separate from the database on your PC: orders placed on the live site are 
 - To browse it: `vercel integration open prisma` opens Prisma Console.
 - It was loaded with the sample data from `prisma/seed.ts` (11 products, 27 governorates, 24 sample orders). **Don't run the seed on it again**: it deletes everything first, including real orders.
 
-**Not applied online yet:** `20261229160000_card_payments` (J-07) and `20261229210000_accounts` (J-08). Apply both before pushing `main`: placing an order needs them.
+**Not applied online yet:** `20261229230000_sign_in_attempts` and `20261229230500_cart_lowered_from` (J-09). Apply both before pushing `main`: signing in and the cart need them. Everything up to J-08 was applied on 29 December 2026.
 
 ## Settings on the Vercel project
 

@@ -6,7 +6,7 @@ import { Link, redirect } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { formatAmount } from "@/lib/money";
 import { routes } from "@/lib/routes";
-import { loadCart, readCartToken } from "@/server/cart";
+import { loadCart, readCartToken, readyForCheckout } from "@/server/cart";
 import { codAllowed, getPaymentSettings, getShippingZones, readDelivery } from "@/server/checkout";
 import { orderAddressLines } from "@/server/orders";
 import { CheckoutFrame, SummaryBox, SummaryRow } from "@/components/store/checkout/CheckoutParts";
@@ -39,14 +39,14 @@ async function Review({ searchParams }: { searchParams: Promise<Record<string, s
   const locale = (await localeParam()) as Locale;
   const token = await readCartToken();
   const [cart, delivery, zones, settings, t, tm] = await Promise.all([
-    loadCart(token),
+    loadCart(token, { save: false }),
     readDelivery(token),
     getShippingZones(),
     getPaymentSettings(),
     getTranslations("checkout"),
     getTranslations("money"),
   ]);
-  if (cart.lines.length === 0 || cart.blocked) redirect({ href: routes.cart, locale });
+  if (!readyForCheckout(cart)) redirect({ href: routes.cart, locale });
   const zone = zones.find((z) => z.code === delivery?.governorate);
   if (!delivery || !zone?.active) redirect({ href: routes.checkout, locale });
 
