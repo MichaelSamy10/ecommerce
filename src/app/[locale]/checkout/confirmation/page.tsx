@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { formatAmount } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { getOrderByToken, orderAddressLines } from "@/server/orders";
+import { RefreshWhilePending } from "@/components/store/checkout/RefreshWhilePending";
 import { StatusPage } from "@/components/store/StatusPage";
 import { Icon } from "@/components/ui/Icon";
 
@@ -16,7 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), robots: { index: false, follow: false }, referrer: "no-referrer" };
 }
 
-/** Order confirmation (S-11, J-06), opened from Place order or the confirmation email: ?order=<secret>. */
+/**
+ * Order confirmation (S-11, J-06, J-07), opened from Place order, the return from the card payment
+ * page, or the confirmation email: ?order=<secret>. A card payment the gateway hasn't confirmed yet
+ * shows "Confirming your payment" and checks again every 5 seconds.
+ */
 export default function ConfirmationPage({ searchParams }: PageProps<"/[locale]/checkout/confirmation">) {
   return (
     <Suspense fallback={<div className="mx-auto h-[600px] max-w-[640px] animate-pulse" />}>
@@ -39,23 +44,33 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
 
   const money = (p: number) => tm("amount", { amount: formatAmount(p) });
   const reached = STEPS.indexOf(order.status as (typeof STEPS)[number]);
+  const confirming = order.status === "payment_pending";
 
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-3 px-4 pb-12 pt-8 lg:pb-16 lg:pt-12">
-      <section className="flex flex-col items-center gap-2.5 pb-4 text-center">
-        <span className="flex h-16 w-16 items-center justify-center rounded-full bg-accent text-white">
-          <Icon name="check" size={32} />
+      {confirming && order.paymentExpiresAt && <RefreshWhilePending until={order.paymentExpiresAt.getTime() + 60_000} />}
+      <section className="flex flex-col items-center gap-2.5 pb-4 text-center" aria-live="polite">
+        <span
+          className={`flex h-16 w-16 items-center justify-center rounded-full ${confirming ? "bg-accent-soft text-accent" : "bg-accent text-white"}`}
+        >
+          <Icon name={confirming ? "refresh" : "check"} size={32} className={confirming ? "animate-spin [animation-duration:2s]" : undefined} />
         </span>
-        <h1 className="m-0 mt-1.5 font-heading text-2xl font-semibold lg:text-[28px]">{t("heading")}</h1>
+        <h1 className="m-0 mt-1.5 font-heading text-2xl font-semibold lg:text-[28px]" data-testid="confirmation-heading">
+          {confirming ? t("pendingHeading") : t("heading")}
+        </h1>
         <p className="m-0 text-[15px] text-ink-soft">
           {t("orderNumber")}{" "}
           <span className="font-semibold text-ink" dir="ltr" data-testid="order-number">
             #{order.number}
           </span>
         </p>
-        <p className="m-0 text-sm leading-[1.7] text-muted">
-          {t("callYou", { mobile: ltr(order.mobile) })} {t("emailSent", { email: ltr(order.email) })}
-        </p>
+        {confirming ? (
+          <p className="m-0 text-sm leading-[1.7] text-muted">{order.slowConfirming ? t("pendingSlow") : t("pendingText")}</p>
+        ) : (
+          <p className="m-0 text-sm leading-[1.7] text-muted">
+            {t("callYou", { mobile: ltr(order.mobile) })} {t("emailSent", { email: ltr(order.email) })}
+          </p>
+        )}
       </section>
 
       <section aria-labelledby="order-status" className={card}>
@@ -63,7 +78,12 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
           {t("status")}
         </h2>
         {order.status === "cancelled" ? (
-          <p className="m-0 font-semibold text-sale">{t("cancelled")}</p>
+          <>
+            <p className="m-0 font-semibold text-sale">{t("cancelled")}</p>
+            {order.paymentStatus === "paid" && <p className="m-0 text-ink-soft">{t("paidAfterCancel")}</p>}
+          </>
+        ) : confirming ? (
+          <p className="m-0 font-semibold text-accent">{t("paymentPending")}</p>
         ) : (
           <ol className="m-0 grid list-none grid-cols-4 gap-1 p-0 text-center text-xs">
             {STEPS.map((s, i) => (
@@ -94,7 +114,7 @@ async function Confirmation({ searchParams }: { searchParams: Promise<Record<str
           <span className="whitespace-nowrap">{money(order.shippingFee)}</span>
         </div>
         <div className="flex justify-between gap-4 border-t border-line pt-2.5 text-base font-semibold">
-          <span>{order.paymentMethod === "cod" ? t("totalCod") : t("totalCard")}</span>
+          <span>{order.paymentMethod === "cod" ? t("totalCod") : order.paymentStatus === "paid" ? t("paidByCard") : t("totalCard")}</span>
           <span className="whitespace-nowrap">{money(order.total)}</span>
         </div>
       </section>

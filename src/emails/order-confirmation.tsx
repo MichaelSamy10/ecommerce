@@ -21,6 +21,8 @@ export type OrderConfirmationProps = {
   /** The confirmation page, with the order's secret code */
   orderUrl: string;
   storePhone: string | null;
+  /** card orders are emailed once paid (J-07); cash on delivery when placed */
+  paymentMethod?: "cod" | "card";
 };
 
 // Phone numbers and order numbers read left to right inside Arabic text.
@@ -28,7 +30,7 @@ const ltr = (value: string | number) => `\u2066${value}\u2069`;
 
 /** Sent to the shopper when a cash on delivery order is placed (FR-025, S-25), in their language. */
 export default function OrderConfirmation(props: OrderConfirmationProps) {
-  const { locale, siteUrl, number, name, mobile, items, subtotal, shippingFee, total, governorate, addressLines, orderUrl, storePhone } =
+  const { locale, siteUrl, number, name, mobile, items, subtotal, shippingFee, total, governorate, addressLines, orderUrl, storePhone, paymentMethod = "cod" } =
     props;
   const messages = locale === "ar" ? ar : en;
   const t = createTranslator({ locale, messages, namespace: "email" });
@@ -79,7 +81,7 @@ export default function OrderConfirmation(props: OrderConfirmationProps) {
       {/* What happens next */}
       <Section style={{ marginTop: 28, backgroundColor: colors.accentSoft, borderRadius: 12, padding: "18px 20px" }}>
         <SectionTitle align={start}>{t("nextTitle")}</SectionTitle>
-        {[t("nextCall", { mobile: ltr(mobile) }), t("nextShip"), t("nextPay", { total: money(total) })].map((step, i) => (
+        {[t("nextCall", { mobile: ltr(mobile) }), t("nextShip"), paymentMethod === "card" ? t("nextPaid", { total: money(total) }) : t("nextPay", { total: money(total) })].map((step, i) => (
           <Row key={i} style={{ marginTop: i ? 10 : 0 }}>
             <Column width={32} style={{ width: 32, verticalAlign: "top" }}>
               <table role="presentation" cellPadding={0} cellSpacing={0}>
@@ -144,7 +146,7 @@ export default function OrderConfirmation(props: OrderConfirmationProps) {
           ))}
         </Text>
         <Text style={{ margin: "14px 0 0", fontSize: 13, fontWeight: 600, color: colors.muted, textAlign: start }}>{t("paymentTitle")}</Text>
-        <Text style={{ margin: "4px 0 0", fontSize: 14, lineHeight: "22px", textAlign: start }}>{t("paymentCod")}</Text>
+        <Text style={{ margin: "4px 0 0", fontSize: 14, lineHeight: "22px", textAlign: start }}>{paymentMethod === "card" ? t("paymentCard") : t("paymentCod")}</Text>
       </Section>
 
       <Section style={{ marginTop: 28, textAlign: "center" }}>

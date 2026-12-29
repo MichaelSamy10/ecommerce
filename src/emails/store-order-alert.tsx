@@ -16,11 +16,13 @@ export type StoreOrderAlertProps = {
   items: { name: string; colour: string; size: string; sku: string; quantity: number; lineTotal: Piastres; image: string | null }[];
   shippingFee: Piastres;
   total: Piastres;
+  /** card: already paid, nothing for the courier to collect */
+  paymentMethod?: "cod" | "card";
 };
 
 /** The new-order alert to the store's email (FR-025). Always English: it's for staff. */
 export default function StoreOrderAlert(props: StoreOrderAlertProps) {
-  const { siteUrl, number, placedAt, name, mobile, email, governorate, addressLines, items, shippingFee, total } = props;
+  const { siteUrl, number, placedAt, name, mobile, email, governorate, addressLines, items, shippingFee, total, paymentMethod = "cod" } = props;
   const t = createTranslator({ locale: "en", messages: en, namespace: "email" });
   const tm = createTranslator({ locale: "en", messages: en, namespace: "money" });
   const money = (p: Piastres) => tm("amount", { amount: formatAmount(p) });
@@ -75,7 +77,7 @@ export default function StoreOrderAlert(props: StoreOrderAlertProps) {
           <Column style={{ fontSize: 14, textAlign: "right" }}>{money(shippingFee)}</Column>
         </Row>
         <Row style={{ marginTop: 6 }}>
-          <Column style={{ fontSize: 17, fontWeight: 700 }}>{t("alertTotal")}</Column>
+          <Column style={{ fontSize: 17, fontWeight: 700 }}>{paymentMethod === "card" ? t("alertTotalPaid") : t("alertTotal")}</Column>
           <Column style={{ fontSize: 17, fontWeight: 700, textAlign: "right" }}>{money(total)}</Column>
         </Row>
       </Section>

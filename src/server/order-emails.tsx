@@ -61,6 +61,7 @@ export async function sendOrderEmails(orderId: number): Promise<void> {
         addressLines={orderAddressLines(address, locale)}
         orderUrl={new URL(`/${locale}${routes.orderConfirmation(order.accessToken ?? "")}`, siteUrl).toString()}
         storePhone={settings?.phone ?? null}
+        paymentMethod={order.paymentMethod}
       />
     );
     const t = createTranslator({ locale, messages: messages[locale], namespace: "email" });
@@ -96,6 +97,7 @@ export async function sendOrderEmails(orderId: number): Promise<void> {
         }))}
         shippingFee={order.shippingFee}
         total={order.total}
+        paymentMethod={order.paymentMethod}
       />
     );
     const s = createTranslator({ locale: "en", messages: en, namespace: "email" });

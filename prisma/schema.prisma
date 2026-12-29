@@ -180,12 +180,16 @@ model Order {
   codCollected      Boolean       @default(false) @map("cod_collected")
   placedAt          DateTime?     @map("placed_at")
   deliveredAt       DateTime?     @map("delivered_at")
+  /// A card order not confirmed by the gateway by then is cancelled and its stock released (FR-017)
+  paymentExpiresAt  DateTime?     @map("payment_expires_at")
   createdAt         DateTime      @default(now()) @map("created_at")
   updatedAt         DateTime      @updatedAt @map("updated_at")
   items             OrderItem[]
   events            OrderEvent[]
+  payments          Payment[]
 
   @@index([status, placedAt])
+  @@index([status, paymentExpiresAt])
   @@map("orders")
 }
 
@@ -265,4 +269,44 @@ model CartItem {
 
   @@unique([cartId, variantId])
   @@map("cart_items")
+}
+
+enum PaymentType {
+  charge
+  refund
+}
+
+enum PaymentAttemptStatus {
+  pending
+  succeeded
+  failed
+}
+
+/// One card payment attempt through the gateway (J-07, FR-015). Card numbers are never stored.
+model Payment {
+  id             Int                  @id @default(autoincrement())
+  orderId        Int                  @map("order_id")
+  order          Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type           PaymentType          @default(charge)
+  status         PaymentAttemptStatus @default(pending)
+  amount         Int
+  /// Our reference sent to the gateway (Paymob special_reference); it comes back as merchant_order_id
+  reference      String               @unique
+  /// The gateway's intention id and its order id (intention_order_id)
+  intentionId    String?              @map("intention_id")
+  gatewayOrderId String?              @map("gateway_order_id")
+  /// The gateway's transaction id, once it reports a result
+  gatewayRef     String?              @map("gateway_ref")
+  /// The hosted payment page for this attempt, so a second tap reuses it
+  checkoutUrl    String?              @map("checkout_url")
+  /// The cart that started the payment: emptied once it is paid, kept if it fails
+  cartToken      String?              @map("cart_token")
+  /// The gateway's last callback, verified, without card data beyond its masked last digits
+  rawResponse    Json?                @map("raw_response")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  @@index([orderId])
+  @@index([cartToken])
+  @@map("payments")
 }

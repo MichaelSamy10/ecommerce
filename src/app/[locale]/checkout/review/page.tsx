@@ -10,7 +10,10 @@ import { loadCart, readCartToken } from "@/server/cart";
 import { codAllowed, getPaymentSettings, getShippingZones, readDelivery } from "@/server/checkout";
 import { orderAddressLines } from "@/server/orders";
 import { CheckoutFrame, SummaryBox, SummaryRow } from "@/components/store/checkout/CheckoutParts";
+import { PaymentOptions, PaymentProvider } from "@/components/store/checkout/PaymentChoice";
 import { PlaceOrderButton } from "@/components/store/checkout/PlaceOrderButton";
+import { cardConfigured } from "@/server/paymob";
+import { waitingPayment } from "@/server/payments";
 import { Photo } from "@/components/ui/Photo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,12 +21,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), robots: { index: false, follow: false } };
 }
 
-/** Checkout step 2: payment and review (S-09, J-06). */
-export default function ReviewPage() {
+/** Checkout step 2: payment and review (S-09, J-06, J-07). `?payment=failed` after a declined card. */
+export default function ReviewPage({ searchParams }: PageProps<"/[locale]/checkout/review">) {
   return (
     <CheckoutFrame step={2}>
       <Suspense fallback={<div className="h-[640px] flex-1 animate-pulse rounded-card bg-surface" />}>
-        <Review />
+        <Review searchParams={searchParams} />
       </Suspense>
     </CheckoutFrame>
   );
@@ -31,7 +34,8 @@ export default function ReviewPage() {
 
 const card = "flex flex-col gap-3 rounded-card bg-surface p-4 lg:p-6";
 
-async function Review() {
+async function Review({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const failed = (await searchParams).payment === "failed";
   const locale = (await localeParam()) as Locale;
   const token = await readCartToken();
   const [cart, delivery, zones, settings, t, tm] = await Promise.all([
@@ -49,11 +53,20 @@ async function Review() {
   const money = (p: number) => tm("amount", { amount: formatAmount(p) });
   const total = cart.subtotal + zone.fee;
   const cod = codAllowed(settings, total);
+  const cardOn = settings.cardEnabled && cardConfigured();
+  // Back from the payment page: Card stays chosen, and Pay now reopens the same payment.
+  const returning = cardOn && token ? (await waitingPayment(token)) !== null : false;
   const address = orderAddressLines({ ...delivery, governorate: zone.name }, locale);
 
   return (
-    <>
+    <PaymentProvider initial={(failed || returning) && cardOn ? "card" : cod ? "cod" : cardOn ? "card" : null}>
       <div className="flex min-w-0 flex-1 flex-col gap-3 lg:max-w-[720px] lg:gap-4">
+        {failed && (
+          <div role="alert" className="flex flex-col gap-1 rounded-card bg-warn-soft p-4 text-sm text-warn-ink">
+            <strong className="text-[15px]">{t("paymentFailed")}</strong>
+            <span>{cod ? t("paymentFailedRetry") : t("paymentFailedRetryCardOnly")}</span>
+          </div>
+        )}
         <section aria-labelledby="deliver-to" className={`${card} gap-1.5`}>
           <div className="flex items-center justify-between gap-4">
             <h2 id="deliver-to" className="m-0 text-[15px] font-semibold lg:text-base">
@@ -100,43 +113,11 @@ async function Review() {
           </ul>
         </section>
 
-        <fieldset className="m-0 flex flex-col gap-2.5 border-0 p-0">
-          <legend className="px-1 pb-2.5 text-[15px] font-semibold lg:text-base">{t("paymentMethod")}</legend>
-          <label
-            className={`flex items-start gap-3 rounded-card border-2 bg-surface p-4 ${
-              cod ? "cursor-pointer border-accent" : "border-transparent opacity-60"
-            }`}
-          >
-            <input
-              type="radio"
-              name="payment"
-              value="cod"
-              defaultChecked={cod}
-              disabled={!cod}
-              className="mt-0.5 h-5 w-5 accent-accent"
-            />
-            <span className="flex flex-1 flex-col gap-0.5">
-              <span className="text-[15px] font-semibold">{t("cod")}</span>
-              <span className="text-[13px] text-muted">
-                {cod ? t("codText") : t("codOverLimit", { limit: money(settings.codLimit) })}
-              </span>
-            </span>
-          </label>
-          <label className="flex items-start gap-3 rounded-card border-2 border-transparent bg-surface p-4 opacity-60">
-            <input type="radio" name="payment" value="card" disabled className="mt-0.5 h-5 w-5 accent-accent" />
-            <span className="flex flex-1 flex-col gap-1.5">
-              <span className="text-[15px] font-semibold">{t("card")}</span>
-              <span className="text-[13px] text-muted">{t("cardSoon")}</span>
-              <span className="flex gap-1.5">
-                {["Visa", "Mastercard", "Meeza"].map((b) => (
-                  <span key={b} className="rounded-md border border-field px-2 py-0.5 text-[11px] font-semibold" dir="ltr">
-                    {b}
-                  </span>
-                ))}
-              </span>
-            </span>
-          </label>
-        </fieldset>
+        <PaymentOptions
+          cod={cod}
+          card={cardOn}
+          codNote={cod ? t("codText") : settings.codEnabled ? t("codOverLimit", { limit: money(settings.codLimit) }) : t("codOff")}
+        />
       </div>
 
       <SummaryBox
@@ -151,7 +132,7 @@ async function Review() {
         <p className="m-0 text-xs leading-relaxed text-muted">
           {t.rich("terms", { link: (chunks) => <Link href={routes.returnsPolicy}>{chunks}</Link> })}
         </p>
-        {cod ? (
+        {cod || cardOn ? (
           <PlaceOrderButton expectedTotal={total} />
         ) : (
           <p role="alert" className="m-0 text-sm font-semibold text-warn-ink">
@@ -159,6 +140,6 @@ async function Review() {
           </p>
         )}
       </SummaryBox>
-    </>
+    </PaymentProvider>
   );
 }

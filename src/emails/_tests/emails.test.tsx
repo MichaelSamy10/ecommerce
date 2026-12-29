@@ -58,6 +58,25 @@ describe("store order alert", () => {
   });
 });
 
+describe("card orders (J-07)", () => {
+  it("say the order is paid, with nothing to pay on delivery", async () => {
+    const { html } = await renderEmail(<OrderConfirmation {...OrderConfirmation.PreviewProps} paymentMethod="card" />);
+    expect(html).toContain("Paid by card.");
+    expect(html).toContain("You’ve paid 2,010 EGP by card, so there’s nothing to pay on delivery.");
+    expect(html).not.toContain("Cash on delivery");
+    expect(html).not.toContain("in cash");
+
+    const ar = await renderEmail(<OrderConfirmationArabic {...OrderConfirmationArabic.PreviewProps} paymentMethod="card" />);
+    expect(ar.html).toContain("تم الدفع بالبطاقة.");
+  });
+
+  it("tell the store there is nothing to collect", async () => {
+    const { html } = await renderEmail(<StoreOrderAlert {...StoreOrderAlert.PreviewProps} paymentMethod="card" />);
+    expect(html).toContain("Total paid by card");
+    expect(html).not.toContain("Total to collect");
+  });
+});
+
 describe("emailImageUrl", () => {
   it("points SVG product images to their PNG copies, as full addresses", () => {
     expect(emailImageUrl("/images/products/kids-tee-yellow.svg", "https://dailywear.example")).toBe(
