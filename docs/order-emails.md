@@ -1,6 +1,11 @@
-# Order emails with React Email
+# Order emails (React Email + Resend)
 
 Branch `feature/order-emails` · PRD: FR-025, S-25
+
+Two parts work together:
+
+- **[React Email](https://react.email) writes the email**: the design, photos, prices, both languages, and a plain-text copy. It runs inside the app, with no account.
+- **[Resend](https://resend.com) delivers it.** Gmail and Outlook distrust mail sent straight from an ordinary computer, so stores use a delivery service with trusted mail servers. Resend is that service here (it is made by the same team as React Email). Another service (SendGrid, Postmark, Amazon SES…) would only change [src/server/email.ts](../src/server/email.ts).
 
 ## What's new
 
@@ -60,12 +65,43 @@ Folders starting with `_` are not listed in the preview.
 
 ## Decisions and known limits
 
-- **Only your own Gmail receives emails** until a domain is verified in Resend. There is no retry for failed emails yet.
-- **Vercel**: this folder is linked to the Vercel project `ecommerce` (`.vercel/`, not committed). It is not connected to GitHub and nothing is deployed. The Resend account was made at resend.com directly, because Resend's Vercel setup needs a real domain.
-- **Photos and links need a public web address.** They use `SITE_URL` from `.env`, which is `localhost` on your PC, so in a real inbox they only work once the site is online.
+- **Only your own Gmail receives emails** until a domain is verified in Resend (see below). There is no retry for failed emails yet.
+- **Photos and the View your order button need a public web address.** They use `SITE_URL`. In emails from the live site (https://dailywear.vercel.app) they work; in emails from your PC they point to `localhost` and don't load in Gmail.
 - **Fonts**: the site's fonts (Alexandria, IBM Plex Sans Arabic) load in Apple Mail and on iPhone. Gmail and Outlook use a similar system font instead.
 - **Left and right in emails**: mail apps don't understand the logical CSS the site uses, so emails pick left or right alignment from the language. This is the only place in the code that does.
 - **Security audit**: `npm audit` lists `domutils`, used by `react-email` to make the plain-text copy. The problem is slowness on deeply nested HTML. Our emails are our own fixed templates, and anything a shopper types is escaped, so it can't be triggered. The patched version needs a newer `htmlparser2` that `react-email` doesn't support yet.
+
+## Sending (Resend)
+
+**How it was set up**
+
+1. A free Resend account was made at resend.com with your Gmail. (Resend's setup inside Vercel was tried first, but it needs a real domain.)
+2. An API key with sending access was created there and saved as `RESEND_API_KEY` in `.env.local` (on your PC only; git ignores the file).
+3. The same key is stored as a secret on the Vercel project, so the live site sends too.
+
+**Where emails are sent from**
+
+| Where the order is placed | Key used | Photos and button |
+|---|---|---|
+| Your PC (`npm.cmd run dev`) | `.env.local` | Don't load (localhost) |
+| Live site | The secret on Vercel | Work |
+| Browser tests | None: emails are only logged | – |
+
+**Checking emails**: the [Resend dashboard](https://resend.com/emails) lists every email sent, with whether it was delivered or bounced. The server log shows a line per email too (the terminal on your PC; Vercel's Logs tab for the live site).
+
+**Free plan**: 3,000 emails a month, 100 a day.
+
+**Letting every customer receive emails** (needs a domain you own, e.g. `dailywear.com`):
+
+1. In Resend, **Domains → Add domain**, and enter it.
+2. Add the DNS records Resend shows at the company you bought the domain from. Resend checks them, usually within minutes.
+3. Set the sender, in `.env.local` and on Vercel:
+   ```powershell
+   vercel.cmd env add EMAIL_FROM --environment production   # value: Daily Wear <orders@dailywear.com>
+   ```
+4. Redeploy. From then on emails come from your address and reach anyone.
+
+**Store alert**: the new-order email to the store goes out only when a store email is set in Settings (`store_settings.email`). It is empty now, so no alert is sent; the admin Settings screen comes in J-22 (Store settings).
 
 ## Changing the design
 
