@@ -94,3 +94,22 @@ test("the panel fits a phone in Arabic", async ({ page }) => {
   await expect(page.getByText("بانتظار التأكيد").filter({ visible: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("a signed-in admin gets an Admin panel button in the store header", async ({ page }) => {
+  const admin = await account("admin");
+  await signIn(page, admin.email);
+  await page.goto("/en");
+  const banner = page.getByRole("banner");
+  await banner.getByRole("link", { name: "Admin panel" }).filter({ visible: true }).click();
+  await expect(dashboard(page)).toBeVisible();
+});
+
+test("guests and customers don't see the Admin panel button", async ({ page }) => {
+  await page.goto("/en");
+  await expect(page.getByRole("link", { name: "Admin panel" })).toHaveCount(0);
+  const customer = await account("customer");
+  await signIn(page, customer.email);
+  await page.goto("/en");
+  await expect(page.getByRole("banner").getByRole("link", { name: "My account" }).filter({ visible: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Admin panel" })).toHaveCount(0);
+});

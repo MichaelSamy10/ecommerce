@@ -2,6 +2,8 @@
 
 Branch `journey/j17-admin-sign-in` · PRD: J-17, S-26, S-27, FR-027, FR-034
 
+> **Added since** (branch `feature/admin-link`): a signed-in admin sees an **Admin panel** button in the store header, beside the account icon (a line in the phone menu). Guests and customers never see it. Code: [AdminPanelLink.tsx](../../src/components/store/account/AdminPanelLink.tsx).
+
 ## What's new
 
 - **The admin panel** at `/en/admin` and `/ar/admin`, with its own menu and no store header.

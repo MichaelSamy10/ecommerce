@@ -27,7 +27,8 @@
     "switchLanguageShort": "عربي",
     "switchLanguageLabel": "التصفح بالعربية",
     "newIn": "New in",
-    "signIn": "Sign in"
+    "signIn": "Sign in",
+    "adminPanel": "Admin panel"
   },
   "menu": {
     "shopAll": "All {department}",
