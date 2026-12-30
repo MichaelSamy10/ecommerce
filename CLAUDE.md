@@ -16,6 +16,7 @@ Bilingual web store for one Egyptian clothing shop (English default, Arabic RTL)
   - `docs/deployment.md`: Vercel, online database, env vars
   - `docs/features.md`: every feature at a glance (add new ones there)
   - `docs/database.md`: every table and what it holds (update when the schema changes)
+  - `docs/product-form.md`: every input of the Add product form and what it does
 
 ## Decisions since the handoff
 
