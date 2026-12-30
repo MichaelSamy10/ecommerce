@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
 import type { ProductCardData } from "@/server/catalog";
+import { LazyPhoto } from "@/components/ui/LazyPhoto";
 import { Photo } from "@/components/ui/Photo";
 import { Price } from "@/components/ui/Price";
 
@@ -21,6 +22,7 @@ export function ProductCard({ product, index = 0, sizes, priority = false }: Pro
   const locale = useLocale() as Locale;
   const t = useTranslations("product");
   const name = product.name[locale];
+  const CardPhoto = priority ? Photo : LazyPhoto;
 
   return (
     <Link
@@ -29,7 +31,7 @@ export function ProductCard({ product, index = 0, sizes, priority = false }: Pro
     >
       <div className={`relative aspect-[3/4] overflow-hidden rounded-[12px] lg:rounded-card ${placeholders[index % 3]}`}>
         {product.image && (
-          <Photo
+          <CardPhoto
             src={product.image.url}
             alt={product.image.alt[locale]}
             fill

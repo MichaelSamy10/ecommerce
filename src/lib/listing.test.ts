@@ -42,9 +42,9 @@ describe("listing query", () => {
 });
 
 describe("pages", () => {
-  it("splits 30 products into a page of 24 and a page of 6 (FR-004)", () => {
-    expect(pageCount(30)).toBe(2);
-    expect(pageCount(24)).toBe(1);
+  it("splits 18 products into a page of 12 and a page of 6 (FR-004)", () => {
+    expect(pageCount(18)).toBe(2);
+    expect(pageCount(12)).toBe(1);
     expect(pageCount(0)).toBe(1);
   });
 

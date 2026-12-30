@@ -33,6 +33,7 @@ It is separate from the database on your PC: orders placed on the live site are 
 - To run a migration on it: download the production settings to a temporary file outside the project (`vercel env pull <file> --environment production`), set `DATABASE_URL` from it for one command, run `npx prisma migrate deploy`, then delete the file.
 - To browse it: `vercel integration open prisma` opens Prisma Console.
 - It was loaded with the sample data from `prisma/seed.ts` (11 products, 27 governorates, 24 sample orders). **Don't run the seed on it again**: it deletes everything first, including real orders.
+- To put the catalogue in `prisma/products.ts` online, use `npm run catalogue:add` with `DATABASE_URL` set the same way as for a migration. It deletes nothing: it adds missing products and turns the drawn sample products into drafts.
 
 **Applied online:** everything up to `20261230040000_product_published_at` (J-20), on 30 December 2026. `prisma migrate status` lists what is missing after that. Apply new ones before pushing `main`.
 

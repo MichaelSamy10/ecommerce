@@ -4,7 +4,7 @@ Branch `journey/j04-product-page` · PRD: J-04, S-01, S-05, S-06, FR-007, FR-008
 
 ## What's new
 
-- **Product page** at `/en/p/wide-sleeve-linen-dress` and `/ar/p/…`. Every product card in the store now opens a real page.
+- **Product page** at `/en/p/tie-waist-linen-trousers` and `/ar/p/…`. Every product card in the store now opens a real page.
   - It shows the name, the price (with the crossed-out compare price on sale) and "VAT included".
   - Below that: colour swatches, size buttons, quantity, Add to cart, a delivery and returns note, the description, and material and care.
   - A "Final sale" note replaces the returns line when a product is final sale. The knit cardigan is set that way in the seed.
@@ -35,9 +35,9 @@ Branch `journey/j04-product-page` · PRD: J-04, S-01, S-05, S-06, FR-007, FR-008
 **Restart your dev server first** (Ctrl+C, then `npm.cmd run dev`). This journey adds database tables, and a server that was already running still has the old database client loaded.
 
 Then open:
-- http://localhost:3001/en/p/wide-sleeve-linen-dress. Pick L to see "Only 2 left", and try adding 3.
-- http://localhost:3001/ar/p/wide-sleeve-linen-dress
-- http://localhost:3001/en/p/long-knit-dress (sold out)
+- http://localhost:3001/en/p/tie-waist-linen-trousers. Pick L to see "Only 2 left", and try adding 3.
+- http://localhost:3001/ar/p/tie-waist-linen-trousers
+- http://localhost:3001/en/p/long-lace-dress (sold out)
 
 ## Database
 
@@ -49,7 +49,7 @@ New migration `20261224103627_cart_and_size_charts`:
 | `carts` | One cart per guest token (and later per customer, J-08) |
 | `cart_items` | Variant, quantity, and the price when it was added (J-05 uses that price for "Price changed") |
 
-The seed now creates 6 size charts and clears carts on every re-run.
+The seed now creates 9 size charts and clears carts on every re-run.
 
 ## New files
 

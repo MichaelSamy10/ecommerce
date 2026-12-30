@@ -1,21 +1,21 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // J-04 View a product and add to cart (FR-007, FR-008, FR-009; S-01, S-05, S-06). Uses the seed data:
-// the linen dress has XS 0, S 6, M 12, L 2, XL 4 in every colour; the long knit dress is sold out.
+// the linen trousers have XS 0, S 6, M 12, L 2, XL 4 in every colour; the long lace dress is sold out.
 
-const DRESS = "/en/p/wide-sleeve-linen-dress";
+const LINEN = "/en/p/tie-waist-linen-trousers";
 const sizeButton = (page: Page, size: string) =>
   page.getByRole("group", { name: "Size" }).getByRole("button", { name: size, exact: true });
 const addButton = (page: Page) => page.getByRole("button", { name: "Add to cart" });
 const cartLink = (page: Page) => page.getByRole("banner").getByRole("link", { name: /^Cart/ }).last();
 
 test("shows photos, price, colours, sizes and details", async ({ page }) => {
-  await page.goto(DRESS);
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Wide-sleeve linen dress");
+  await page.goto(LINEN);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Tie-waist linen trousers");
   const main = page.getByRole("main");
   await expect(main).toContainText("1,250 EGP");
   await expect(main.locator("s")).toContainText("1,500 EGP");
-  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Home/Women/Dresses/Wide-sleeve linen dress");
+  await expect(page.getByRole("navigation", { name: "Breadcrumb" })).toContainText("Home/Women/Trousers and skirts/Tie-waist linen trousers");
   await expect(page.getByRole("group", { name: "Colour" }).getByRole("button")).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Beige" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("group", { name: "Photos" }).getByRole("button")).toHaveCount(3);
@@ -29,25 +29,25 @@ test("shows photos, price, colours, sizes and details", async ({ page }) => {
 });
 
 test("picking a colour shows its photo", async ({ page }) => {
-  await page.goto(DRESS);
-  await page.getByRole("button", { name: "Olive" }).click();
-  await expect(page.getByText("Colour: Olive")).toBeVisible();
+  await page.goto(LINEN);
+  await page.getByRole("button", { name: "Mustard" }).click();
+  await expect(page.getByText("Colour: Mustard")).toBeVisible();
   await expect(page.getByRole("button", { name: "Zoom in on the photo" }).getByRole("img")).toHaveAttribute(
     "alt",
-    "Wide-sleeve linen dress, olive",
+    "Tie-waist linen trousers, mustard",
   );
   await expect(page.getByRole("button", { name: "Photo 2 of 3" })).toHaveAttribute("aria-pressed", "true");
 });
 
 test("Add without a size asks for one and adds nothing", async ({ page }) => {
-  await page.goto(DRESS);
+  await page.goto(LINEN);
   await addButton(page).click();
   await expect(page.getByRole("alert").filter({ hasText: "Choose a size first" })).toBeVisible();
   await expect(cartLink(page)).toHaveAccessibleName("Cart");
 });
 
 test("stock message follows the size; quantity is capped at the stock", async ({ page }) => {
-  await page.goto(DRESS);
+  await page.goto(LINEN);
   await sizeButton(page, "M").click();
   await expect(page.getByText("In stock")).toBeVisible();
 
@@ -62,7 +62,7 @@ test("stock message follows the size; quantity is capped at the stock", async ({
 });
 
 test("Add to cart → confirmation, the header count goes up and stays after reload", async ({ page, context }) => {
-  await page.goto(DRESS);
+  await page.goto(LINEN);
   await sizeButton(page, "M").click();
   await page.getByRole("button", { name: "Increase quantity" }).click();
   await addButton(page).click();
@@ -82,7 +82,7 @@ test("Add to cart → confirmation, the header count goes up and stays after rel
 });
 
 test("adding more than the stock adds only what is left (FR-009)", async ({ page }) => {
-  await page.goto(DRESS);
+  await page.goto(LINEN);
   await sizeButton(page, "L").click();
   await addButton(page).click();
   await expect(cartLink(page)).toHaveAccessibleName("Cart, 1 item");
@@ -99,27 +99,27 @@ test("adding more than the stock adds only what is left (FR-009)", async ({ page
 });
 
 test("size guide shows the chart for the product type in cm (FR-008)", async ({ page }) => {
-  await page.goto(DRESS);
+  await page.goto(LINEN);
   await page.getByRole("button", { name: "Size guide" }).click();
   const dialog = page.getByRole("dialog", { name: "Size guide" });
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("centimetres");
-  await expect(dialog.getByRole("columnheader")).toHaveText(["Size", "Bust", "Waist", "Hips", "Length"]);
-  await expect(dialog.getByRole("row", { name: /^M\b/ })).toContainText("88");
+  await expect(dialog.getByRole("columnheader")).toHaveText(["Size", "Waist", "Hips", "Inseam"]);
+  await expect(dialog.getByRole("row", { name: /^M\b/ })).toContainText("96");
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });
 
 test("a sold-out product reads Out of stock", async ({ page }) => {
-  await page.goto("/en/p/long-knit-dress");
+  await page.goto("/en/p/long-lace-dress");
   await expect(page.getByRole("button", { name: "Out of stock" })).toBeDisabled();
   await expect(page.getByRole("group", { name: "Size" }).getByRole("button", { disabled: false })).toHaveCount(0);
 });
 
 test("Arabic product page is right-to-left, with structured data", async ({ page }) => {
-  await page.goto("/ar/p/wide-sleeve-linen-dress");
+  await page.goto("/ar/p/tie-waist-linen-trousers");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("فستان كتان بأكمام واسعة");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("بنطلون كتان برباط خصر");
   await expect(page.getByRole("button", { name: "أضف إلى السلة" })).toBeVisible();
   await expect(page.getByRole("button", { name: "دليل المقاسات" })).toBeVisible();
   const ld = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");

@@ -72,7 +72,7 @@ export default async function HomePage() {
         </div>
         <div className="relative aspect-square bg-sand max-lg:order-first lg:aspect-[4/3] lg:overflow-hidden lg:rounded-3xl">
           <Photo
-            src="/images/hero-rail.svg"
+            src="/images/hero-rail.jpg"
             alt={t("heroAlt")}
             fill
             priority

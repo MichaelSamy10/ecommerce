@@ -38,7 +38,7 @@ type OrderOptions = {
   payment?: "cod" | "card";
   /** Paymob's transaction id for a card order: "refuse-once-…" and "down-…" make refunds fail */
   gatewayRef?: string;
-  /** the striped shirt dress in M is used by no other tests */
+  /** the floral long-sleeve dress in M is used by no other tests */
   slug?: string;
   size?: string;
   quantity?: number;
@@ -52,7 +52,7 @@ const STEPS = ["placed", "confirmed", "shipped", "delivered"];
  * it ships, off the shelf afterwards. `removeOrder` gives the stock back.
  */
 export async function newOrder(o: OrderOptions = {}): Promise<TestOrder> {
-  const { user, status = "placed", payment = "cod", slug = "striped-shirt-dress", size = "M", quantity = 1, deliveredDaysAgo = 1, gatewayRef = "" } = o;
+  const { user, status = "placed", payment = "cod", slug = "floral-maxi-dress", size = "M", quantity = 1, deliveredDaysAgo = 1, gatewayRef = "" } = o;
   const token = randomBytes(24).toString("base64url");
   const mobile = `010${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
   const email = user?.email ?? `guest-${token.slice(0, 8).toLowerCase()}@example.com`;

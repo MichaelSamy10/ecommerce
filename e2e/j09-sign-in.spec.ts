@@ -3,7 +3,7 @@ import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { Client } from "pg";
 import { hashPassword } from "../src/lib/password";
 
-// J-09 Sign in (FR-010, FR-018; S-13, S-07). Uses the seed data: the linen dress has 2 of L, the
+// J-09 Sign in (FR-010, FR-018; S-13, S-07). Uses the seed data: the linen trousers have 2 of L, the
 // men's linen shirt is in stock. One test pays for a denim jacket in L at the fake Paymob, and gives
 // back its stock. Each test makes its own accounts and removes them.
 
@@ -34,7 +34,7 @@ test.afterEach(async () => {
   while (ids.length) await sql("DELETE FROM users WHERE id = $1", [ids.pop()]);
 });
 
-const DRESS = "/en/p/wide-sleeve-linen-dress";
+const DRESS = "/en/p/tie-waist-linen-trousers";
 const SHIRT = "/en/p/mens-linen-shirt";
 async function add(page: Page, path: string, size: string, times = 1) {
   await page.goto(path);
@@ -105,13 +105,13 @@ test("a customer with an empty cart can add items, change them and remove them",
 });
 
 test("a guest cart joins the saved one: both items stay, quantities add up, and stock is the limit", async ({ page }) => {
-  // Saved on the account earlier: 2 linen dresses in L and a shirt in L.
+  // Saved on the account earlier: 2 linen trousers in L and a shirt in L.
   const user = await newUser("merge");
   const [cart] = await sql("INSERT INTO carts (guest_token, user_id, updated_at) VALUES ($1, $2, now()) RETURNING id", [
     user.id.replaceAll("-", ""),
     user.id,
   ]);
-  for (const [slug, quantity] of [["wide-sleeve-linen-dress", 2], ["mens-linen-shirt", 1]]) {
+  for (const [slug, quantity] of [["tie-waist-linen-trousers", 2], ["mens-linen-shirt", 1]]) {
     await sql(
       `INSERT INTO cart_items (cart_id, variant_id, quantity, unit_price)
        SELECT $1, v.id, $3, p.price FROM variants v JOIN products p ON p.id = v.product_id
