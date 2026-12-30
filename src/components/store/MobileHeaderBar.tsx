@@ -7,6 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
 import type { Department } from "@/server/catalog";
 import { Icon } from "@/components/ui/Icon";
+import { NavLink } from "./NavLink";
 import { SearchForm } from "./SearchForm";
 
 type Props = {
@@ -135,9 +136,9 @@ function MenuDrawer({ ref, departments, account }: { ref: React.Ref<HTMLDialogEl
               </li>
             ))}
             <li>
-              <Link href={routes.newIn} onClick={close} className="flex min-h-12 items-center px-3 text-base font-semibold text-accent no-underline">
+              <NavLink href={routes.newIn} onClick={close} className="flex min-h-12 items-center px-3 text-base font-semibold no-underline">
                 {t("header.newIn")}
-              </Link>
+              </NavLink>
             </li>
           </ul>
         </nav>

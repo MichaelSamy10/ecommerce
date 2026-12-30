@@ -20,3 +20,15 @@ test("Best sellers opens in Arabic with a title, products or a way to New in", a
     await expect(page).toHaveURL(/\/ar\/new$/);
   }
 });
+
+test("the header marks the link of the page that is open, and only that one", async ({ page }) => {
+  const nav = page.getByRole("navigation", { name: "Categories" });
+  await page.goto("/en/c/women");
+  await expect(nav.getByRole("link", { name: "Women" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "New in" })).not.toHaveAttribute("aria-current", "page");
+  await page.goto("/en/new");
+  await expect(nav.getByRole("link", { name: "New in" })).toHaveAttribute("aria-current", "page");
+  await expect(nav.getByRole("link", { name: "Women" })).not.toHaveAttribute("aria-current", "page");
+  await page.goto("/en");
+  await expect(nav.locator("[aria-current]")).toHaveCount(0);
+});
