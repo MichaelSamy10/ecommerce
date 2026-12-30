@@ -36,8 +36,7 @@ async function Dashboard() {
   const tiles = [
     { label: t("toConfirm"), load: countToConfirm, href: routes.admin.orders("placed") },
     { label: t("toShip"), load: countToShip, href: routes.admin.orders("confirmed") },
-    // A number only: the page to handle returns (J-21) isn't built.
-    { label: t("returns"), load: countReturnsToReview },
+    { label: t("returns"), load: countReturnsToReview, href: routes.admin.returns("requested") },
     { label: t("lowStock"), load: countLowStock, href: routes.admin.lowStock },
     { label: t("salesToday"), load: () => salesSince(cairoDayStart(now)).then(money), wide: true },
     { label: t("salesMonth"), load: () => salesSince(cairoMonthStart(now)).then(money), wide: true },

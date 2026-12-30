@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/dates";
 import { formatAmount } from "@/lib/money";
 import { routes } from "@/lib/routes";
 import { getAdminOrder } from "@/server/admin/order-detail";
+import { returnsOfOrder } from "@/server/admin/returns";
 import { getAdminLocale, requireAdmin } from "@/server/admin/session";
 import { orderAddressLines } from "@/server/orders";
 import { BackLink } from "@/components/admin/BackLink";
@@ -13,6 +14,7 @@ import { CancelByStore } from "@/components/admin/orders/CancelByStore";
 import { NextStep } from "@/components/admin/orders/NextStep";
 import { NoteForm } from "@/components/admin/orders/NoteForm";
 import { RefundBanner } from "@/components/admin/orders/RefundBanner";
+import { ReturnChip } from "@/components/admin/returns/ReturnChip";
 import { PageHead } from "@/components/admin/PageHead";
 import { lightButton } from "@/components/admin/styles";
 import { Empty } from "@/components/admin/Table";
@@ -36,13 +38,15 @@ async function Order({ params }: { params: Promise<{ number: string }> }) {
   const { number: typed } = await params;
   const number = /^\d{1,9}$/.test(typed) ? Number(typed) : 0;
   await requireAdmin(number ? routes.admin.order(number) : routes.admin.orders());
-  const [found, t, to, tc, tr, tm, locale] = await Promise.all([
+  const [found, returns, t, to, tc, tr, tm, tret, locale] = await Promise.all([
     getAdminOrder(number),
+    returnsOfOrder(number),
     getTranslations("admin.order"),
     getTranslations("admin.orders"),
     getTranslations("confirmation"),
     getTranslations("cancelReasons"),
     getTranslations("money"),
+    getTranslations("admin.returns"),
     getAdminLocale(),
   ]);
   const back = <BackLink href={routes.admin.orders()}>{to("title")}</BackLink>;
@@ -90,6 +94,25 @@ async function Order({ params }: { params: Promise<{ number: string }> }) {
           <OrderCard id="items" title={t("items")}>
             <OrderTotals order={order} photos />
           </OrderCard>
+          {returns.length > 0 && (
+            <OrderCard id="returns" title={tret("title")}>
+              <ul className="m-0 flex list-none flex-col p-0">
+                {returns.map((r) => (
+                  <li key={r.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-line-soft py-2.5 first:border-t-0 first:pt-0">
+                    <span className="flex flex-col">
+                      <Link href={routes.admin.return(r.id)} className="font-semibold">
+                        <span dir="ltr">R-{r.id}</span>
+                      </Link>
+                      <span className="text-[13px] text-muted">
+                        {formatDate(r.createdAt, locale, true)} · {tret("units", { count: r.units })}
+                      </span>
+                    </span>
+                    <ReturnChip status={r.status} />
+                  </li>
+                ))}
+              </ul>
+            </OrderCard>
+          )}
           <OrderCard id="history" title={t("history")}>
             <NoteForm number={order.number} />
             <ol className="m-0 flex list-none flex-col p-0" data-testid="history">
