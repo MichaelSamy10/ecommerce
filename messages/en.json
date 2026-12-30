@@ -11,7 +11,7 @@
   },
   "announcement": {
     "short": "Delivery to every governorate in Egypt · Cash on delivery",
-    "long": "Delivery to every governorate in Egypt in 2–5 working days · Cash on delivery · 14-day returns"
+    "long": "Delivery to every governorate in Egypt in 2–5 working days · Cash on delivery · {days}-day returns"
   },
   "header": {
     "skipToContent": "Skip to content",
@@ -76,7 +76,7 @@
     "deliveryText": "Fee by governorate, shown before you pay",
     "paymentTitle": "Cash on delivery or card",
     "paymentText": "Visa · Mastercard · Meeza",
-    "returnsTitle": "14-day returns",
+    "returnsTitle": "{days}-day returns",
     "returnsText": "For unworn items"
   },
   "product": {
@@ -684,7 +684,8 @@
       "products": "Products",
       "inventory": "Inventory",
       "orders": "Orders",
-      "returns": "Returns"
+      "returns": "Returns",
+      "settings": "Settings"
     },
     "signIn": {
       "title": "Admin sign in",
@@ -1069,6 +1070,56 @@
         "refunded": "Refunded. The customer got an email."
       },
       "ofOrder": "Returns"
+    },
+    "settings": {
+      "title": "Settings",
+      "tabs": {
+        "shipping": "Shipping",
+        "payments": "Payments",
+        "store": "Store info"
+      },
+      "tabsLabel": "Settings sections",
+      "save": "Save",
+      "saved": "Settings saved",
+      "optional": "(optional)",
+      "shippingIntro": "The delivery fee for each governorate. New checkouts use it at once; past orders keep the fee they were placed with.",
+      "governorate": "Governorate",
+      "fee": "Fee (EGP)",
+      "delivery": "Delivery",
+      "feeFor": "Fee for {governorate}",
+      "deliverTo": "Deliver to {governorate}",
+      "off": "Off",
+      "cod": "Cash on delivery",
+      "codHint": "Customers pay the courier in cash.",
+      "codLimit": "Cash on delivery limit (EGP)",
+      "codLimitHint": "Orders above this total, delivery included, must be paid by card.",
+      "card": "Card (Visa, Mastercard, Meeza)",
+      "cardHint": "Paid on Paymob’s secure page.",
+      "cardNotReady": "Card payments also need the Paymob keys on the server. Until they’re added, checkout won’t offer card.",
+      "contactIntro": "Shown in the footer and in emails. Leave a field empty to hide it.",
+      "phone": "Phone",
+      "email": "Email",
+      "addressEn": "Address in English",
+      "addressAr": "Address in Arabic",
+      "social": "Social links",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "tiktok": "TikTok",
+      "linkHint": "The full link, starting with https://",
+      "returnWindow": "Return window (days)",
+      "returnWindowHint": "How long after delivery customers can ask to return unworn items. Shown on the site, and used for orders delivered from now on and before.",
+      "errors": {
+        "negative": "A fee can’t be negative",
+        "fee": "Enter an amount in EGP, e.g. 60",
+        "noDelivery": "At least one governorate must get deliveries",
+        "codLimit": "Enter an amount above 0",
+        "methods": "At least one payment method must be on",
+        "phone": "Enter a phone number in digits, e.g. 01012345678",
+        "email": "Enter an email like name@example.com",
+        "long": "Use 200 characters at most",
+        "link": "Enter the full link, e.g. https://www.instagram.com/yourstore",
+        "days": "Enter a number of days from 1 to 60"
+      }
     }
   }
 }

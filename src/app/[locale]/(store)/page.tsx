@@ -6,6 +6,7 @@ import type { Locale } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
 import { alternates } from "@/lib/seo";
 import { getBestSellers, getDepartments, getNewArrivals } from "@/server/catalog";
+import { getPublicStoreInfo } from "@/server/settings";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { Photo } from "@/components/ui/Photo";
 import { ProductCard } from "@/components/store/ProductCard";
@@ -27,17 +28,18 @@ const h2 = "m-0 font-heading text-[19px] font-semibold lg:text-[28px]";
 /** Home (S-02): hero, departments, New in, delivery and returns strip, Best sellers. */
 export default async function HomePage() {
   const locale = (await localeParam()) as Locale;
-  const [t, departments, newIn, bestSellers] = await Promise.all([
+  const [t, departments, newIn, bestSellers, store] = await Promise.all([
     getTranslations("home"),
     getDepartments(),
     getNewArrivals(12),
     getBestSellers(4),
+    getPublicStoreInfo(),
   ]);
 
   const perks: { icon: IconName; title: string; text: string }[] = [
     { icon: "truck", title: t("deliveryTitle"), text: t("deliveryText") },
     { icon: "cash", title: t("paymentTitle"), text: t("paymentText") },
-    { icon: "returns", title: t("returnsTitle"), text: t("returnsText") },
+    { icon: "returns", title: t("returnsTitle", { days: store.returnWindowDays }), text: t("returnsText") },
   ];
 
   return (

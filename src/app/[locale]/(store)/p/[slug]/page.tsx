@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { locale as localeParam } from "next/root-params";
 import { getTranslations } from "next-intl/server";
@@ -43,7 +44,33 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/p/[slug]
 }
 
 /** Product page (S-05, J-04), e.g. /en/p/wide-sleeve-linen-dress. */
-export default async function ProductPage({ params }: PageProps<"/[locale]/p/[slug]">) {
+export default function ProductPage({ params }: PageProps<"/[locale]/p/[slug]">) {
+  // The product is read inside <Suspense>: a product published later has no prerendered page,
+  // and reading its address outside would break the shell that is re-rendered in the background.
+  return (
+    <Suspense fallback={<ProductSkeleton />}>
+      <Product params={params} />
+    </Suspense>
+  );
+}
+
+/** Grey blocks in the shape of the product page while it loads. */
+function ProductSkeleton() {
+  return (
+    <div className="bg-surface">
+      <div className="mx-auto grid max-w-page gap-6 pb-12 lg:grid-cols-2 lg:px-6 lg:pb-16 lg:pt-16">
+        <div className="aspect-[4/5] animate-pulse bg-line/50" />
+        <div className="space-y-4 px-4 lg:px-0">
+          <div className="h-7 w-2/3 animate-pulse rounded bg-line/50" />
+          <div className="h-5 w-1/4 animate-pulse rounded bg-line/50" />
+          <div className="h-12 w-full animate-pulse rounded bg-line/50" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function Product({ params }: Pick<PageProps<"/[locale]/p/[slug]">, "params">) {
   const { slug } = await params;
   const locale = (await localeParam()) as Locale;
   const [found, store, t] = await Promise.all([getProduct(slug), getPublicStoreInfo(), getTranslations("productPage")]);
