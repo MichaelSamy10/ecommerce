@@ -29,7 +29,7 @@ Live: https://dailywear.vercel.app · English (default) and Arabic (right-to-lef
 |---|---|
 | **Sign in** | Admin accounts only; signed out after 8 hours idle; "Admin panel" button in the store header for admins |
 | **Dashboard** | Orders to confirm and to ship, returns to review, low stock, sales today and this month, latest orders · each count opens its list |
-| **Products** | Add or edit in English and Arabic, price and sale price, photos, colours and sizes, size guide, final sale, draft or publish ([every input](product-form.md)) |
+| **Products** | Add or edit in English and Arabic, price and sale price, photos, colours and sizes, size guide, final sale, draft or publish ([every input](journeys/j18-products.md#every-input-of-the-form)) |
 | **Inventory** | Stock per colour and size: in stock, reserved, available · low-stock filter |
 | **Orders** | Tabs by status, search, full history · confirm → ship (tracking number) → deliver → cash collected · cancel and refund · packing slip |
 | **Returns** | Tabs by status, search · approve or reject with a note → mark received, choosing what goes back in stock → refund to the card through Paymob, or record a bank or wallet transfer · emails the customer at each step |
