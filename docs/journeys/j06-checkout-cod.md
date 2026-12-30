@@ -1,5 +1,9 @@
 # J-06 · Checkout with cash on delivery
 
+> **Changed since:** card payment arrived in J-07 ([j07-checkout-card.md](j07-checkout-card.md)): Card is now a real option, and above the COD limit it is the way to pay.
+>
+> Also, emails are no longer saved to a `.emails/` folder. They are React Email templates now, previewed with `npm run email:dev`, and only logged until an email service is connected. See [order-emails.md](../order-emails.md).
+
 Branch `journey/j06-checkout-cod` · PRD: J-06, S-08, S-09, S-11, FR-011 to FR-014, FR-016, FR-025
 
 ## What's new
@@ -47,9 +51,9 @@ Branch `journey/j06-checkout-cod` · PRD: J-06, S-08, S-09, S-11, FR-011 to FR-0
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/checkout/page.tsx](../../src/app/[locale]/checkout/page.tsx) | Step 1 route. An empty or blocked cart goes back to the cart |
-| [src/app/[locale]/checkout/review/page.tsx](../../src/app/[locale]/checkout/review/page.tsx) | Step 2: Deliver to, items, payment method, terms, Place order |
-| [src/app/[locale]/checkout/confirmation/page.tsx](../../src/app/[locale]/checkout/confirmation/page.tsx) | Confirmation page, opened with `?order=<secret>` |
+| [src/app/[locale]/(store)/checkout/page.tsx](../../src/app/[locale]/(store)/checkout/page.tsx) | Step 1 route. An empty or blocked cart goes back to the cart |
+| [src/app/[locale]/(store)/checkout/review/page.tsx](../../src/app/[locale]/(store)/checkout/review/page.tsx) | Step 2: Deliver to, items, payment method, terms, Place order |
+| [src/app/[locale]/(store)/checkout/confirmation/page.tsx](../../src/app/[locale]/(store)/checkout/confirmation/page.tsx) | Confirmation page, opened with `?order=<secret>` |
 | [src/components/store/checkout/CheckoutParts.tsx](../../src/components/store/checkout/CheckoutParts.tsx) | Shared pieces: the step bar, the page frame and the summary box |
 | [src/components/store/checkout/DeliveryForm.tsx](../../src/components/store/checkout/DeliveryForm.tsx) | The delivery form, with errors on leaving a field and a live fee |
 | [src/components/store/checkout/PlaceOrderButton.tsx](../../src/components/store/checkout/PlaceOrderButton.tsx) | Place order: one order per tap, Retry, and what to do with each answer |
@@ -69,7 +73,7 @@ Branch `journey/j06-checkout-cod` · PRD: J-06, S-08, S-09, S-11, FR-011 to FR-0
 |---|---|
 | [prisma/schema.prisma](../../prisma/schema.prisma) | `Order`: number from a sequence, `accessToken`, `checkoutKey`, `events`. `Cart.delivery`. New `OrderEvent` |
 | [prisma/seed.ts](../../prisma/seed.ts) | Moves the order number sequence past the sample orders |
-| [src/app/[locale]/cart/page.tsx](../../src/app/[locale]/cart/page.tsx) | Shows the "no longer available" notice when sent back from Place order |
+| [src/app/[locale]/(store)/cart/page.tsx](../../src/app/[locale]/(store)/cart/page.tsx) | Shows the "no longer available" notice when sent back from Place order |
 | [src/i18n/navigation.ts](../../src/i18n/navigation.ts) | `redirect()` is typed as never returning |
 | [routes.ts](../../src/lib/routes.ts) | Review, confirmation and sign-up routes |
 | `messages/*.json` | New `checkout`, `confirmation`, `address`, `email` and `cartNotice` sections |

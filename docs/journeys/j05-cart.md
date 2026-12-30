@@ -39,7 +39,7 @@ To see the flags, edit your cart in Prisma Studio:
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/cart/page.tsx](../../src/app/[locale]/cart/page.tsx) | Cart route: loads the cart with prices and stock rechecked, plus a loading skeleton |
+| [src/app/[locale]/(store)/cart/page.tsx](../../src/app/[locale]/(store)/cart/page.tsx) | Cart route: loads the cart with prices and stock rechecked, plus a loading skeleton |
 | [src/components/store/cart/CartView.tsx](../../src/components/store/cart/CartView.tsx) | The cart page itself: heading, line cards with stepper and remove, flags, summary, empty state; instant updates |
 | [src/lib/cart.ts](../../src/lib/cart.ts) | Cart types and totals, shared by the server and the page's instant updates |
 | [src/lib/cart.test.ts](../../src/lib/cart.test.ts) | Unit tests for the totals |

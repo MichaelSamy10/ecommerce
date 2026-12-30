@@ -1,42 +1,42 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
 import type { Department } from "@/server/catalog";
 import { Icon } from "@/components/ui/Icon";
+import { NavLink } from "./NavLink";
 import { SearchForm } from "./SearchForm";
 
 type Props = {
   departments: Department[];
   /** language switch and cart, rendered on the server */
   end: ReactNode;
+  /** account link for the menu, rendered on the server */
+  account: ReactNode;
 };
 
 const iconButton =
   "flex h-11 w-11 items-center justify-center border-0 bg-transparent text-ink hover:text-accent";
 
 /** Mobile header row (S-01): menu and search at the start, logo, language and cart at the end. */
-export function MobileHeaderBar({ departments, end }: Props) {
+export function MobileHeaderBar({ departments, end, account }: Props) {
   const t = useTranslations("header");
   const [searchOpen, setSearchOpen] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
-  const pathname = usePathname();
-
   // Close panels after navigating (routes stay mounted with Cache Components' <Activity>).
-  const [shownPath, setShownPath] = useState(pathname);
-  if (shownPath !== pathname) {
-    setShownPath(pathname);
+  const closeAll = useCallback(() => {
     setSearchOpen(false);
-  }
-  useEffect(() => {
     menuRef.current?.close();
-  }, [pathname]);
+  }, []);
 
   return (
     <div className="lg:hidden">
+      <Suspense fallback={null}>
+        <OnNavigate onChange={closeAll} />
+      </Suspense>
       <div className="flex items-center justify-between px-2 py-2">
         <div className="flex items-center">
           <button
@@ -71,12 +71,12 @@ export function MobileHeaderBar({ departments, end }: Props) {
         </div>
       )}
 
-      <MenuDrawer ref={menuRef} departments={departments} />
+      <MenuDrawer ref={menuRef} departments={departments} account={account} />
     </div>
   );
 }
 
-function MenuDrawer({ ref, departments }: { ref: React.Ref<HTMLDialogElement>; departments: Department[] }) {
+function MenuDrawer({ ref, departments, account }: { ref: React.Ref<HTMLDialogElement>; departments: Department[]; account: ReactNode }) {
   const t = useTranslations();
   const locale = useLocale() as Locale;
   const close = (e: React.MouseEvent) => (e.currentTarget.closest("dialog") as HTMLDialogElement | null)?.close();
@@ -133,18 +133,15 @@ function MenuDrawer({ ref, departments }: { ref: React.Ref<HTMLDialogElement>; d
               </li>
             ))}
             <li>
-              <Link href={routes.newIn} onClick={close} className="flex min-h-12 items-center px-3 text-base font-semibold text-accent no-underline">
+              <NavLink href={routes.newIn} onClick={close} className="flex min-h-12 items-center px-3 text-base font-semibold no-underline">
                 {t("header.newIn")}
-              </Link>
+              </NavLink>
             </li>
           </ul>
         </nav>
 
         <div className="flex flex-col border-t border-line px-2 py-3">
-          <Link href={routes.signIn} onClick={close} className="flex min-h-11 items-center gap-3 px-3 text-[15px] text-ink no-underline hover:text-accent">
-            <Icon name="user" size={20} />
-            {t("menu.signIn")}
-          </Link>
+          <div onClick={close}>{account}</div>
           <Link href={routes.trackOrder} onClick={close} className="flex min-h-11 items-center gap-3 px-3 text-[15px] text-ink no-underline hover:text-accent">
             <Icon name="truck" size={20} />
             {t("menu.trackOrder")}
@@ -153,4 +150,19 @@ function MenuDrawer({ ref, departments }: { ref: React.Ref<HTMLDialogElement>; d
       </div>
     </dialog>
   );
+}
+
+/**
+ * Calls `onChange` when the page's address changes. Apart, inside <Suspense>, because the address
+ * isn't known while a page is prerendered.
+ */
+function OnNavigate({ onChange }: { onChange: () => void }) {
+  const pathname = usePathname();
+  const shown = useRef(pathname);
+  useEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    onChange();
+  }, [pathname, onChange]);
+  return null;
 }

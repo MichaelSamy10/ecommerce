@@ -1,7 +1,8 @@
 // Daily Wear data model (PRD "Data model").
 // Shopper-facing text is stored twice (_ar / _en). Money is stored in piastres (1 EGP = 100).
 // Entities are added journey by journey: J-01 catalog, shipping zones, settings and orders
-// (for "Best sellers"); J-04 size charts and the cart; J-06 order events and checkout details.
+// (for "Best sellers"); J-04 size charts and the cart; J-06 order events and checkout details;
+// J-07 payments; J-08 users and sessions; J-14 returns and uploaded photos.
 
 generator client {
   provider = "prisma-client"
@@ -78,7 +79,10 @@ model Product {
   productType    String?        @map("product_type")
   isFinalSale    Boolean        @default(false) @map("is_final_sale")
   status         ProductStatus  @default(draft)
+  /// For products on the store, the day they were first published: "New in" sorts by it (J-18)
   createdAt      DateTime       @default(now()) @map("created_at")
+  /// First time on the store. From then on its address (slug) doesn't change
+  publishedAt    DateTime?      @map("published_at")
   updatedAt      DateTime       @updatedAt @map("updated_at")
   variants       Variant[]
   images         ProductImage[]
@@ -123,14 +127,15 @@ model ProductImage {
 }
 
 model ShippingZone {
-  id            Int     @id @default(autoincrement())
-  code          String  @unique
-  governorateAr String  @map("governorate_ar")
-  governorateEn String  @map("governorate_en")
+  id            Int       @id @default(autoincrement())
+  code          String    @unique
+  governorateAr String    @map("governorate_ar")
+  governorateEn String    @map("governorate_en")
   fee           Int
-  isActive      Boolean @default(true) @map("is_active")
-  sortOrder     Int     @default(0) @map("sort_order")
+  isActive      Boolean   @default(true) @map("is_active")
+  sortOrder     Int       @default(0) @map("sort_order")
   orders        Order[]
+  addresses     Address[]
 
   @@map("shipping_zones")
 }
@@ -153,39 +158,46 @@ model StoreSettings {
 }
 
 model Order {
-  id                Int           @id @default(autoincrement())
+  id                Int             @id @default(autoincrement())
   /// Shown to shoppers, e.g. 100245. Taken from a sequence so numbers never repeat (FR-016).
-  number            Int           @unique @default(dbgenerated("nextval('order_number_seq'::regclass)"))
+  number            Int             @unique @default(dbgenerated("nextval('order_number_seq'::regclass)"))
   /// Secret for the confirmation link (J-06); order lookup by number + mobile comes in J-12
-  accessToken       String?       @unique @map("access_token")
+  accessToken       String?         @unique @map("access_token")
   /// One per Place order tap: a resent request finds the order already made (FR-016)
-  checkoutKey       String?       @unique @map("checkout_key")
-  /// Linked to User once accounts exist (J-08)
-  userId            String?       @map("user_id")
-  contactName       String        @map("contact_name")
+  checkoutKey       String?         @unique @map("checkout_key")
+  /// The account it belongs to (J-08). Empty for guests
+  userId            String?         @map("user_id")
+  user              User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  contactName       String          @map("contact_name")
   email             String
   mobile            String
-  addressSnapshot   Json          @map("address_snapshot")
-  governorateId     Int           @map("governorate_id")
-  governorate       ShippingZone  @relation(fields: [governorateId], references: [id])
+  addressSnapshot   Json            @map("address_snapshot")
+  governorateId     Int             @map("governorate_id")
+  governorate       ShippingZone    @relation(fields: [governorateId], references: [id])
   language          Locale
   subtotal          Int
-  shippingFee       Int           @map("shipping_fee")
+  shippingFee       Int             @map("shipping_fee")
   total             Int
-  paymentMethod     PaymentMethod @map("payment_method")
-  paymentStatus     PaymentStatus @default(pending) @map("payment_status")
+  paymentMethod     PaymentMethod   @map("payment_method")
+  paymentStatus     PaymentStatus   @default(pending) @map("payment_status")
   status            OrderStatus
-  courierTrackingNo String?       @map("courier_tracking_no")
-  cancelReason      String?       @map("cancel_reason")
-  codCollected      Boolean       @default(false) @map("cod_collected")
-  placedAt          DateTime?     @map("placed_at")
-  deliveredAt       DateTime?     @map("delivered_at")
-  createdAt         DateTime      @default(now()) @map("created_at")
-  updatedAt         DateTime      @updatedAt @map("updated_at")
+  courierTrackingNo String?         @map("courier_tracking_no")
+  cancelReason      String?         @map("cancel_reason")
+  codCollected      Boolean         @default(false) @map("cod_collected")
+  placedAt          DateTime?       @map("placed_at")
+  deliveredAt       DateTime?       @map("delivered_at")
+  /// A card order not confirmed by the gateway by then is cancelled and its stock released (FR-017)
+  paymentExpiresAt  DateTime?       @map("payment_expires_at")
+  createdAt         DateTime        @default(now()) @map("created_at")
+  updatedAt         DateTime        @updatedAt @map("updated_at")
   items             OrderItem[]
   events            OrderEvent[]
+  payments          Payment[]
+  returns           ReturnRequest[]
 
   @@index([status, placedAt])
+  @@index([status, paymentExpiresAt])
+  @@index([userId])
   @@map("orders")
 }
 
@@ -207,20 +219,23 @@ model OrderEvent {
 
 /// Product, colour, size and price are copied at order time so later edits never change past orders.
 model OrderItem {
-  id            Int      @id @default(autoincrement())
-  orderId       Int      @map("order_id")
-  order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  variantId     Int?     @map("variant_id")
-  variant       Variant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
-  productId     Int?     @map("product_id")
-  productNameAr String   @map("product_name_ar")
-  productNameEn String   @map("product_name_en")
-  colourAr      String   @map("colour_ar")
-  colourEn      String   @map("colour_en")
+  id            Int          @id @default(autoincrement())
+  orderId       Int          @map("order_id")
+  order         Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId     Int?         @map("variant_id")
+  variant       Variant?     @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  productId     Int?         @map("product_id")
+  productNameAr String       @map("product_name_ar")
+  productNameEn String       @map("product_name_en")
+  colourAr      String       @map("colour_ar")
+  colourEn      String       @map("colour_en")
   size          String
   sku           String
-  unitPrice     Int      @map("unit_price")
+  unitPrice     Int          @map("unit_price")
   quantity      Int
+  /// As it was when ordered: final sale items can't be returned (J-14)
+  isFinalSale   Boolean      @default(false) @map("is_final_sale")
+  returns       ReturnItem[]
 
   @@index([productId])
   @@map("order_items")
@@ -237,11 +252,12 @@ model SizeChart {
 }
 
 /// A shopper's cart (FR-009, FR-010). Guests are known by a random token kept in a cookie for
-/// 30 days; customer carts (user_id) arrive with accounts in J-08.
+/// 30 days, also after signing up; carts kept on the account (user_id) arrive with sign-in in J-09.
 model Cart {
   id         Int        @id @default(autoincrement())
   guestToken String?    @unique @map("guest_token")
   userId     String?    @unique @map("user_id")
+  user       User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// Delivery details entered at checkout (J-06), kept until the order is placed
   delivery   Json?
   createdAt  DateTime   @default(now()) @map("created_at")
@@ -253,16 +269,231 @@ model Cart {
 }
 
 model CartItem {
-  id        Int      @id @default(autoincrement())
-  cartId    Int      @map("cart_id")
-  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  variantId Int      @map("variant_id")
-  variant   Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
-  quantity  Int
+  id          Int      @id @default(autoincrement())
+  cartId      Int      @map("cart_id")
+  cart        Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId   Int      @map("variant_id")
+  variant     Variant  @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  quantity    Int
   /// Price when added, so the cart can flag "Price changed" (FR-011, J-05)
-  unitPrice Int      @map("unit_price")
-  addedAt   DateTime @default(now()) @map("added_at")
+  unitPrice   Int      @map("unit_price")
+  /// The quantity before stock forced it down (J-09): the cart says so until the line is changed
+  loweredFrom Int?     @map("lowered_from")
+  addedAt     DateTime @default(now()) @map("added_at")
 
   @@unique([cartId, variantId])
   @@map("cart_items")
+}
+
+enum PaymentType {
+  charge
+  refund
+}
+
+enum PaymentAttemptStatus {
+  pending
+  succeeded
+  failed
+}
+
+/// One card payment attempt through the gateway (J-07, FR-015). Card numbers are never stored.
+model Payment {
+  id             Int                  @id @default(autoincrement())
+  orderId        Int                  @map("order_id")
+  order          Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type           PaymentType          @default(charge)
+  status         PaymentAttemptStatus @default(pending)
+  amount         Int
+  /// Our reference sent to the gateway (Paymob special_reference); it comes back as merchant_order_id
+  reference      String               @unique
+  /// The gateway's intention id and its order id (intention_order_id)
+  intentionId    String?              @map("intention_id")
+  gatewayOrderId String?              @map("gateway_order_id")
+  /// The gateway's transaction id, once it reports a result
+  gatewayRef     String?              @map("gateway_ref")
+  /// The hosted payment page for this attempt, so a second tap reuses it
+  checkoutUrl    String?              @map("checkout_url")
+  /// The cart that started the payment: emptied once it is paid, kept if it fails
+  cartToken      String?              @map("cart_token")
+  /// The gateway's last callback, verified, without card data beyond its masked last digits
+  rawResponse    Json?                @map("raw_response")
+  createdAt      DateTime             @default(now()) @map("created_at")
+  updatedAt      DateTime             @updatedAt @map("updated_at")
+
+  @@index([orderId])
+  @@index([cartToken])
+  @@map("payments")
+}
+
+enum UserRole {
+  customer
+  admin
+}
+
+enum UserStatus {
+  active
+  deleted
+}
+
+/// A shopper's account (J-08, FR-018). Emails are stored in lower case, so each has one account.
+model User {
+  id             String          @id @default(uuid())
+  name           String
+  email          String          @unique
+  mobile         String
+  /// Argon2id (src/lib/password.ts), never the password itself
+  passwordHash   String          @map("password_hash")
+  /// Language used at sign-up, for emails
+  language       Locale
+  /// Marketing emails only if the shopper ticked the box (NFR-006)
+  marketingOptIn Boolean         @default(false) @map("marketing_opt_in")
+  role           UserRole        @default(customer)
+  status         UserStatus      @default(active)
+  createdAt      DateTime        @default(now()) @map("created_at")
+  updatedAt      DateTime        @updatedAt @map("updated_at")
+  sessions       Session[]
+  passwordResets PasswordReset[]
+  addresses      Address[]
+  orders         Order[]
+  cart           Cart?
+
+  @@map("users")
+}
+
+/// A delivery address saved on an account (J-11, FR-020). One of them is the default.
+model Address {
+  id            Int          @id @default(autoincrement())
+  userId        String       @map("user_id")
+  user          User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  recipientName String       @map("recipient_name")
+  mobile        String
+  governorateId Int          @map("governorate_id")
+  governorate   ShippingZone @relation(fields: [governorateId], references: [id])
+  city          String       @map("city_area")
+  street        String
+  building      String
+  floor         String       @default("")
+  apartment     String       @default("")
+  notes         String       @default("")
+  isDefault     Boolean      @default(false) @map("is_default")
+  createdAt     DateTime     @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+/// Recent sign-in tries for one email (FR-018): paused for 15 minutes after 5 failures
+/// (J-09). The same limit covers other forms that must not be tried over and over (J-10, J-12).
+model SignInAttempts {
+  /// What is tried and a SHA-256 of who tries, e.g. "sign-in:<hash of the email>"
+  key         String     @id
+  tries       DateTime[]
+  pausedUntil DateTime?  @map("paused_until")
+  updatedAt   DateTime   @updatedAt @map("updated_at")
+
+  @@map("sign_in_attempts")
+}
+
+/// A link to choose a new password (J-10, FR-019): valid for 1 hour, once. Only a hash of its token
+/// is stored.
+model PasswordReset {
+  tokenHash String   @id @map("token_hash")
+  userId    String   @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at")
+
+  @@index([userId])
+  @@map("password_resets")
+}
+
+/// A signed-in browser. The cookie holds a random token; only its hash is stored, so a copy of the
+/// database can't be used to sign in as someone.
+model Session {
+  id         Int      @id @default(autoincrement())
+  tokenHash  String   @unique @map("token_hash")
+  userId     String   @map("user_id")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime @map("expires_at")
+  createdAt  DateTime @default(now()) @map("created_at")
+  /// Kept up to date for admins only: they are signed out after 8 hours without a visit (FR-027)
+  lastSeenAt DateTime @default(now()) @map("last_seen_at")
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+enum ReturnStatus {
+  requested
+  approved
+  rejected
+  received
+  refunded
+}
+
+enum ReturnReason {
+  wrong_size
+  damaged
+  not_as_described
+  changed_mind
+}
+
+enum RefundMethod {
+  card
+  bank
+  wallet
+}
+
+/// Items a shopper wants to send back (J-14, FR-024). The store handles it in J-21.
+model ReturnRequest {
+  id              Int          @id @default(autoincrement())
+  orderId         Int          @map("order_id")
+  order           Order        @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  status          ReturnStatus @default(requested)
+  reason          ReturnReason
+  comment         String       @default("")
+  refundMethod    RefundMethod @map("refund_method")
+  /// IBAN or wallet number for cash orders, encrypted (src/server/secret-box.ts). Deleted 90 days
+  /// after the refund (NFR-006)
+  refundAccount   String?      @map("refund_account")
+  adminNote       String       @default("") @map("admin_note")
+  refundReference String?      @map("refund_reference")
+  refundAmount    Int?         @map("refund_amount")
+  refundedAt      DateTime?    @map("refunded_at")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  items           ReturnItem[]
+  photos          Media[]
+
+  @@index([orderId])
+  @@index([status, createdAt])
+  @@map("return_requests")
+}
+
+model ReturnItem {
+  id          Int           @id @default(autoincrement())
+  returnId    Int           @map("return_id")
+  return      ReturnRequest @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  orderItemId Int           @map("order_item_id")
+  orderItem   OrderItem     @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  quantity    Int
+  /// Put back on sale when it arrived (J-21)
+  restocked   Boolean       @default(false)
+
+  @@unique([returnId, orderItemId])
+  @@index([orderItemId])
+  @@map("return_items")
+}
+
+/// An uploaded photo, made smaller and saved as WebP. A return's photos are only for the store.
+model Media {
+  id        String         @id @default(uuid())
+  data      Bytes
+  type      String
+  returnId  Int?           @map("return_id")
+  return    ReturnRequest? @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now()) @map("created_at")
+
+  @@index([returnId])
+  @@map("media")
 }

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { addableQuantity, availableUnits } from "@/lib/stock";
 import { countCartItems, deleteStaleCarts, newCartToken, readCartToken, writeCartToken } from "./cart";
 import { db } from "./db";
+import { getCurrentUser } from "./session";
 
 export type AddToCartResult = {
   /**
@@ -43,8 +44,9 @@ export async function addToCart(variantId: number, quantity: number): Promise<Ad
   }
 
   const available = availableUnits(variant);
+  const user = await getCurrentUser();
   let token = await readCartToken();
-  const cart = token ? await db.cart.findUnique({ where: { guestToken: token } }) : null;
+  let cart = token ? await db.cart.findUnique({ where: { guestToken: token } }) : null;
   const existing = cart
     ? await db.cartItem.findUnique({ where: { cartId_variantId: { cartId: cart.id, variantId: variant.id } } })
     : null;
@@ -52,6 +54,11 @@ export async function addToCart(variantId: number, quantity: number): Promise<Ad
   const add = addableQuantity(parsed.data.quantity, available, inCartBefore);
 
   if (add > 0) {
+    if (user && !cart) {
+      // Two quick taps make one cart: the account can only have one.
+      cart = await db.cart.upsert({ where: { userId: user.id }, create: { userId: user.id, guestToken: newCartToken() }, update: {} });
+      token = cart.guestToken;
+    }
     if (!token || !cart) {
       token = newCartToken();
       // A new cart is a good moment to clear out carts abandoned for 30 days, after responding.
@@ -61,11 +68,12 @@ export async function addToCart(variantId: number, quantity: number): Promise<Ad
       where: { guestToken: token },
       create: { guestToken: token, items: { create: { variantId: variant.id, quantity: add, unitPrice: product.price } } },
       update: {
+        ...(user && { userId: user.id }),
         items: {
           upsert: {
             where: { cartId_variantId: { cartId: cart?.id ?? 0, variantId: variant.id } },
             create: { variantId: variant.id, quantity: add, unitPrice: product.price },
-            update: { quantity: { increment: add }, unitPrice: product.price },
+            update: { quantity: { increment: add }, unitPrice: product.price, loweredFrom: null },
           },
         },
       },
@@ -102,7 +110,7 @@ export async function updateCartLine(itemId: number, quantity: number): Promise<
   const available = availableUnits(own.item.variant);
   const next = Math.min(parsed.data.quantity, Math.max(available, 1));
   await db.$transaction([
-    db.cartItem.update({ where: { id: own.item.id }, data: { quantity: next } }),
+    db.cartItem.update({ where: { id: own.item.id }, data: { quantity: next, loweredFrom: null } }),
     db.cart.update({ where: { id: own.item.cartId }, data: { updatedAt: new Date() } }),
   ]);
   await writeCartToken(own.token);

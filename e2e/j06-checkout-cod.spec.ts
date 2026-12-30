@@ -1,6 +1,4 @@
 import "dotenv/config";
-import { readdir, readFile } from "node:fs/promises";
-import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { Client } from "pg";
 
@@ -119,7 +117,9 @@ test("a guest places a cash on delivery order and sees its number", async ({ pag
   await expect(main).toContainText("12 Tahrir St, Building 4, Floor 3");
   await expect(main).toContainText("Mint · S · ×1");
   await expect(page.getByRole("radio", { name: /Cash on delivery/ })).toBeChecked();
-  await expect(page.getByRole("radio", { name: /Card/ })).toBeDisabled();
+  // Card is offered too (J-07); cash on delivery stays the default choice.
+  await expect(page.getByRole("radio", { name: /Card/ })).toBeEnabled();
+  await expect(page.getByRole("radio", { name: /Card/ })).not.toBeChecked();
   await expect(total(page)).toHaveText("1,010 EGP");
 
   await placeOrder(page).click();
@@ -137,14 +137,6 @@ test("a guest places a cash on delivery order and sees its number", async ({ pag
   await expect(cartLink(page)).toHaveAccessibleName("Cart");
   await page.goto("/en/cart");
   await expect(page.getByRole("heading", { name: "Your cart is empty" })).toBeVisible();
-
-  // The confirmation email is written to the local .emails folder.
-  const dir = path.join(process.cwd(), ".emails");
-  await expect
-    .poll(async () => (await readdir(dir).catch(() => [])).some((f) => f.endsWith(`order-${order.number}.txt`)))
-    .toBe(true);
-  const file = (await readdir(dir)).find((f) => f.endsWith(`order-${order.number}.txt`))!;
-  expect(await readFile(path.join(dir, file), "utf8")).toContain(`To: ${email}`);
 });
 
 test("tapping Place order twice makes one order", async ({ page }) => {

@@ -34,8 +34,8 @@ With the seed data, Dresses has 11 items. Size M gives 10, because the long lace
 
 | File | What it is |
 |---|---|
-| [src/app/[locale]/c/[department]/page.tsx](../../src/app/[locale]/c/[department]/page.tsx) | Department route: metadata (title, description, hreflang) and prerendering of every department |
-| [src/app/[locale]/c/[department]/[category]/page.tsx](../../src/app/[locale]/c/[department]/[category]/page.tsx) | Subcategory route, same idea |
+| [src/app/[locale]/(store)/c/[department]/page.tsx](../../src/app/[locale]/(store)/c/[department]/page.tsx) | Department route: metadata (title, description, hreflang) and prerendering of every department |
+| [src/app/[locale]/(store)/c/[department]/[category]/page.tsx](../../src/app/[locale]/(store)/c/[department]/[category]/page.tsx) | Subcategory route, same idea |
 | [src/app/api/listing/route.ts](../../src/app/api/listing/route.ts) | `GET /api/listing?dept=women&cat=dresses&size=M…`: the next results as JSON, used when filters change |
 | [src/server/listing.ts](../../src/server/listing.ts) | Server data: `getCategoryPath()` (looks up a department or subcategory from its URL), `getListingFacets()` (the filter options), `getListing()` (one page of filtered, sorted products). Cached, tagged `products` |
 | [src/lib/listing.ts](../../src/lib/listing.ts) | Shared rules: reads and writes filters in the URL, page size (12), page-link window, size order, colour keys |

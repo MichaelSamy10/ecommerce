@@ -1,14 +1,16 @@
 "use client";
 
-import { useActionState, useId, useRef, useState, type InputHTMLAttributes } from "react";
+import { useActionState, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
-import { checkDelivery, DELIVERY_FIELDS, type DeliveryDetails, type DeliveryField } from "@/lib/checkout";
+import { ADDRESS_FIELDS, checkDelivery, DELIVERY_FIELDS, type AddressDetails, type DeliveryDetails, type DeliveryField } from "@/lib/checkout";
 import { routes } from "@/lib/routes";
 import { saveDelivery } from "@/server/checkout-actions";
 import type { Zone } from "@/server/checkout";
+import { Field as TextField, type FieldProps as TextFieldProps } from "@/components/ui/Field";
 import { useFormatPrice } from "@/components/ui/Price";
+import { Select } from "@/components/ui/Select";
 import { SummaryBox, SummaryRow } from "./CheckoutParts";
 
 type Props = {
@@ -16,6 +18,10 @@ type Props = {
   saved: DeliveryDetails | null;
   count: number;
   subtotal: number;
+  /** null for guests: they get the "guest or sign in" choice */
+  customer: { name: string; mobile: string; email: string } | null;
+  /** a customer's saved addresses, the default first (FR-020) */
+  addresses: { id: number; details: AddressDetails; lines: string[] }[];
 };
 
 const empty = Object.fromEntries(DELIVERY_FIELDS.map((f) => [f, ""])) as Record<DeliveryField, string>;
@@ -25,13 +31,20 @@ const empty = Object.fromEntries(DELIVERY_FIELDS.map((f) => [f, ""])) as Record<
  * disabled until everything needed is valid, and pressing it anyway shows what's missing. The
  * server checks again before saving.
  */
-export function DeliveryForm({ zones, saved, count, subtotal }: Props) {
+export function DeliveryForm({ zones, saved, count, subtotal, customer, addresses }: Props) {
   const t = useTranslations("checkout");
   const locale = useLocale() as Locale;
   const format = useFormatPrice();
   const [state, action, saving] = useActionState(saveDelivery, null);
-  const [values, setValues] = useState<Record<DeliveryField, string>>(() => ({ ...empty, ...(saved ?? {}) }));
-  const [touched, setTouched] = useState<Set<DeliveryField>>(() => new Set());
+  // What was typed for this cart; otherwise the customer's default address, or just their name.
+  const [values, setValues] = useState<Record<DeliveryField, string>>(() => ({ ...empty, ...(saved ?? { ...customer, ...addresses[0]?.details }) }));
+  // A saved address may be in a governorate that delivery was turned off for since: say so at once.
+  const [touched, setTouched] = useState<Set<DeliveryField>>(() => new Set(values.governorate ? ["governorate"] : []));
+  const picked = addresses.find((a) => ADDRESS_FIELDS.every((f) => a.details[f] === values[f]))?.id ?? null;
+  const pick = (details: Partial<AddressDetails>) => {
+    setValues((v) => ({ ...empty, email: v.email, ...details }));
+    setTouched(new Set(details.governorate ? ["governorate"] : []));
+  };
   const formRef = useRef<HTMLFormElement>(null);
 
   const zone = zones.find((z) => z.code === values.governorate);
@@ -69,21 +82,51 @@ export function DeliveryForm({ zones, saved, count, subtotal }: Props) {
     <form ref={formRef} action={action} onSubmit={onSubmit} noValidate className="contents">
       <input type="hidden" name="locale" value={locale} />
       <div className="flex min-w-0 flex-1 flex-col gap-[18px] lg:max-w-[720px]">
-        <div role="radiogroup" aria-label={t("howToContinue")} className="flex rounded-control bg-line-soft p-1">
-          <span
-            role="radio"
-            aria-checked="true"
-            className="flex h-10 flex-1 items-center justify-center rounded-[9px] bg-surface text-sm font-semibold shadow-sm"
-          >
-            {t("asGuest")}
-          </span>
-          <Link
-            href={routes.signIn}
-            className="flex h-10 flex-1 items-center justify-center rounded-[9px] text-sm font-semibold text-ink no-underline hover:text-accent"
-          >
-            {t("signIn")}
-          </Link>
-        </div>
+        {!customer && (
+          <div role="radiogroup" aria-label={t("howToContinue")} className="flex rounded-control bg-line-soft p-1">
+            <span
+              role="radio"
+              aria-checked="true"
+              className="flex h-10 flex-1 items-center justify-center rounded-[9px] bg-surface text-sm font-semibold shadow-sm"
+            >
+              {t("asGuest")}
+            </span>
+            <Link
+              href={{ pathname: routes.signIn, query: { next: routes.checkout } }}
+              className="flex h-10 flex-1 items-center justify-center rounded-[9px] text-sm font-semibold text-ink no-underline hover:text-accent"
+            >
+              {t("signIn")}
+            </Link>
+          </div>
+        )}
+
+        {addresses.length > 0 && (
+          <fieldset className="m-0 flex min-w-0 flex-col gap-2.5 rounded-card border-0 bg-surface p-4 lg:p-6">
+            <legend className="float-start mb-1 w-full p-0 text-[15px] font-semibold">{t("savedAddresses")}</legend>
+            {[...addresses, null].map((a) => (
+              <label
+                key={a?.id ?? "new"}
+                className={`flex cursor-pointer items-start gap-3 rounded-control border p-3.5 text-sm ${picked === (a?.id ?? null) ? "border-accent bg-accent-soft" : "border-field"}`}
+              >
+                <input
+                  type="radio"
+                  name="savedAddress"
+                  checked={picked === (a?.id ?? null)}
+                  onChange={() => pick(a ? a.details : { name: customer?.name, mobile: customer?.mobile })}
+                  className="mt-0.5 h-[18px] w-[18px] flex-none accent-accent"
+                />
+                {a ? (
+                  <span className="min-w-0 leading-relaxed">
+                    <strong className="font-semibold">{a.details.name}</strong> · <span dir="ltr">{a.details.mobile}</span>
+                    <span className="block text-muted">{a.lines.join(t("lineSeparator"))}</span>
+                  </span>
+                ) : (
+                  <span className="font-semibold">{t("otherAddress")}</span>
+                )}
+              </label>
+            ))}
+          </fieldset>
+        )}
 
         <div className="flex flex-col gap-3.5 rounded-card bg-surface p-4 lg:p-6">
           <Field label={t("name")} autoComplete="name" {...field("name")} />
@@ -156,85 +199,14 @@ export function DeliveryForm({ zones, saved, count, subtotal }: Props) {
   );
 }
 
-type FieldProps = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & {
-  name: DeliveryField;
-  label: string;
-  hint?: string;
-  optional?: boolean;
-  error?: string;
-  onChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-};
+type FieldProps = Omit<TextFieldProps, "optionalLabel" | "error" | "name"> & { name: DeliveryField; optional?: boolean; error?: string };
 
-const control = (error?: string) =>
-  `h-12 w-full rounded-control border bg-surface px-3.5 text-[15px] text-ink outline-none focus:border-accent focus:ring-2 focus:ring-accent/25 ${
-    error ? "border-sale" : "border-field"
-  }`;
-
-function Field({ label, hint, optional, error, ...input }: FieldProps) {
+function Field({ optional, error, ...field }: FieldProps) {
   const t = useTranslations("checkout");
-  const id = useId();
-  const described = [hint && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
-  return (
-    <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label} {optional && <span className="font-normal text-muted">{t("optional")}</span>}
-      </label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={described}
-        aria-required={optional ? undefined : true}
-        className={control(error)}
-        {...input}
-      />
-      {hint && !error && (
-        <span id={`${id}-hint`} className="text-[13px] text-muted">
-          {hint}
-        </span>
-      )}
-      {error && (
-        <span id={`${id}-error`} className="text-[13px] font-semibold text-sale">
-          {t(`errors.${error}` as "errors.required")}
-        </span>
-      )}
-    </div>
-  );
+  return <TextField optionalLabel={optional ? t("optional") : undefined} error={error && t(`errors.${error}` as "errors.required")} {...field} />;
 }
 
-type SelectProps = {
-  name: DeliveryField;
-  label: string;
-  value: string;
-  error?: string;
-  onChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
-  onBlur: () => void;
-  children: React.ReactNode;
-};
-
-function SelectField({ label, error, children, ...select }: SelectProps) {
+function SelectField({ error, ...select }: Omit<React.ComponentProps<typeof Select>, "error"> & { error?: string }) {
   const t = useTranslations("checkout");
-  const id = useId();
-  return (
-    <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </label>
-      <select
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? `${id}-error` : undefined}
-        aria-required
-        autoComplete="address-level1"
-        className={`${control(error)} cursor-pointer`}
-        {...select}
-      >
-        {children}
-      </select>
-      {error && (
-        <span id={`${id}-error`} role="alert" className="text-[13px] font-semibold text-sale">
-          {t(`errors.${error}` as "errors.required")}
-        </span>
-      )}
-    </div>
-  );
+  return <Select autoComplete="address-level1" error={error && t(`errors.${error}` as "errors.required")} {...select} />;
 }

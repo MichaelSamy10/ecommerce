@@ -5,7 +5,9 @@ import { expect, test, type Page } from "@playwright/test";
 const count = (page: Page) => page.getByTestId("listing-count");
 const filters = (page: Page) => page.getByRole("complementary", { name: "Filters" });
 const results = (page: Page, term: string) => page.getByRole("list", { name: `Results for ‘${term}’` });
-const names = (page: Page, term: string) => results(page, term).locator("a > span:first-of-type");
+// Waits for the results: right after opening, the list may still be streaming in.
+const expectNames = (page: Page, term: string, names: string[]) =>
+  expect(results(page, term).locator("a > span:first-of-type")).toHaveText(names);
 
 test("header search → results for the term", async ({ page }) => {
   await page.goto("/en");
@@ -15,7 +17,7 @@ test("header search → results for the term", async ({ page }) => {
   await expect(page).toHaveURL(/\/en\/search\?q=linen$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Results for ‘linen’");
   await expect(count(page)).toHaveText("2 items");
-  await expect(names(page, "linen")).toHaveText(["Tie-waist linen trousers", "Men’s linen shirt"]);
+  await expectNames(page, "linen", ["Tie-waist linen trousers", "Men’s linen shirt"]);
   // The page's own search box shows the term, ready to refine.
   await expect(page.getByRole("main").getByRole("searchbox")).toHaveValue("linen");
 });
@@ -36,11 +38,11 @@ test("Arabic terms find the same products, and spelling variants match", async (
 test("every word must match, and words match from their start", async ({ page }) => {
   await page.goto("/en/search?q=linen+shirt");
   await expect(count(page)).toHaveText("1 item");
-  await expect(names(page, "linen shirt")).toHaveText(["Men’s linen shirt"]);
+  await expectNames(page, "linen shirt", ["Men’s linen shirt"]);
 
   await page.goto("/en/search?q=olive+dress");
   await expect(count(page)).toHaveText("1 item");
-  await expect(names(page, "olive dress")).toHaveText(["Satin wrap dress"]);
+  await expectNames(page, "olive dress", ["Satin wrap dress"]);
 
   await page.goto("/en/search?q=men"); // not the "Women" department
   await expect(count(page)).toHaveText("31 items");
@@ -51,13 +53,13 @@ test("filters and sort work on results and keep the term", async ({ page }) => {
   await filters(page).getByRole("checkbox", { name: "Shirts · Men" }).check();
   await expect(page).toHaveURL(/\?q=linen&sub=men\.shirts$/);
   await expect(count(page)).toHaveText("1 item");
-  await expect(names(page, "linen")).toHaveText(["Men’s linen shirt"]);
+  await expectNames(page, "linen", ["Men’s linen shirt"]);
 
   await page.getByRole("group", { name: "Active filters" }).getByRole("button", { name: "Clear all" }).click();
   await page.getByLabel("Sort by").selectOption("price-asc");
   await expect(page).toHaveURL(/\?q=linen&sort=price-asc$/);
   await expect(results(page, "linen").getByRole("listitem").first()).toContainText("Men’s linen shirt");
-  await expect(names(page, "linen")).toHaveText(["Men’s linen shirt", "Tie-waist linen trousers"]);
+  await expectNames(page, "linen", ["Men’s linen shirt", "Tie-waist linen trousers"]);
 });
 
 test("no results: the term, tips and department links", async ({ page }) => {
@@ -89,5 +91,5 @@ test("searching again from the results page shows the new results", async ({ pag
   await box.press("Enter");
   await expect(page).toHaveURL(/\?q=puffer$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Results for ‘puffer’");
-  await expect(names(page, "puffer")).toHaveText(["Hooded puffer jacket"]);
+  await expectNames(page, "puffer", ["Hooded puffer jacket"]);
 });

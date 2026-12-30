@@ -6,9 +6,10 @@ import { expect, test, type Page } from "@playwright/test";
 const grid = (page: Page, title = "Dresses") => page.getByRole("list", { name: title });
 const count = (page: Page) => page.getByTestId("listing-count");
 const filters = (page: Page) => page.getByRole("complementary", { name: "Filters" });
+// Checked with toHaveText, which waits: right after opening, the list may still be streaming in.
 const names = (page: Page, title?: string) =>
   // A card is <a><div photo/><span name/><span price/></a>.
-  grid(page, title).getByRole("listitem").locator("a > span:first-of-type").allTextContents();
+  grid(page, title).getByRole("listitem").locator("a > span:first-of-type");
 
 test("category shows breadcrumb, title, count and every dress, newest first", async ({ page }) => {
   await page.goto("/en/c/women/dresses");
@@ -35,7 +36,7 @@ test("size M and 500–1,000 EGP: grid, chips and count update; sold-out sizes a
   await filters(page).getByRole("button", { name: "Apply" }).click();
   await expect(page).toHaveURL(/\?size=M&min=500&max=1000$/);
   await expect(count(page)).toHaveText("3 items");
-  expect(await names(page)).toEqual(["Ditsy floral dress", "Polka-dot maxi dress", "Spotted chiffon dress"]);
+  await expect(names(page)).toHaveText(["Ditsy floral dress", "Polka-dot maxi dress", "Spotted chiffon dress"]);
 
   const chips = page.getByRole("group", { name: "Active filters" });
   await expect(chips.getByRole("button", { name: "Remove filter: Size: M" })).toBeVisible();
@@ -51,7 +52,7 @@ test("sort by price reorders the grid", async ({ page }) => {
   await page.getByLabel("Sort by").selectOption("price-asc");
   await expect(page).toHaveURL(/\?sort=price-asc$/);
   await expect(grid(page).getByRole("listitem").first()).toContainText("Ditsy floral dress");
-  expect(await names(page)).toEqual([
+  await expect(names(page)).toHaveText([
     "Ditsy floral dress",
     "Spotted chiffon dress",
     "Polka-dot maxi dress",
@@ -112,20 +113,20 @@ test("department page filters by subcategory", async ({ page }) => {
   await filters(page).getByRole("checkbox", { name: "Jackets and coats" }).check();
   await expect(count(page)).toHaveText("7 items");
   await expect(grid(page, "Women").getByRole("listitem")).toHaveCount(7);
-  expect(await names(page, "Women")).toContain("Belted trench coat");
+  await expect(names(page, "Women").filter({ hasText: "Belted trench coat" })).toHaveCount(1);
 });
 
 test("long lists are split into pages of 12, with links that can be shared", async ({ page }) => {
   await page.goto("/en/c/women");
   const pages = page.getByRole("navigation", { name: "Pages" });
   await expect(grid(page, "Women").getByRole("listitem")).toHaveCount(12);
-  const first = await names(page, "Women");
+  const first = await names(page, "Women").allTextContents();
 
   await pages.getByRole("link", { name: "Page 2" }).click();
   await expect(page).toHaveURL(/\?page=2$/);
   await expect(grid(page, "Women").getByRole("listitem").first()).not.toContainText(first[0]);
   await expect(grid(page, "Women").getByRole("listitem")).toHaveCount(12);
-  const second = await names(page, "Women");
+  const second = await names(page, "Women").allTextContents();
   expect(second.filter((name) => first.includes(name))).toEqual([]);
 
   await page.goto("/en/c/women?page=4"); // 46 = 3 × 12 + 10
