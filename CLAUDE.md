@@ -31,6 +31,7 @@ Bilingual web store for one Egyptian clothing shop (English default, Arabic RTL)
 
 - Build one PRD journey at a time, then **stop and ask the user to review**. Never build several journeys in one go.
 - Each journey gets its own branch `journey/jNN-<name>`, merged into `main` with `--no-ff` only after the user approves. Keep branches after merging.
+- **Only journeys get branches** (user, 30 Dec 2026). A fix or small feature goes on the open journey branch if one is being built, otherwise straight on `main`. No new branch per fix.
 - After each journey, give the user a short "what's new and which components were added" summary and save it as `docs/journeys/jNN-<name>.md`.
 - Before asking for review, run: `npm run typecheck`, `npm run lint`, `npm test`, `npm run test:e2e` (one Playwright spec per journey in `e2e/`).
 - No attribution or Co-Authored-By lines in commits or PRs.
