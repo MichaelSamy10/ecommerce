@@ -27,7 +27,8 @@
     "switchLanguageShort": "EN",
     "switchLanguageLabel": "Browse in English",
     "newIn": "وصل حديثًا",
-    "signIn": "تسجيل الدخول"
+    "signIn": "تسجيل الدخول",
+    "adminPanel": "لوحة الإدارة"
   },
   "menu": {
     "shopAll": "كل منتجات قسم {department}",

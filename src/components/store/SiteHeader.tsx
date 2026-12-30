@@ -7,6 +7,7 @@ import { getCartCount } from "@/server/cart";
 import { getDepartments } from "@/server/catalog";
 import { getCurrentUser } from "@/server/session";
 import { AccountLink } from "./account/AccountLink";
+import { AdminPanelLink } from "./account/AdminPanelLink";
 import { CartLink } from "./CartLink";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { MobileHeaderBar } from "./MobileHeaderBar";
@@ -81,7 +82,10 @@ function HeaderCart() {
   );
 }
 
-/** Like the cart count, who is signed in streams in; until then the link is the guest one. */
+/**
+ * Like the cart count, who is signed in streams in; until then the link is the guest one.
+ * An admin also gets the Admin panel button: beside the account icon, or a line in the phone menu.
+ */
 function HeaderAccount({ variant }: { variant: "icon" | "menu" }) {
   return (
     <Suspense fallback={<AccountLink signedIn={false} variant={variant} />}>
@@ -91,7 +95,19 @@ function HeaderAccount({ variant }: { variant: "icon" | "menu" }) {
 }
 
 async function CurrentAccount({ variant }: { variant: "icon" | "menu" }) {
-  return <AccountLink signedIn={(await getCurrentUser()) !== null} variant={variant} />;
+  const user = await getCurrentUser();
+  const admin = user?.role === "admin" && <AdminPanelLink variant={variant} />;
+  return variant === "icon" ? (
+    <>
+      {admin}
+      <AccountLink signedIn={user !== null} variant={variant} />
+    </>
+  ) : (
+    <>
+      <AccountLink signedIn={user !== null} variant={variant} />
+      {admin}
+    </>
+  );
 }
 
 async function CartCount() {
