@@ -31,6 +31,6 @@ First-time setup on a new machine: copy `.env.example` to `.env`, then `npm inst
 - `src/components/ui`, `src/components/store`: shared and store components.
 - `src/server/`: database access (`catalog.ts`, `settings.ts`) with `use cache`.
 - `src/lib/`: money (piastres, Western digits), routes, SEO helpers.
-- `prisma/schema.prisma`, `prisma/seed.ts`: data model and sample data from the designs.
+- `prisma/schema.prisma`, `prisma/seed.ts`, `prisma/products.ts`: data model, sample data and the product catalogue. Product photos are from [Pexels](https://www.pexels.com/license/) (free for commercial use), stored as `public/images/products/<Pexels id>.jpg`.
 
 Money is stored in piastres (1 EGP = 100). Prices always use Western digits: `1,250 EGP` / `1,250 ج.م`.

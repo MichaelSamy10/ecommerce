@@ -198,7 +198,7 @@ export function ListingBrowser({ scope, keep, title, breadcrumb, facets, initial
                         product={p}
                         index={i}
                         sizes="(min-width: 1024px) 300px, 50vw"
-                        priority={i < 2 && listing.page === 1}
+                        priority={i < 3}
                       />
                     </li>
                   ))}

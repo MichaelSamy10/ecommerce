@@ -12,7 +12,7 @@ Merged into `main` on 2026-12-21 · PRD: J-01, S-01, S-02, S-24, FR-001 to FR-00
   - Desktop: a bar with departments, search, language, account and cart.
 - **Footer**.
 - **404 and error pages** with search and Go to home.
-- **Database**: the catalog schema, the first migration, and seed data (11 products, 27 governorates, sample orders for Best sellers).
+- **Database**: the catalog schema, the first migration, and seed data (85 products in [prisma/products.ts](../../prisma/products.ts), 27 governorates, sample orders for Best sellers).
 - **Hover effects** ease in over 0.2 s, and they're turned off for people who ask their system for reduced motion.
 
 ## Components

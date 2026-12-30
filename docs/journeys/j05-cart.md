@@ -26,7 +26,7 @@ On category and search pages, a ticked filter box could flick back to unticked f
 
 Restart your dev server if it was running before this branch, then:
 
-1. Add a couple of items from any product page, for example http://localhost:3001/en/p/wide-sleeve-linen-dress
+1. Add a couple of items from any product page, for example http://localhost:3001/en/p/tie-waist-linen-trousers
 2. Open the cart from the header icon or "View cart": http://localhost:3001/en/cart
 3. Change quantities and remove items, and watch the subtotal and the header badge change.
 

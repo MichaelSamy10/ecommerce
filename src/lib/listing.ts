@@ -4,7 +4,7 @@
  * &sort=price-asc&page=2. Prices in the URL are whole EGP; the database stores piastres.
  */
 
-export const PAGE_SIZE = 24;
+export const PAGE_SIZE = 12;
 
 export const SORTS = ["newest", "price-asc", "price-desc"] as const;
 export type Sort = (typeof SORTS)[number];
@@ -119,7 +119,7 @@ export function pageWindow(current: number, count: number): (number | null)[] {
 }
 
 /** Usual clothing size order; sizes not listed keep their stored order after these. */
-const KNOWN_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "2Y", "4Y", "6Y", "8Y", "10Y", "12Y", "14Y"];
+const KNOWN_SIZES = ["XXS", "XS", "S", "M", "L", "XL", "XXL", "XXXL", "3M", "6M", "9M", "12M", "2Y", "4Y", "6Y", "8Y", "10Y", "12Y", "14Y"];
 export function compareSizes(a: string, b: string): number {
   const ia = KNOWN_SIZES.indexOf(a);
   const ib = KNOWN_SIZES.indexOf(b);
