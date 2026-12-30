@@ -11,6 +11,7 @@ import { AdminPanelLink } from "./account/AdminPanelLink";
 import { CartLink } from "./CartLink";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { MobileHeaderBar } from "./MobileHeaderBar";
+import { NavLink } from "./NavLink";
 import { SearchForm } from "./SearchForm";
 
 /** Announcement bar and header (S-01), mobile and desktop. */
@@ -46,17 +47,13 @@ export async function SiteHeader() {
           </Link>
           <nav aria-label={t("header.categories")} className="flex flex-wrap gap-1">
             {departments.map((d) => (
-              <Link
-                key={d.id}
-                href={routes.department(d.slug)}
-                className="px-3 py-2.5 text-[15px] font-semibold text-ink no-underline hover:text-accent"
-              >
+              <NavLink key={d.id} href={routes.department(d.slug)} className="px-3 py-2.5 text-[15px] font-semibold no-underline">
                 {d.name[locale]}
-              </Link>
+              </NavLink>
             ))}
-            <Link href={routes.newIn} className="px-3 py-2.5 text-[15px] font-semibold text-accent no-underline">
+            <NavLink href={routes.newIn} className="px-3 py-2.5 text-[15px] font-semibold no-underline">
               {t("header.newIn")}
-            </Link>
+            </NavLink>
           </nav>
           <SearchForm className="min-w-[260px] flex-1" />
           <div className="flex items-center gap-1">

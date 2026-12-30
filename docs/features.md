@@ -7,6 +7,7 @@ Live: https://dailywear.vercel.app · English (default) and Arabic (right-to-lef
 | Area | What it does |
 |---|---|
 | **Home** | Banner, departments (Women, Men, Kids), New in row, delivery/payment/returns strip, Best sellers row |
+| **Header** | Women, Men, Kids and New in links; the one for the open page is highlighted · search, account, cart · admins also see an Admin panel button |
 | **Language** | Switch English ↔ Arabic on any page; the choice is remembered |
 | **New in / Best sellers** | `/new`: newest 24 products · `/best-sellers`: top sellers of the last 30 days |
 | **Browse** | Department and category pages with filters (size, colour, price, category), sort and shareable filtered links |
