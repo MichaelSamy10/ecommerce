@@ -19,7 +19,7 @@ PostgreSQL, defined in `prisma/schema.prisma`. Money is in piastres (100 = 1 EGP
 |---|---|---|
 | `carts` | A shopper's cart: a guest's (by cookie, 30 days) or an account's, plus delivery details typed at checkout | The store |
 | `cart_items` | What is in a cart: variant and quantity | The store |
-| `orders` | One order: number, contact, address copy, governorate, totals, payment method and status, order status, tracking number | Checkout, Admin → Orders |
+| `orders` | One order: number, contact, address copy, governorate, totals, payment method and status, order status, tracking number | Checkout, Admin → Orders, Admin → Customers (guests are their orders, grouped by email) |
 | `order_items` | What was ordered, **copied** at order time (name, colour, size, price), so later edits never change past orders | Checkout |
 | `order_events` | An order's history: each status change or note, who did it and when | Admin → Orders, Returns |
 | `payments` | Card payments and refunds through Paymob: amount, result, Paymob ids. No card numbers | Checkout, refunds |
@@ -30,8 +30,8 @@ PostgreSQL, defined in `prisma/schema.prisma`. Money is in piastres (100 = 1 EGP
 
 | Table | What it holds | Edited from |
 |---|---|---|
-| `users` | Customer and admin accounts: name, email, mobile, password hash, role, marketing choice | Sign up, My account, `npm run admin:add` |
-| `addresses` | Saved delivery addresses of an account; one is the default | My account → Addresses |
+| `users` | Customer and admin accounts: name, email, mobile, password hash, role, marketing choice | Sign up, My account, `npm run admin:add` · read in Admin → Customers |
+| `addresses` | Saved delivery addresses of an account; one is the default | My account → Addresses · read in Admin → Customers |
 | `sessions` | Who is signed in (only a hash of the cookie is stored) | Sign in and sign out |
 | `password_resets` | One-time "choose a new password" links, valid 1 hour | Forgot password |
 | `sign_in_attempts` | Failed tries, to pause sign-in after 5 wrong passwords | Sign in, Track order |

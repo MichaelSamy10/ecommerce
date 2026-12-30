@@ -685,7 +685,8 @@
       "inventory": "Inventory",
       "orders": "Orders",
       "returns": "Returns",
-      "settings": "Settings"
+      "settings": "Settings",
+      "customers": "Customers"
     },
     "signIn": {
       "title": "Admin sign in",
@@ -967,7 +968,8 @@
         "replaced": "The shopper started a new checkout"
       },
       "slip": "Packing slip",
-      "print": "Print"
+      "print": "Print",
+      "customerOrders": "All orders of this customer"
     },
     "refund": {
       "title": "Refund",
@@ -1070,6 +1072,55 @@
         "refunded": "Refunded. The customer got an email."
       },
       "ofOrder": "Returns"
+    },
+    "customers": {
+      "title": "Customers",
+      "kind": "Account or guest",
+      "all": "All",
+      "tabs": {
+        "account": "Accounts",
+        "guest": "Guests"
+      },
+      "searchLabel": "Search by name, email or mobile",
+      "empty": "No customers found",
+      "name": "Name",
+      "email": "Email",
+      "mobile": "Mobile",
+      "orders": "Orders",
+      "spent": "Spent",
+      "lastOrder": "Last order",
+      "type": "Type",
+      "account": "Account",
+      "guest": "Guest",
+      "never": "No orders yet"
+    },
+    "customer": {
+      "title": "Customer",
+      "notFound": "This customer no longer exists.",
+      "contact": "Contact",
+      "account": "Account",
+      "guest": "Guest, no account",
+      "since": "Customer since",
+      "firstOrder": "First order",
+      "language": "Language",
+      "languages": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "marketing": "Marketing emails",
+      "yes": "Yes",
+      "no": "No",
+      "summary": "Summary",
+      "orderCount": "Orders",
+      "spent": "Spent",
+      "spentHint": "Cancelled orders and card orders still waiting for payment are not counted.",
+      "addresses": "Addresses",
+      "savedAddresses": "Saved addresses",
+      "orderAddresses": "Delivered to",
+      "default": "Default",
+      "noAddresses": "No saved addresses",
+      "orders": "Orders",
+      "noOrders": "No orders yet"
     },
     "settings": {
       "title": "Settings",
