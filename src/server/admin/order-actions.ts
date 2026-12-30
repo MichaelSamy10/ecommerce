@@ -11,6 +11,7 @@ import { sendOrderUpdate } from "../order-update-email";
 import { lockOrder } from "../payments";
 import { cardMoney, refundCard, settleUnclearRefund } from "../refunds";
 import { asAdmin, type AdminResult } from "./auth";
+import { finishReturnRefund } from "./return-steps";
 
 // What the store does with one order (J-20, FR-030). Each answers "moved" if the order is no longer
 // as the page shows it, and the page then shows how it is now.
@@ -139,7 +140,9 @@ export async function answerUnclearRefund(refundId: number, refunded: boolean): 
   return asAdmin(async (admin) => {
     const settled = await settleUnclearRefund(z.number().int().positive().parse(refundId), z.boolean().parse(refunded), admin.id);
     if (!settled) return moved();
-    if (refunded) after(() => sendOrderUpdate(settled.orderId, { kind: "refunded", amount: settled.amount, to: "card" }, `refunded-${settled.amount}`));
+    // A refund for a return (J-21) closes the return, which sends its own email.
+    if (refunded && settled.returnId) await finishReturnRefund(settled.returnId, settled.amount, admin.id);
+    else if (refunded) after(() => sendOrderUpdate(settled.orderId, { kind: "refunded", amount: settled.amount, to: "card" }, `refunded-${settled.amount}`));
     refresh();
     return { ok: true };
   });

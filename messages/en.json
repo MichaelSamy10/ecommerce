@@ -137,6 +137,15 @@
     "tipOtherLanguage": "The other language: “فستان” for dress, “قميص” for shirt",
     "browseTitle": "Or browse a department"
   },
+  "collections": {
+    "newInTitle": "New in",
+    "newInIntro": "The latest arrivals, newest first.",
+    "newInEmpty": "Nothing new yet. Check back soon.",
+    "bestSellersTitle": "Best sellers",
+    "bestSellersIntro": "What our customers bought most in the last 30 days.",
+    "bestSellersEmpty": "No best sellers yet. Have a look at what just arrived.",
+    "shopNewIn": "Shop new in"
+  },
   "errors": {
     "notFoundTitle": "We couldn’t find this page",
     "notFoundText": "The link may be old or mistyped. Try searching, or start again from the home page.",
@@ -593,7 +602,20 @@
       "text": "Here are the details of your refund for order #{number}."
     },
     "tracking": "Tracking number: {tracking}",
-    "returnUntil": "If something isn’t right, you can ask to return unworn items until {date}, from your order’s page."
+    "returnUntil": "If something isn’t right, you can ask to return unworn items until {date}, from your order’s page.",
+    "refundDoneBank": "We’ve sent {amount} to your bank account. Your bank may take a few working days to show it.",
+    "refundDoneWallet": "We’ve sent {amount} to your mobile wallet.",
+    "storeNote": "Note from the store: {note}",
+    "return_approved": {
+      "subject": "Your return for order #{number} is approved",
+      "heading": "Return approved",
+      "text": "We’ve approved your return for order #{number}. We’ll contact you about getting the items back. Please keep them unworn, with their tags."
+    },
+    "return_rejected": {
+      "subject": "About your return for order #{number}",
+      "heading": "We couldn’t accept your return",
+      "text": "We’re sorry, we couldn’t accept your return for order #{number}."
+    }
   },
   "orderReturns": {
     "title": "Returns",
@@ -661,7 +683,8 @@
       "dashboard": "Dashboard",
       "products": "Products",
       "inventory": "Inventory",
-      "orders": "Orders"
+      "orders": "Orders",
+      "returns": "Returns"
     },
     "signIn": {
       "title": "Admin sign in",
@@ -722,7 +745,10 @@
       "reason": "Choose a reason",
       "note": "Write a note first",
       "refundFailed": "Paymob refused the refund. No money was sent. Try again, or refund it in the Paymob dashboard and say so here.",
-      "refundUnclear": "Paymob gave no clear answer. Look in the Paymob dashboard before trying again."
+      "refundUnclear": "Paymob gave no clear answer. Look in the Paymob dashboard before trying again.",
+      "returnNote": "Write a note that tells the customer why",
+      "refundReference": "Enter the transfer’s reference",
+      "refundNone": "There’s no card payment left to refund on this order. Check it in the Paymob dashboard."
     },
     "search": "Search",
     "pages": "Pages",
@@ -965,6 +991,84 @@
       "collect": "Collect in cash on delivery: {amount}",
       "paid": "Paid in full: nothing to collect",
       "tracking": "Tracking number:"
+    },
+    "returns": {
+      "title": "Returns",
+      "status": "Status",
+      "all": "All",
+      "searchLabel": "Search by order number, name or mobile",
+      "empty": "No returns here",
+      "number": "Return",
+      "date": "Date",
+      "order": "Order",
+      "customer": "Customer",
+      "items": "Items",
+      "units": "{count, plural, one {# item} other {# items}}",
+      "reason": "Reason",
+      "refund": "Refund",
+      "tabs": {
+        "requested": "Requested",
+        "approved": "Approved",
+        "received": "Received",
+        "refunded": "Refunded",
+        "rejected": "Rejected"
+      },
+      "method": {
+        "card": "Card",
+        "bank": "Bank account",
+        "wallet": "Mobile wallet"
+      }
+    },
+    "return": {
+      "title": "Return",
+      "notFound": "There is no return with this number.",
+      "order": "Order #{number}",
+      "next": "Next step",
+      "request": "Request",
+      "requestedOn": "Requested on",
+      "comment": "Customer’s comment",
+      "photos": "Customer’s photos",
+      "photo": "Photo {n}",
+      "noteFromStore": "Note to the customer",
+      "items": "Items",
+      "restocked": "Back on sale",
+      "customer": "Customer",
+      "refund": "Refund",
+      "amount": "Amount",
+      "amountHint": "The items’ prices. The delivery fee isn’t refunded.",
+      "method": "Refund to",
+      "account": "IBAN or wallet number",
+      "accountGone": "Deleted after 90 days",
+      "reference": "Reference",
+      "refundedOn": "Refunded on",
+      "approve": "Approve",
+      "reject": "Reject",
+      "rejectTitle": "Reject this return?",
+      "rejectText": "The customer gets an email with your note.",
+      "rejectConfirm": "Reject return",
+      "keep": "Keep it",
+      "noteLabel": "Note to the customer",
+      "noteOptional": "(optional, sent by email)",
+      "approveHint": "Approve it, then arrange for the courier to collect the items.",
+      "receiveHint": "When the items arrive, tick the ones that can be sold again. They go back in stock.",
+      "cantRestock": "This size was deleted, so it can’t go back on sale",
+      "receive": "Mark received",
+      "refundCardHint": "Send {amount} back to the card the customer paid with, through Paymob.",
+      "refundCard": "Refund {amount} to the card",
+      "byHand": "I already refunded it in Paymob",
+      "refundCashHint": "Send {amount} to the customer’s {method}, then enter the transfer’s reference.",
+      "markRefunded": "Mark refunded",
+      "failed": "Paymob refused the last refund. No money was sent. Try again, or refund it in the Paymob dashboard and say so here.",
+      "unclear": "A refund for this return got no clear answer from Paymob. Check it on the order’s page before doing anything else.",
+      "orderUnclear": "Another refund of this order got no clear answer from Paymob. Settle it on the order’s page first, so the customer isn’t refunded twice.",
+      "openOrder": "Open the order",
+      "done": {
+        "approved": "Return approved. The customer got an email.",
+        "rejected": "Return rejected. The customer got an email.",
+        "received": "Marked received",
+        "refunded": "Refunded. The customer got an email."
+      },
+      "ofOrder": "Returns"
     }
   }
 }

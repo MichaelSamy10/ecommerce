@@ -130,6 +130,23 @@ describe("order steps by email (J-20)", () => {
   });
 });
 
+describe("return emails (J-21)", () => {
+  const render = async (news: OrderNews, locale: "ar" | "en" = "en") => (await renderEmail(<OrderUpdate {...OrderUpdate.PreviewProps} locale={locale} news={news} />)).text;
+  it("say a return is approved or turned down, with the store's note", async () => {
+    const approved = await render({ kind: "return_approved", note: "The courier comes on Sunday" });
+    expect(approved).toContain("We’ve approved your return for order #100245");
+    expect(approved).toContain("Note from the store: The courier comes on Sunday");
+    expect(await render({ kind: "return_approved", note: "" })).not.toContain("Note from the store");
+    expect(await render({ kind: "return_rejected", note: "The tags were removed" })).toContain("Note from the store: The tags were removed");
+    expect(await render({ kind: "return_rejected", note: "x" }, "ar")).toContain("لم نتمكن من قبول طلب إرجاع الطلب رقم 100245");
+  });
+  it("say where a refund went: card, bank account or wallet", async () => {
+    expect(await render({ kind: "refunded", amount: 85000, to: "bank" })).toContain("We’ve sent 850 EGP to your bank account.");
+    expect(await render({ kind: "refunded", amount: 85000, to: "wallet" })).toContain("We’ve sent 850 EGP to your mobile wallet.");
+    expect(await render({ kind: "refunded", amount: 85000, to: "wallet" }, "ar")).toContain("محفظتك الإلكترونية");
+  });
+});
+
 describe("welcome email (J-08)", () => {
   it("greets the customer in English, with a link to the store and a plain-text version", async () => {
     const { html, text } = await renderEmail(<Welcome {...Welcome.PreviewProps} />);

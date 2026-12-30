@@ -12,8 +12,10 @@ export type OrderNews =
   | { kind: "confirmed" }
   | { kind: "shipped"; tracking: string }
   | { kind: "delivered"; /** null when nothing in it can be returned */ returnUntil: Date | null }
-  | { kind: "refunded"; amount: number; to: "card" }
-  | { kind: "return_requested" };
+  | { kind: "refunded"; amount: number; to: "card" | "bank" | "wallet" }
+  | { kind: "return_requested" }
+  | { kind: "return_approved"; /** the store's note, if any */ note: string }
+  | { kind: "return_rejected"; note: string };
 
 export type OrderUpdateProps = {
   locale: Locale;
@@ -29,7 +31,7 @@ const translator = (locale: Locale) => createTranslator({ locale, messages: loca
 
 export const orderUpdateSubject = (locale: Locale, news: OrderNews, number: number) => translator(locale)(`orderEmail.${news.kind}.subject`, { number });
 
-/** A short email about one order: its next steps (J-20), cancelled (J-13), a return asked for (J-14) (S-25). */
+/** A short email about one order: its next steps (J-20), cancelled (J-13), a return asked for (J-14) and handled (J-21) (S-25). */
 export default function OrderUpdate({ locale, siteUrl, number, name, orderUrl, storePhone, news }: OrderUpdateProps) {
   const t = translator(locale);
   const money = (amount: number) => t("money.amount", { amount: formatAmount(amount) });
@@ -37,7 +39,8 @@ export default function OrderUpdate({ locale, siteUrl, number, name, orderUrl, s
   if (news.kind === "cancelled" && news.refund) text.push(t(news.refund.done ? "orderEmail.refundDone" : "orderEmail.refundSoon", { amount: money(news.refund.amount) }));
   if (news.kind === "shipped") text.push(t("orderEmail.tracking", { tracking: ltr(news.tracking) }));
   if (news.kind === "delivered" && news.returnUntil) text.push(t("orderEmail.returnUntil", { date: formatDate(news.returnUntil, locale) }));
-  if (news.kind === "refunded") text.push(t("orderEmail.refundDone", { amount: money(news.amount) }));
+  if (news.kind === "refunded") text.push(t(news.to === "card" ? "orderEmail.refundDone" : news.to === "bank" ? "orderEmail.refundDoneBank" : "orderEmail.refundDoneWallet", { amount: money(news.amount) }));
+  if ((news.kind === "return_approved" || news.kind === "return_rejected") && news.note) text.push(t("orderEmail.storeNote", { note: news.note }));
   return (
     <Notice
       {...{ locale, siteUrl, storePhone, name, text }}

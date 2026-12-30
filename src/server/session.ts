@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { cache } from "react";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "./db";
@@ -28,6 +29,8 @@ export type CurrentUser = { id: string; name: string; email: string; mobile: str
 export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const token = await readToken();
   if (!token) return null;
+  // The expiry checks below read the clock: keep them out of every prerender.
+  await io();
   const session = await db.session.findUnique({
     where: { tokenHash: hashOf(token) },
     select: { id: true, expiresAt: true, lastSeenAt: true, user: { select: { id: true, name: true, email: true, mobile: true, marketingOptIn: true, status: true, role: true } } },

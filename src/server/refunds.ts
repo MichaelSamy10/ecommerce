@@ -44,14 +44,21 @@ type RefundOptions = {
   amount?: number;
   /** an admin already refunded it in the Paymob dashboard: only written down */
   byHand?: boolean;
+  /** the return it is for (J-21): its refunds are told apart by their reference */
+  returnId?: number;
 };
+
+/** The reference of a refund sent for a return, and the return it belongs to. */
+const returnRefundPrefix = (returnId: number) => `return-${returnId}-`;
+export const returnOfRefund = (reference: string) => Number(/^return-(\d+)-/.exec(reference)?.[1]) || null;
+export const isRefundOfReturn = (reference: string, returnId: number) => reference.startsWith(returnRefundPrefix(returnId));
 
 /**
  * Sends card money back through Paymob (FR-023, FR-031): the given amount, or everything left. The
  * refund is written down before Paymob is called, with the order locked, so two at once can never
  * send more than was paid.
  */
-export async function refundCard(orderId: number, actor: string, { amount, byHand = false }: RefundOptions = {}): Promise<RefundResult> {
+export async function refundCard(orderId: number, actor: string, { amount, byHand = false, returnId }: RefundOptions = {}): Promise<RefundResult> {
   const started = await db.$transaction(async (tx) => {
     const order = await lockOrder(tx, orderId);
     const payments = await tx.payment.findMany({ where: { orderId }, orderBy: { id: "desc" } });
@@ -59,7 +66,7 @@ export async function refundCard(orderId: number, actor: string, { amount, byHan
     const charge = payments.find((p) => p.type === "charge" && p.status === "succeeded");
     const asked = amount ?? left;
     if (!charge?.gatewayRef || asked <= 0 || asked > left) return null;
-    const refund = await tx.payment.create({ data: { orderId, type: "refund", amount: asked, reference: `refund-${randomUUID()}`, gatewayOrderId: charge.gatewayOrderId } });
+    const refund = await tx.payment.create({ data: { orderId, type: "refund", amount: asked, reference: `${returnId ? returnRefundPrefix(returnId) : "refund-"}${randomUUID()}`, gatewayOrderId: charge.gatewayOrderId } });
     return { id: refund.id, amount: asked, transactionId: charge.gatewayRef, number: order.number };
   });
   if (!started) return "none";
@@ -74,11 +81,11 @@ export async function refundCard(orderId: number, actor: string, { amount, byHan
  * Ends a refund that had no clear answer, with what an admin saw in the Paymob dashboard (J-20).
  * Null if it has ended already.
  */
-export async function settleUnclearRefund(refundId: number, refunded: boolean, actor: string): Promise<{ orderId: number; amount: number } | null> {
+export async function settleUnclearRefund(refundId: number, refunded: boolean, actor: string): Promise<{ orderId: number; amount: number; returnId: number | null } | null> {
   const refund = await db.payment.findUnique({ where: { id: refundId } });
   if (!refund || !isUnclear(refund)) return null;
   const done = await settle(refund.id, refund.orderId, refunded ? "refunded" : "failed", actor, null, "checked in the Paymob dashboard");
-  return done ? { orderId: refund.orderId, amount: refund.amount } : null;
+  return done ? { orderId: refund.orderId, amount: refund.amount, returnId: returnOfRefund(refund.reference) } : null;
 }
 
 /** Writes down how a refund ended, on the payment, the order and its history. False if that was done already. */
