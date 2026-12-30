@@ -39,6 +39,7 @@ export const routes = {
     lowStock: "/admin/inventory?stock=low",
     returns: (status?: string) => (status ? `/admin/returns?status=${status}` : "/admin/returns"),
     return: (id: number) => `/admin/returns/${id}`,
+    settings: (tab?: "shipping" | "payments" | "store") => (tab && tab !== "shipping" ? `/admin/settings?tab=${tab}` : "/admin/settings"),
   },
   returnsPolicy: "/returns-policy",
   privacyPolicy: "/privacy",

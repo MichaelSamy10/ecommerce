@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { locale as localeParam } from "next/root-params";
 import { getTranslations } from "next-intl/server";
@@ -6,7 +7,7 @@ import { routes } from "@/lib/routes";
 import { alternates } from "@/lib/seo";
 import { getDepartments } from "@/server/catalog";
 import { getCategoryPath } from "@/server/listing";
-import { CategoryPage } from "@/components/store/listing/CategoryPage";
+import { CategoryPage, ListingSkeleton } from "@/components/store/listing/CategoryPage";
 
 /** Prerender every subcategory; ones added later render on first visit. */
 export async function generateStaticParams() {
@@ -30,7 +31,16 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/c/[depar
 }
 
 /** One subcategory, e.g. /en/c/women/dresses (S-03, J-02). */
-export default async function SubcategoryPage({ params, searchParams }: PageProps<"/[locale]/c/[department]/[category]">) {
+export default function SubcategoryPage({ params, searchParams }: PageProps<"/[locale]/c/[department]/[category]">) {
+  // Read inside <Suspense>, like the department page: subcategories added later have no prerendered page.
+  return (
+    <Suspense fallback={<ListingSkeleton title="" breadcrumb={null} />}>
+      <Subcategory params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function Subcategory({ params, searchParams }: Pick<PageProps<"/[locale]/c/[department]/[category]">, "params" | "searchParams">) {
   const { department, category } = await params;
   return <CategoryPage dept={department} cat={category} searchParams={searchParams} />;
 }

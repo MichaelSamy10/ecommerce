@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 import type { Locale } from "@/i18n/routing";
@@ -26,20 +26,17 @@ export function MobileHeaderBar({ departments, end, account }: Props) {
   const t = useTranslations("header");
   const [searchOpen, setSearchOpen] = useState(false);
   const menuRef = useRef<HTMLDialogElement>(null);
-  const pathname = usePathname();
-
   // Close panels after navigating (routes stay mounted with Cache Components' <Activity>).
-  const [shownPath, setShownPath] = useState(pathname);
-  if (shownPath !== pathname) {
-    setShownPath(pathname);
+  const closeAll = useCallback(() => {
     setSearchOpen(false);
-  }
-  useEffect(() => {
     menuRef.current?.close();
-  }, [pathname]);
+  }, []);
 
   return (
     <div className="lg:hidden">
+      <Suspense fallback={null}>
+        <OnNavigate onChange={closeAll} />
+      </Suspense>
       <div className="flex items-center justify-between px-2 py-2">
         <div className="flex items-center">
           <button
@@ -153,4 +150,19 @@ function MenuDrawer({ ref, departments, account }: { ref: React.Ref<HTMLDialogEl
       </div>
     </dialog>
   );
+}
+
+/**
+ * Calls `onChange` when the page's address changes. Apart, inside <Suspense>, because the address
+ * isn't known while a page is prerendered.
+ */
+function OnNavigate({ onChange }: { onChange: () => void }) {
+  const pathname = usePathname();
+  const shown = useRef(pathname);
+  useEffect(() => {
+    if (shown.current === pathname) return;
+    shown.current = pathname;
+    onChange();
+  }, [pathname, onChange]);
+  return null;
 }

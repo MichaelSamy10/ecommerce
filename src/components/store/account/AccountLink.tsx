@@ -11,23 +11,23 @@ type Props = { signedIn: boolean; variant: "icon" | "menu" };
 
 /**
  * The account icon and menu line (S-01). Customers go to their account. Guests go to Sign in, which
- * brings them back to this page afterwards.
+ * brings them back to this page afterwards. The page's address isn't known while it is prerendered:
+ * until it is, Sign in brings them back to the home page.
  */
 export function AccountLink(props: Props) {
   return (
-    <Suspense fallback={<LinkTo {...props} query="" />}>
+    <Suspense fallback={<LinkTo {...props} pathname={routes.home} query="" />}>
       <WithQuery {...props} />
     </Suspense>
   );
 }
 
 function WithQuery(props: Props) {
-  return <LinkTo {...props} query={useSearchParams().toString()} />;
+  return <LinkTo {...props} pathname={usePathname()} query={useSearchParams().toString()} />;
 }
 
-function LinkTo({ signedIn, variant, query }: Props & { query: string }) {
+function LinkTo({ signedIn, variant, pathname, query }: Props & { pathname: string; query: string }) {
   const t = useTranslations();
-  const pathname = usePathname();
   const here = query ? `${pathname}?${query}` : pathname;
   // On the sign-in and sign-up pages themselves, keep where the shopper came from.
   const next = pathname === routes.signIn || pathname === routes.signUp ? (new URLSearchParams(query).get("next") ?? routes.home) : here;

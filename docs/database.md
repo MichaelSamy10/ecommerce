@@ -40,8 +40,8 @@ PostgreSQL, defined in `prisma/schema.prisma`. Money is in piastres (100 = 1 EGP
 
 | Table | What it holds | Edited from |
 |---|---|---|
-| `shipping_zones` | The 27 governorates: delivery fee and delivery on or off | Database only (Settings screen: J-22) |
-| `store_settings` | One row: cash on delivery on or off and its limit, card on or off, return window (14 days), phone, email, address, social links | Database only (Settings screen: J-22) |
+| `shipping_zones` | The 27 governorates: delivery fee and delivery on or off | Admin → Settings → Shipping |
+| `store_settings` | One row: cash on delivery on or off and its limit, card on or off, return window (14 days), phone, email, address, social links | Admin → Settings → Payments and Store info |
 
 ## Rules worth knowing
 

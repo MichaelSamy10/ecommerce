@@ -6,6 +6,7 @@ import { routes } from "@/lib/routes";
 import { getCartCount } from "@/server/cart";
 import { getDepartments } from "@/server/catalog";
 import { getCurrentUser } from "@/server/session";
+import { getPublicStoreInfo } from "@/server/settings";
 import { AccountLink } from "./account/AccountLink";
 import { AdminPanelLink } from "./account/AdminPanelLink";
 import { CartLink } from "./CartLink";
@@ -16,17 +17,18 @@ import { SearchForm } from "./SearchForm";
 
 /** Announcement bar and header (S-01), mobile and desktop. */
 export async function SiteHeader() {
-  const [t, locale, departments] = await Promise.all([
+  const [t, locale, departments, store] = await Promise.all([
     getTranslations(),
     getLocale() as Promise<Locale>,
     getDepartments(),
+    getPublicStoreInfo(),
   ]);
 
   return (
     <>
       <div className="bg-accent px-4 py-[9px] text-center text-[13px] text-white lg:py-2.5 lg:text-sm">
         <span className="lg:hidden">{t("announcement.short")}</span>
-        <span className="hidden lg:inline">{t("announcement.long")}</span>
+        <span className="hidden lg:inline">{t("announcement.long", { days: store.returnWindowDays })}</span>
       </div>
 
       <header className="border-b border-line bg-surface">

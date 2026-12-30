@@ -10,11 +10,12 @@ type Props = { variant: "short" | "long"; className?: string };
 
 /**
  * عربي / English (S-01, FR-001). Reloads the same page in the other language, keeping the
- * query string, and saves the choice in the NEXT_LOCALE cookie for a year.
+ * query string, and saves the choice in the NEXT_LOCALE cookie for a year. The page's address isn't
+ * known while it is prerendered: until it is, the link leads to the home page in the other language.
  */
 export function LanguageSwitch(props: Props) {
   return (
-    <Suspense fallback={<SwitchLink {...props} />}>
+    <Suspense fallback={<SwitchLink {...props} pathname="/" />}>
       <SwitchLinkWithQuery {...props} />
     </Suspense>
   );
@@ -22,12 +23,11 @@ export function LanguageSwitch(props: Props) {
 
 function SwitchLinkWithQuery(props: Props) {
   const query = Object.fromEntries(useSearchParams().entries());
-  return <SwitchLink {...props} query={query} />;
+  return <SwitchLink {...props} pathname={usePathname()} query={query} />;
 }
 
-function SwitchLink({ variant, className = "", query }: Props & { query?: Record<string, string> }) {
+function SwitchLink({ variant, className = "", pathname, query }: Props & { pathname: string; query?: Record<string, string> }) {
   const t = useTranslations("header");
-  const pathname = usePathname();
   const other: Locale = useLocale() === "ar" ? "en" : "ar";
 
   return (

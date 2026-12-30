@@ -15,6 +15,7 @@ const LINKS = [
   { key: "products", href: routes.admin.products },
   { key: "inventory", href: routes.admin.inventory },
   { key: "returns", href: routes.admin.returns() },
+  { key: "settings", href: routes.admin.settings() },
 ] as const;
 
 /** The admin menu (S-27): a side column on desktop, a row that scrolls on phones. */
