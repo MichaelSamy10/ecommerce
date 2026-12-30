@@ -137,6 +137,15 @@
     "tipOtherLanguage": "The other language: “فستان” for dress, “قميص” for shirt",
     "browseTitle": "Or browse a department"
   },
+  "collections": {
+    "newInTitle": "New in",
+    "newInIntro": "The latest arrivals, newest first.",
+    "newInEmpty": "Nothing new yet. Check back soon.",
+    "bestSellersTitle": "Best sellers",
+    "bestSellersIntro": "What our customers bought most in the last 30 days.",
+    "bestSellersEmpty": "No best sellers yet. Have a look at what just arrived.",
+    "shopNewIn": "Shop new in"
+  },
   "errors": {
     "notFoundTitle": "We couldn’t find this page",
     "notFoundText": "The link may be old or mistyped. Try searching, or start again from the home page.",

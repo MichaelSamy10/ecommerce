@@ -33,3 +33,12 @@ Merged into `main` on 2026-12-21 · PRD: J-01, S-01, S-02, S-24, FR-001 to FR-00
 Server data lives in [src/server/catalog.ts](../../src/server/catalog.ts): `getDepartments()`, `getNewArrivals()` and `getBestSellers()`.
 
 The text for both languages is in [messages/](../../messages/), and the routes are in [src/lib/routes.ts](../../src/lib/routes.ts).
+
+## Added since: New in and Best sellers pages
+
+The home banner, the header's "New in" link and the "View all" links used to lead to a 404. They now open real pages:
+
+- `/new` (`src/app/[locale]/(store)/new/page.tsx`): the 24 newest published products.
+- `/best-sellers` (`src/app/[locale]/(store)/best-sellers/page.tsx`): the 12 products with the most units sold in the last 30 days (FR-004). With no sales yet it says so and links to New in.
+- New component `ProductCollection` (`src/components/store/listing/ProductCollection.tsx`): breadcrumb, title, one-line intro and the product grid, with no filters or sort.
+- Strings under `collections` in `messages/en.json` and `messages/ar.json`. Test: `e2e/collections.spec.ts`.

@@ -137,6 +137,15 @@
     "tipOtherLanguage": "اللغة التانية: «dress» للفستان، و«shirt» للقميص",
     "browseTitle": "أو تصفّح الأقسام"
   },
+  "collections": {
+    "newInTitle": "وصل حديثًا",
+    "newInIntro": "أحدث القطع، الأحدث أولًا.",
+    "newInEmpty": "لا يوجد جديد بعد. تابعنا قريبًا.",
+    "bestSellersTitle": "الأكثر مبيعًا",
+    "bestSellersIntro": "أكثر ما اشتراه عملاؤنا خلال آخر 30 يومًا.",
+    "bestSellersEmpty": "لا توجد منتجات أكثر مبيعًا بعد. شاهد ما وصل حديثًا.",
+    "shopNewIn": "تسوّق الجديد"
+  },
   "errors": {
     "notFoundTitle": "مش لاقيين الصفحة دي",
     "notFoundText": "ممكن يكون الرابط قديم أو فيه خطأ. جرّب البحث، أو ابدأ من الصفحة الرئيسية.",
