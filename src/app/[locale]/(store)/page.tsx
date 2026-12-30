@@ -123,8 +123,8 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* Delivery, payment and returns strip */}
-        <section className="mx-5 mt-7 grid gap-3.5 rounded-card border border-line bg-surface p-[18px] lg:mx-0 lg:mb-12 lg:mt-2 lg:grid-cols-3 lg:gap-6 lg:rounded-3xl lg:p-7">
+        {/* Delivery, payment and returns strip; on mobile it needs its own space below when Best sellers is hidden */}
+        <section className="mx-5 mt-7 grid gap-3.5 rounded-card border border-line bg-surface p-[18px] max-lg:last:mb-7 lg:mx-0 lg:mb-12 lg:mt-2 lg:grid-cols-3 lg:gap-6 lg:rounded-3xl lg:p-7">
           {perks.map((p) => (
             <div key={p.icon} className="flex items-center gap-3 lg:gap-3.5">
               <span className="flex h-10 w-10 flex-none items-center justify-center rounded-control bg-accent-soft text-accent lg:h-12 lg:w-12 lg:rounded-[14px]">
