@@ -24,7 +24,7 @@ const askedBack = async (order: TestOrder) => (await fetch(`http://localhost:319
 
 test("a guest cancels a placed order: a reason is needed, and its units are for sale again", async ({ page }) => {
   // Its own product, so other tests can't move the numbers.
-  const order = await make({ slug: "printed-cotton-dress", size: "S", quantity: 2 });
+  const order = await make({ slug: "polka-dot-maxi-dress", size: "S", quantity: 2 });
   const before = await stockOf(order.variantId);
   await page.goto(`/en/order?key=${order.token}`);
   await button(page, "Cancel order").click();

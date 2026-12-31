@@ -4,7 +4,7 @@ import { Client } from "pg";
 
 // J-07 Check out with card (FR-015, FR-016, FR-017; S-09, S-10, S-11). Card payments go to a fake
 // Paymob (e2e/fake-paymob.mjs) that signs its callbacks the way Paymob does. Uses the seed data:
-// the pleated chiffon dress is 1,350 EGP with 4 of each size, the belted midi dress 1,150 EGP;
+// the satin wrap dress is 1,350 EGP with 4 of each size, the belted wrap dress 1,150 EGP;
 // Giza delivers for 60 EGP. Neither has sample sales, so these orders can't change the home page's
 // Best sellers. Each test buys its own size, and deletes its orders and gives back the stock it
 // held when it ends.
@@ -89,8 +89,8 @@ const heading = (page: Page) => page.getByTestId("confirmation-heading");
 
 test("a guest pays by card on the payment page and gets a paid order", async ({ page }) => {
   const email = newEmail("paid");
-  const before = await reserved("pleated-chiffon-dress", "XS");
-  await toReview(page, { slug: "pleated-chiffon-dress", size: "XS", email });
+  const before = await reserved("satin-wrap-dress", "XS");
+  await toReview(page, { slug: "satin-wrap-dress", size: "XS", email });
 
   // Both methods are offered; the button follows the choice.
   await expect(page.getByRole("radio", { name: /Cash on delivery/ })).toBeChecked();
@@ -101,7 +101,7 @@ test("a guest pays by card on the payment page and gets a paid order", async ({ 
   await expect(page.getByTestId("amount")).toHaveText("1,410 EGP");
   let [order] = await ordersFor(email);
   expect(order).toMatchObject({ status: "payment_pending", payment_status: "pending", payment_method: "card" });
-  expect(await reserved("pleated-chiffon-dress", "XS")).toBe(before + 1);
+  expect(await reserved("satin-wrap-dress", "XS")).toBe(before + 1);
 
   // Paymob notifies the store, then sends the shopper back.
   await page.getByRole("link", { name: "Pay", exact: true }).click();
@@ -115,7 +115,7 @@ test("a guest pays by card on the payment page and gets a paid order", async ({ 
   const [payment] = await paymentsFor(order.id);
   expect(payment.status).toBe("succeeded");
   expect(payment.gateway_ref).toMatch(/^\d+$/);
-  expect(await reserved("pleated-chiffon-dress", "XS")).toBe(before + 1);
+  expect(await reserved("satin-wrap-dress", "XS")).toBe(before + 1);
 
   // The cart was emptied once the payment went through.
   await page.goto("/en/cart");
@@ -124,7 +124,7 @@ test("a guest pays by card on the payment page and gets a paid order", async ({ 
 
 test("the return from the payment page is enough, and a repeated callback changes nothing", async ({ page, request }) => {
   const email = newEmail("redirect");
-  await toReview(page, { slug: "pleated-chiffon-dress", size: "S", email });
+  await toReview(page, { slug: "satin-wrap-dress", size: "S", email });
   await payByCard(page);
 
   // No server callback this time: only the shopper's signed redirect.
@@ -143,8 +143,8 @@ test("the return from the payment page is enough, and a repeated callback change
 
 test("a declined card returns to the review page with the cart kept, then cash on delivery works", async ({ page }) => {
   const email = newEmail("declined");
-  const before = await reserved("pleated-chiffon-dress", "M");
-  await toReview(page, { slug: "pleated-chiffon-dress", size: "M", email });
+  const before = await reserved("satin-wrap-dress", "M");
+  await toReview(page, { slug: "satin-wrap-dress", size: "M", email });
   await payByCard(page);
   await page.getByRole("link", { name: "Decline" }).click();
 
@@ -152,13 +152,13 @@ test("a declined card returns to the review page with the cart kept, then cash o
   await expect(page.getByRole("alert").filter({ hasText: "Payment didn’t go through. You were not charged." })).toBeVisible();
   await expect(page.getByText("Your cart is saved. Try again, or choose cash on delivery.")).toBeVisible();
   await expect(page.getByRole("radio", { name: /Card/ })).toBeChecked();
-  await expect(page.getByRole("main")).toContainText("Pink · M · ×1");
+  await expect(page.getByRole("main")).toContainText("Olive · M · ×1");
 
   // The failed order is cancelled and its unit is free again.
   let orders = await ordersFor(email);
   expect(orders).toHaveLength(1);
   expect(orders[0]).toMatchObject({ status: "cancelled", payment_status: "failed" });
-  expect(await reserved("pleated-chiffon-dress", "M")).toBe(before);
+  expect(await reserved("satin-wrap-dress", "M")).toBe(before);
 
   // Switching to cash on delivery places the order from the same cart.
   await page.getByRole("radio", { name: /Cash on delivery/ }).check();
@@ -169,12 +169,12 @@ test("a declined card returns to the review page with the cart kept, then cash o
     ["cancelled", "card"],
     ["placed", "cod"],
   ]);
-  expect(await reserved("pleated-chiffon-dress", "M")).toBe(before + 1);
+  expect(await reserved("satin-wrap-dress", "M")).toBe(before + 1);
 });
 
 test("a payment still being confirmed shows Confirming, and updates once Paymob confirms", async ({ page, request }) => {
   const email = newEmail("pending");
-  await toReview(page, { slug: "pleated-chiffon-dress", size: "L", email });
+  await toReview(page, { slug: "satin-wrap-dress", size: "L", email });
   await payByCard(page);
   await page.getByRole("link", { name: "Pay later (pending)" }).click();
 
@@ -192,8 +192,8 @@ test("a payment still being confirmed shows Confirming, and updates once Paymob 
 
 test("going Back from the payment page reuses the same payment; unpaid orders expire after 15 minutes", async ({ page }) => {
   const email = newEmail("expire");
-  const before = await reserved("pleated-chiffon-dress", "XL");
-  await toReview(page, { slug: "pleated-chiffon-dress", size: "XL", email });
+  const before = await reserved("satin-wrap-dress", "XL");
+  await toReview(page, { slug: "satin-wrap-dress", size: "XL", email });
   await payByCard(page);
   const first = page.url();
 
@@ -204,7 +204,7 @@ test("going Back from the payment page reuses the same payment; unpaid orders ex
   await expect(page).toHaveURL(first);
   const orders = await ordersFor(email);
   expect(orders).toHaveLength(1);
-  expect(await reserved("pleated-chiffon-dress", "XL")).toBe(before + 1);
+  expect(await reserved("satin-wrap-dress", "XL")).toBe(before + 1);
 
   // Fifteen minutes later, nothing has come back from Paymob: the order is cancelled.
   await sql("UPDATE orders SET payment_expires_at = (now() AT TIME ZONE 'utc') - interval '1 minute' WHERE id = $1", [orders[0].id]);
@@ -212,7 +212,7 @@ test("going Back from the payment page reuses the same payment; unpaid orders ex
   await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
   const [order] = await ordersFor(email);
   expect(order).toMatchObject({ status: "cancelled", payment_status: "failed" });
-  expect(await reserved("pleated-chiffon-dress", "XL")).toBe(before);
+  expect(await reserved("satin-wrap-dress", "XL")).toBe(before);
 });
 
 test("if the payment page can't be opened, the order is undone and nothing is charged", async ({ page }) => {

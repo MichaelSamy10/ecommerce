@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { Client } from "pg";
 
 // J-06 Checkout with cash on delivery (FR-011..FR-014, FR-016, FR-025; S-08, S-09, S-11). Uses the seed
-// data: the wide cotton trousers are 950 EGP in Khaki only; Giza delivers for 60 EGP; Aswan has no
+// data: the wide cotton trousers are 950 EGP in Mint only; Giza delivers for 60 EGP; Aswan has no
 // delivery yet. The trousers have no sample sales, so these orders can't change the home page's
 // Best sellers (J-01). Each test buys its own size, so parallel tests never share stock rows, and
 // each one deletes its orders and gives back the reserved stock when it ends.
@@ -115,7 +115,7 @@ test("a guest places a cash on delivery order and sees its number", async ({ pag
   const main = page.getByRole("main");
   await expect(main).toContainText("Mariam Ahmed · 01012345678 · " + email);
   await expect(main).toContainText("12 Tahrir St, Building 4, Floor 3");
-  await expect(main).toContainText("Khaki · S · ×1");
+  await expect(main).toContainText("Mint · S · ×1");
   await expect(page.getByRole("radio", { name: /Cash on delivery/ })).toBeChecked();
   // Card is offered too (J-07); cash on delivery stays the default choice.
   await expect(page.getByRole("radio", { name: /Card/ })).toBeEnabled();

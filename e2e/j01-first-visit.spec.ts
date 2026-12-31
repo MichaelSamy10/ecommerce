@@ -41,8 +41,8 @@ test("home has hreflang alternates and the catalog rows", async ({ page }) => {
   await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute("href", /\/en$/);
 
   const newIn = page.getByRole("list", { name: "New in" });
-  await expect(newIn.getByRole("listitem")).toHaveCount(11); // every seeded product (≤ 12)
-  await expect(newIn.getByRole("listitem").first()).toContainText("Wide-sleeve linen dress");
+  await expect(newIn.getByRole("listitem")).toHaveCount(12); // the newest 12
+  await expect(newIn.getByRole("listitem").first()).toContainText("Tie-waist linen trousers");
 
   const best = page.locator("section", { has: page.getByRole("heading", { name: "Best sellers" }) });
   await expect(best.getByRole("listitem").first()).toContainText("Knit cardigan");

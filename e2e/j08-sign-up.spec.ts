@@ -2,8 +2,8 @@ import "dotenv/config";
 import { expect, test, type Page } from "@playwright/test";
 import { Client } from "pg";
 
-// J-08 Sign up (FR-018, FR-025, FR-037; S-14, S-11, S-01). Uses the seed data. Orders buy the pleated
-// chiffon dress in S. Each test removes its accounts and orders, and gives back their stock.
+// J-08 Sign up (FR-018, FR-025, FR-037; S-14, S-11, S-01). Uses the seed data. Orders buy the satin
+// wrap dress in S. Each test removes its accounts and orders, and gives back their stock.
 
 const sql = async (query: string, params: unknown[] = []) => {
   const client = new Client({ connectionString: process.env.DATABASE_URL });
@@ -46,7 +46,7 @@ async function fill(page: Page, v: { name?: string; email: string; mobile?: stri
 }
 
 async function addDress(page: Page) {
-  await page.goto("/en/p/pleated-chiffon-dress");
+  await page.goto("/en/p/satin-wrap-dress");
   await page.getByRole("group", { name: "Size" }).getByRole("button", { name: "S", exact: true }).click();
   await page.getByRole("button", { name: "Add to cart" }).click();
   await expect(page.getByRole("status").filter({ hasText: /Added to cart/ })).toBeVisible();
@@ -80,7 +80,7 @@ test("signing up from the header returns to the same page, signed in, with the c
   await expect(password).toHaveAttribute("type", "text");
   await submit(page);
 
-  await expect(page).toHaveURL(/\/en\/p\/pleated-chiffon-dress/);
+  await expect(page).toHaveURL(/\/en\/p\/satin-wrap-dress/);
   await expect(toast(page)).toHaveText("Welcome to Daily Wear! Your account is ready.");
   await expect(page.getByRole("banner").getByRole("link", { name: "Cart, 1 item" })).toBeVisible();
 

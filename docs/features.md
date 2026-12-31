@@ -10,7 +10,7 @@ Live: https://dailywear.vercel.app · English (default) and Arabic (right-to-lef
 | **Header** | Women, Men, Kids and New in links; the one for the open page is highlighted · search, account, cart · admins also see an Admin panel button |
 | **Language** | Switch English ↔ Arabic on any page; the choice is remembered |
 | **New in / Best sellers** | `/new`: newest 24 products · `/best-sellers`: top sellers of the last 30 days |
-| **Browse** | Department and category pages with filters (size, colour, price, category), sort and shareable filtered links |
+| **Browse** | Department and category pages with filters (size, colour, price, category), sort and shareable filtered links · 12 products per page · photos load as you scroll |
 | **Search** | Searches names, descriptions, categories and colours in both languages; understands Arabic spelling variants |
 | **Product page** | Photos per colour, stock per size, size guide, add to cart, "no longer available" for removed items |
 | **Cart** | Saved for 30 days (guests too), quantities capped at stock, prices and stock rechecked on every visit |
