@@ -15,6 +15,7 @@ const LINKS = [
   { key: "products", href: routes.admin.products },
   { key: "inventory", href: routes.admin.inventory },
   { key: "returns", href: routes.admin.returns() },
+  { key: "customers", href: routes.admin.customers() },
   { key: "settings", href: routes.admin.settings() },
 ] as const;
 

@@ -5,6 +5,7 @@ import { Link } from "@/i18n/navigation";
 import { formatDate } from "@/lib/dates";
 import { formatAmount } from "@/lib/money";
 import { routes } from "@/lib/routes";
+import { customerOfOrder } from "@/server/admin/customers";
 import { getAdminOrder } from "@/server/admin/order-detail";
 import { returnsOfOrder } from "@/server/admin/returns";
 import { getAdminLocale, requireAdmin } from "@/server/admin/session";
@@ -145,6 +146,9 @@ async function Order({ params }: { params: Promise<{ number: string }> }) {
                 {order.email}
               </a>
             </p>
+            <Link href={routes.admin.customer(customerOfOrder(order.number))} className="self-start text-sm font-semibold">
+              {t("customerOrders")}
+            </Link>
             <h3 className="m-0 mt-1 text-[13px] font-semibold text-muted">{t("deliverTo")}</h3>
             <p className="m-0 break-words leading-[1.7] text-ink-soft">
               {order.address.name} · <span dir="ltr">{order.address.mobile}</span>

@@ -33,9 +33,10 @@ Live: https://dailywear.vercel.app · English (default) and Arabic (right-to-lef
 | **Inventory** | Stock per colour and size: in stock, reserved, available · low-stock filter |
 | **Orders** | Tabs by status, search, full history · confirm → ship (tracking number) → deliver → cash collected · cancel and refund · packing slip |
 | **Returns** | Tabs by status, search · approve or reject with a note → mark received, choosing what goes back in stock → refund to the card through Paymob, or record a bank or wallet transfer · emails the customer at each step |
+| **Customers** | Accounts and guests (guest orders grouped by email), search by name, email or mobile · each with contact, addresses, orders and amount spent · every order links to its customer |
 | **Settings** | Delivery fee per governorate and delivery on or off · cash on delivery on or off and its order limit, card on or off · store phone, email, address, social links and return window (shown in the footer, announcement bar and product pages) |
 | **Store emails** | A new-order alert, linking to the order in the panel |
 
 ## Not built (no screen yet)
 
-Customer accounts (J-23) · deleting an account (J-16, dropped) · editing departments and categories. These are done in the database or code for now; admins are added with `npm run admin:add`.
+Deleting an account (J-16, dropped) · editing departments and categories. These are done in the database or code for now; admins are added with `npm run admin:add`.
